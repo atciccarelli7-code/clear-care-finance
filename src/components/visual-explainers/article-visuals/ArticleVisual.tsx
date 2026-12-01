@@ -1,10 +1,8 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
+import { PatientCostExample } from "./PatientCostExample";
 import { reviewed } from "./content";
-import type { Breakdown, Branch, Item, Matrix, Sequence, Visual } from "./types";
+import type { Branch, Item, Matrix, Sequence, Visual } from "./types";
 import "./article-visual.css";
-
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const percent = new Intl.NumberFormat("en-US", { style: "percent" });
 
 function Arrow() {
   return <svg className="cfv-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -62,31 +60,7 @@ function MatrixDiagram({ data, label }: { data: Matrix; label: string }) {
   </table>;
 }
 
-function BillDiagram({ data }: { data: Breakdown }) {
-  const coinsurance = Math.round((data.allowed - data.deductible) * data.rate);
-  const patient = data.deductible + coinsurance;
-  const plan = data.allowed - patient;
-  const adjustment = data.billed - data.allowed;
-  return <div className="cfv-bill">
-    <div className="cfv-bill-top"><span>Hospital charge</span><strong>{money.format(data.billed)}</strong></div>
-    <div className="cfv-bill-rule" aria-hidden="true">
-      <span style={{ flex: data.allowed }} /><span style={{ flex: adjustment }} />
-    </div>
-    <div className="cfv-bill-top"><span>Contract adjustment</span><strong>−{money.format(adjustment)}</strong></div>
-    <div className="cfv-allowed">
-      <div className="cfv-bill-top"><span>Allowed amount</span><strong>{money.format(data.allowed)}</strong></div>
-      <div className="cfv-bill-rule cfv-bill-split" aria-hidden="true">
-        <span style={{ flex: patient }} /><span style={{ flex: plan }} />
-      </div>
-      <dl className="cfv-legend">
-        <div><dt>Your share</dt><dd><strong>{money.format(patient)}</strong> <span>{money.format(data.deductible)} remaining deductible + {money.format(coinsurance)} coinsurance ({percent.format(data.rate)} of {money.format(data.allowed - data.deductible)})</span></dd></div>
-        <div><dt>Plan pays</dt><dd><strong>{money.format(plan)}</strong></dd></div>
-      </dl>
-    </div>
-  </div>;
-}
-
-export function ArticleVisual({ visual, headingLevel = 2 }: { visual: Visual; headingLevel?: 2 | 3 }) {
+export function ArticleVisual({ visual, headingLevel = 2, children }: { visual: Visual; headingLevel?: 2 | 3; children?: ReactNode }) {
   const titleId = useId();
   const Heading = headingLevel === 3 ? "h3" : "h2";
   const data = visual.diagram;
@@ -100,11 +74,12 @@ export function ArticleVisual({ visual, headingLevel = 2 }: { visual: Visual; he
       {data.kind === "matrix" && <MatrixDiagram data={data} label={visual.title} />}
       {data.kind === "sequence" && <SequenceDiagram data={data} />}
       {data.kind === "branch" && <BranchDiagram data={data} />}
-      {data.kind === "breakdown" && <BillDiagram data={data} />}
+      {data.kind === "breakdown" && <PatientCostExample />}
+      {children}
     </div>
     <div className="cfv-check"><strong>What to check</strong><p>{visual.check}</p></div>
     <div className="cfv-evidence">
-      <p>Sources verified {reviewed}</p>
+      <p>Sources verified {visual.reviewed ?? reviewed}</p>
       <ul role="list">{visual.sources.map(source => <li key={source.url}><a href={source.url}>{source.label}</a></li>)}</ul>
     </div>
     <p className="cfv-publisher">Community Acquired Finance</p>

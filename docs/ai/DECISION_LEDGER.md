@@ -325,3 +325,8 @@ This ledger records material strategic, product, technical, editorial, commercia
 - Evidence, role findings, validation and release state: `docs/work-packets/2026-11-27-hospital-bill.md` and `docs/hospital-bill-research.md`.
 - Rules: CMS observations stay aggregate benchmarks; simulated itemized charges and modeled payments remain separately labeled. Never infer an individual insurer payment from a historical total-payment average. No patient uploads, real claims or user financial/health analytics.
 - Revisit: New Medicare year, CMS data/definition changes, financial reconciliation failure, user confusion or 28 settled days of audience evidence. Release remains subject to current-head validation and the normal PR process.
+
+### 2026-12-01 — Put the claims walkthrough inside the publication
+
+- Extend the canonical article figures for short educational tasks. Keep the hospital bill anatomy and visit calculator as the more complete next steps. Use the same exact-cent engine for the covered claim example.
+- Review expansion only after testing whether readers understand the bill split, EOB match, or next rehab handoff. Date Medicare rates and recheck them at the next CMS release.

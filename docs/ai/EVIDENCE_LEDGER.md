@@ -347,3 +347,8 @@ Use this structure when a material fact requires ongoing governance:
 - PRIMARY-SOURCE: source-specific CMS/Medicare/state/IRS records and retrieval limitations are retained in `src/data/hospitalBillSources.ts` and `docs/hospital-bill-research.md`; the prior chat's dollar example is a lead, not independent evidence.
 - Integration evidence: 61 focused SEO/privacy/advertising-governance tests pass. No claim that this partial pass certifies the whole financial product or production.
 - Limitation: Current private Search Console, audience, AdSense approval and newsletter delivery not established. Product effectiveness remains an experiment. Final financial/browser/build/hosted release evidence is recorded in `docs/work-packets/2026-11-27-hospital-bill.md`.
+
+### 2026-12-01 — Patient cost visuals evidence
+
+- The November 18 Search Console snapshot provides the six-page historical baseline. It does not establish current engagement.
+- CMS Part A releases govern the 2026 and 2027 tiers. HealthCare.gov definitions, the CMS EOB guide, and CMS QMB documentation govern the explanatory copy. The commercial model and EOB amounts are fictional. See the [source and validation record](../work-packets/2026-12-01-patient-cost-visuals.md).

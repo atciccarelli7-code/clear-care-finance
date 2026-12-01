@@ -606,7 +606,7 @@ export const FOUNDER_CARE_TRANSITIONS_ARTICLES: Article[] = [
     updateNote: "November 2026 update adds a bedside checklist for distinguishing a pending authorization from a denied request or an approved transfer still waiting for placement.",
     author: AUTHOR,
     systemMap: {
-      title: "Who owns each step of a rehab transfer?",
+      title: "The discharge chain that four words can hide",
       description: "These steps can overlap. Ask which decision or handoff is still pending and who can move it forward.",
       steps: [
         { title: "Recommend the next care setting", body: "The treating team and therapy assess what care the patient needs. The patient and family discuss preferences and what support is available." },

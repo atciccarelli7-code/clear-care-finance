@@ -866,7 +866,7 @@ const PUBLISHED_ARTICLE_OVERRIDES: Article[] = [
       "Giving sensitive information to questionable coupon sites."
     ],
     takeaway: "Use healthcare discounts as a price reducer, not a shopping trigger. The best discount is on something you already planned to buy, at a final price that beats the alternatives.",
-    sources: [{ name: "Federal Trade Commission", pageTitle: "Online Shopping", url: "https://consumer.ftc.gov/articles/online-shopping", note: "Compare total cost, verify the seller, and check the return policy." }],
+    sources: [{ name: "Federal Trade Commission", pageTitle: "Online Shopping - Security Tips", url: "https://www.ftc.gov/media/79929", note: "Compare total cost, verify the seller, and check the return policy." }],
   },
   {
     slug: "burnout-overspending-overeating",

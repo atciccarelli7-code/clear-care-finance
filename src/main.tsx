@@ -13,7 +13,9 @@ if (!container) {
   throw new Error("Application root element was not found.");
 }
 
-installRouteAwareAdSense();
+if (import.meta.env.VITE_CAF_ADSENSE_SERVING_ENABLED === "true") {
+  installRouteAwareAdSense();
+}
 installFirstPartyEvidenceObserver();
 
 const phase3ProductPaths = new Set([

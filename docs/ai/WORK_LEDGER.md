@@ -504,3 +504,8 @@ This ledger records the outcome and reusable learning from material assignments.
 - The follow-up link scan found two outdated SEC citations used by the hospital 403(b) and workplace retirement investing articles. Replaced both with current SEC investor bulletins verified against the published source. Cross-checked the FTC shopping article, which returned content through Google’s public crawl despite HTTP failures across that agency domain from the audit environment.
 - The Department of Labor workers-and-families and HealthEquity HSA administration URLs could not be verified through either fetch. Updated both citations to the same organizations' reachable pages covering the cited material.
 - Public checks do not disclose Google's reviewer findings, account policy notices, or regional ad consent configuration. Verify those from the publisher account before relying on current review or ad-serving status.
+
+### Final publisher readiness corrections
+
+- Corrected the January 2027 Medicare and Medicaid guide against CMS primary sources. The article now distinguishes community engagement, six-month renewals, the optional state transition, shorter retroactive coverage, October 2028 cost-sharing, and the 2027 Original Medicare rates.
+- On the live Tylenol article, selecting Necessary only still allowed the browser to contact Google advertising endpoints. Keep client-side ad requests off by default while leaving the route allowlist, public verification meta tag and ads.txt in place. The build can enable requests through VITE_CAF_ADSENSE_SERVING_ENABLED only after the publisher confirms site approval and verifies applicable consent and sensitive-route exclusions. Account status and consent configuration require separate evidence.

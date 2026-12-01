@@ -114,3 +114,54 @@
 .cfv-bill-rule { overflow: hidden; }
 .cfv-matrix tbody tr:nth-child(even) { background: var(--cfv-white); }
 .cfv-check { border-radius: 0 .4rem .4rem 0; }
+
+.cfv-cost-example,
+.cfv-annotation,
+.cfv-cost-timeline { display: grid; gap: 1rem; }
+.cfv-cost-example > p,
+.cfv-disclosure p,
+.cfv .cfv-result-note { color: var(--cfv-muted); }
+.cfv .cfv-result-note { margin-block-start: .7rem; }
+.cfv-accumulators,
+.cfv-controls,
+.cfv-cost-tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .7rem;
+}
+.cfv-accumulator,
+.cfv-cost-tiers > div { padding: .75rem; background: var(--cfv-white); border: 1px solid var(--cfv-rule); border-radius: .35rem; }
+.cfv-meter { background: var(--cfv-blue-pale); height: .65rem; border-radius: .35rem; overflow: hidden; margin-block: .45rem; }
+.cfv-meter span { display: block; height: 100%; background: var(--cfv-blue); }
+.cfv .cfv-bill-rule { gap: 0; }
+.cfv-bill-rule span { flex-shrink: 0; }
+.cfv-disclosure { border-block: 1px solid var(--cfv-rule); padding-inline: .15rem; }
+.cfv-disclosure summary { cursor: pointer; min-height: 44px; padding: .65rem .2rem; font-weight: 740; color: var(--cfv-blue); }
+.cfv-disclosure[open] { padding-block-end: .75rem; }
+.cfv-disclosure p + p { margin-block-start: .55rem; }
+.cfv-controls label, .cfv-select { display: grid; gap: .25rem; font-weight: 650; }
+.cfv-select { margin-block: .65rem; }
+.cfv :is(input, select, button) {
+  max-width: 100%;
+  min-height: 44px;
+  padding: .4rem .55rem;
+  border: 1px solid var(--cfv-muted);
+  border-radius: .25rem;
+  background: var(--cfv-white);
+  color: var(--cfv-ink);
+  font-size: 1rem;
+}
+.cfv input, .cfv select { width: 100%; }
+.cfv button { font-weight: 740; color: var(--cfv-blue); }
+.cfv .cfv-reset { margin-block-start: .7rem; }
+.cfv :is(input, select, button, summary):focus-visible { outline: 2px solid var(--cfv-blue); outline-offset: 3px; }
+.cfv-annotation { margin-block-start: 1.25rem; }
+.cfv-annotation h3, .cfv-cost-timeline h3 { font: 600 1.35rem/1.2 Georgia, serif; }
+.cfv-eob-fields summary { color: var(--cfv-ink); border-block-start: 1px solid var(--cfv-rule); }
+.cfv-eob-fields p { margin: 0 .2rem .65rem; }
+.cfv-cost-tiers dt { color: var(--cfv-green); font-weight: 740; }
+.cfv-cost-tiers dd { color: var(--cfv-muted); }
+@media (forced-colors: active) {
+  .cfv-meter { border: 1px solid CanvasText; }
+  .cfv-meter span { forced-color-adjust: none; background: CanvasText; }
+}

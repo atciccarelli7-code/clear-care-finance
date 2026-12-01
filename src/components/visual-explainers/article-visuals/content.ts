@@ -16,15 +16,17 @@ const compare = source("Medicare.gov · Compare options", medicare + "/basics/ge
 
 export const visuals = {
   "bill-to-payment": {
-    title: "From a $1,000 charge to a $180 patient share",
-    takeaway: "Your share comes from the $500 allowed amount after the plan’s contract adjustment.",
-    scope: "Illustrative covered, in-network claim",
-    diagram: { kind: "breakdown", billed: 1000, allowed: 500, deductible: 100, rate: 0.20 },
-    check: "This service uses coinsurance. A copay is a fixed amount some services use. The example assumes $100 left on the deductible and that the out-of-pocket limit does not change the split.",
-    sources: [glossary, source("HealthCare.gov · Out-of-pocket limit", "https://www.healthcare.gov/glossary/out-of-pocket-maximum-limit/", "Eligible cost sharing counts toward the limit and what is excluded."), source("CMS · Hospital prices", cms + "/priorities/key-initiatives/hospital-price-transparency/hospitals", "Gross charges and negotiated prices are distinct categories.")],
+    title: "Who pays a hospital charge?",
+    reviewed: "December 1, 2026",
+    takeaway: "The plan splits the allowed amount with you. Your deductible, copay, coinsurance and qualifying out-of-pocket limit determine your share under the example plan.",
+    scope: "Fictional individual plan and covered, in-network claim",
+    diagram: { kind: "breakdown" },
+    check: "This example applies deductible, copay and then coinsurance and caps eligible cost sharing at the remaining out-of-pocket limit. Plan rules can use a different order or waive the deductible for some services. Premiums, noncovered services and many out-of-network charges fall outside this limit. The billed charge is the provider’s starting figure. The allowed amount is the payment basis for covered care. Neither measures what it cost the hospital to provide care.",
+    sources: [glossary, source("HealthCare.gov · Out-of-pocket limit", "https://www.healthcare.gov/glossary/out-of-pocket-maximum-limit/", "Eligible cost sharing and exclusions."), source("CMS · Individual limits in family coverage", cms + "/CCIIO/Resources/Fact-Sheets-and-FAQs/Downloads/ACA-FAQs-Part-XXVII-MOOP-2706-FINAL.pdf", "Self-only cost-sharing maximum applies to individuals in non-grandfathered family coverage."), source("CMS · Hospital prices", cms + "/priorities/key-initiatives/hospital-price-transparency/hospitals", "Gross charges and negotiated prices are distinct categories.")],
   },
   "medicare-snf": {
     title: "Will Medicare cover a skilled nursing stay?",
+    reviewed: "December 1, 2026",
     takeaway: "Check the hospital stay, the timing, and the skilled care needed before counting on coverage.",
     scope: "Original Medicare Part A · Medicare Advantage rules may differ",
     diagram: { kind: "sequence", steps: [
@@ -33,7 +35,11 @@ export const visuals = {
       { cue: "Daily skilled care", title: "Confirm the ongoing need", text: "Skilled care may help you improve, maintain function, or slow decline." },
     ] },
     check: "Part A caps covered care at 100 days per benefit period, and coverage can end sooner. Some Original Medicare arrangements waive the three-day rule. Check your Advantage plan’s own requirements.",
-    sources: [snf, compare],
+    sources: [snf, compare,
+      source("Medicare.gov · Inpatient hospital care", medicare + "/coverage/inpatient-hospital-care", "Benefit periods and inpatient hospital cost-sharing tiers."),
+      source("CMS · 2026 Part A amounts", cms + "/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles", "2026 deductible and daily coinsurance."),
+      source("CMS · 2027 Part A amounts", cms + "/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles", "2027 deductible and daily coinsurance."),
+    ],
   },
   "medicaid-pathways": {
     title: "Which Medicaid eligibility rules apply to you?",
@@ -78,6 +84,7 @@ export const visuals = {
   },
   "medicare-medicaid": {
     title: "Medicare and Medicaid solve different problems",
+    reviewed: "December 1, 2026",
     takeaway: "Medicare is federal health insurance. Medicaid is state-administered coverage under federal rules. Some people qualify for both.",
     scope: "U.S. program comparison · State and plan rules affect benefits",
     diagram: { kind: "matrix", columns: ["Medicare", "Medicaid"], rows: [
@@ -85,8 +92,11 @@ export const visuals = {
       { title: "What it can cover", cells: ["Hospital and medical services. Drug coverage depends on how you get Medicare.", "Medical services and, for those who qualify, certain long-term care services."] },
       { title: "Help when you have both", cells: ["Generally pays before Medicaid for Medicare-covered care.", "May help with Medicare costs. Full Medicaid can cover additional services."] },
     ] },
-    check: "A Medicare Savings Program can help with Medicare costs. Eligibility for full Medicaid benefits is a separate question.",
-    sources: [dual, eligibility, source("Medicare.gov · Getting started", medicare + "/basics/get-started-with-medicare", "Medicare eligibility by age, disability and qualifying condition."), source("Medicare.gov · Who pays first?", medicare + "/health-drug-plans/coordination/who-pays-first", "Payer coordination and Medicaid as payer of last resort.")],
+    check: "Ask the state which Medicare Savings Program you qualify for and whether you have full Medicaid. If you have QMB, providers cannot bill you for Medicare-covered Part A or Part B deductibles, coinsurance or copays, even when Medicaid pays the provider nothing. Medigap can help with certain Original Medicare costs. For ongoing help with daily activities, verify Medicaid long-term care eligibility and whether the facility or agency participates.",
+    sources: [dual, eligibility, nursing,
+      source("CMS · QMB billing protections", cms + "/medicare/medicaid-coordination/about/qualified-medicare-beneficiary-program", "Federal protection from Medicare-covered cost-sharing charges."),
+      source("Medicare.gov · Medicare Savings Programs", medicare + "/basics/costs/help/medicare-savings-programs", "Programs can help with premiums and, for QMB, Medicare cost sharing."),
+      source("Medicare.gov · Getting started", medicare + "/basics/get-started-with-medicare", "Medicare eligibility by age, disability and qualifying condition."), source("Medicare.gov · Who pays first?", medicare + "/health-drug-plans/coordination/who-pays-first", "Payer coordination and Medicaid as payer of last resort.")],
   },
   "medicare-options": {
     title: "Two ways to get Medicare benefits",
@@ -156,6 +166,7 @@ export const visuals = {
   },
   "eob-match": {
     title: "Match the insurer’s EOB to the provider’s bill",
+    reviewed: "December 1, 2026",
     takeaway: "Your insurer’s explanation of benefits shows how it processed the claim. The provider’s statement asks for payment.",
     scope: "After your plan processes a medical claim",
     diagram: { kind: "sequence", steps: [

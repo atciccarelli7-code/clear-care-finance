@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { AnnotatedEob } from "./AnnotatedEob";
+import { MedicareCostTimeline } from "./MedicareCostTimeline";
 import { ArticleVisual } from "./ArticleVisual";
 import { visuals } from "./content";
 
@@ -24,7 +26,10 @@ export function VisualExplainer({ id, headingLevel = 2 }: { id: VisualId; headin
   const next = related[id];
   return (
     <div id={`visual-${id}`} className="scroll-mt-28">
-      <ArticleVisual visual={visuals[id]} headingLevel={headingLevel} />
+      <ArticleVisual visual={visuals[id]} headingLevel={headingLevel}>
+        {id === "eob-match" && <AnnotatedEob />}
+        {id === "medicare-snf" && <MedicareCostTimeline />}
+      </ArticleVisual>
       <nav aria-label="Related visual explainers" className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-primary print:hidden">
         <Link className="underline underline-offset-4" to={visualHref(next)}>{visuals[next].title}</Link>
         <Link className="underline underline-offset-4" to={visualIndexPath}>All visual explainers</Link>

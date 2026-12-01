@@ -509,3 +509,9 @@ This ledger records the outcome and reusable learning from material assignments.
 
 - Corrected the January 2027 Medicare and Medicaid guide against CMS primary sources. The article now distinguishes community engagement, six-month renewals, the optional state transition, shorter retroactive coverage, October 2028 cost-sharing, and the 2027 Original Medicare rates.
 - On the live Tylenol article, selecting Necessary only still allowed the browser to contact Google advertising endpoints. Keep client-side ad requests off by default while leaving the route allowlist, public verification meta tag and ads.txt in place. The build can enable requests through VITE_CAF_ADSENSE_SERVING_ENABLED only after the publisher confirms site approval and verifies applicable consent and sensitive-route exclusions. Account status and consent configuration require separate evidence.
+
+### 2026-12-01 — Patient cost and rehab visuals
+
+- Extended existing articles with an editable individual cost-sharing example, a fictional annotated EOB, year-specific Original Medicare hospital and SNF tiers, and clearer rehab-transfer responsibility and QMB guidance.
+- Reused the hospital bill engine and existing editorial figures. See [audit, calculation methodology, and verification](../work-packets/2026-12-01-patient-cost-visuals.md).
+- Reassess after a complete 28-day measurement window and when CMS publishes new calendar-year Part A amounts.

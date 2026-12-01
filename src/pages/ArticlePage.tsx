@@ -627,7 +627,7 @@ export const ArticlePageView = ({ article, articleCatalog = [] }: { article: Art
       <section className="rounded-3xl border border-primary/20 bg-primary-soft/25 p-5 shadow-card md:p-7" aria-labelledby="article-system-map-heading">
         <div className="max-w-2xl">
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-primary">How the system moves</div>
-          <h2 id="article-system-map-heading" className="mt-2 font-display text-xl font-bold text-foreground md:text-2xl">
+          <h2 id="article-system-map-heading" className="mt-2 scroll-mt-28 font-display text-xl font-bold text-foreground md:text-2xl">
             {article.systemMap.title}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">{article.systemMap.description}</p>
@@ -647,6 +647,11 @@ export const ArticlePageView = ({ article, articleCatalog = [] }: { article: Art
             </li>
           ))}
         </ol>
+        {article.slug === "why-hospitals-care-about-length-of-stay" && (
+          <Link to="/articles/what-happens-while-hospital-is-waiting-on-insurance#article-system-map-heading" className="mt-4 inline-block font-semibold text-primary underline underline-offset-4">
+            See who owns each step of a rehab transfer
+          </Link>
+        )}
       </section>
     )
   );

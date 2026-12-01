@@ -5,8 +5,8 @@ export type CoverageId = 'medicare' | 'medigap-g' | 'medicare-advantage' | 'ppo'
 export type BillYear = 2026 | 2027;
 
 export const MEDICARE_RULES = {
-  2026: { partADeductibleCents: 173600, day61To90Cents: 43400, reserveDayCents: 86800, partBDeductibleCents: 28300 },
-  2027: { partADeductibleCents: 177600, day61To90Cents: 44400, reserveDayCents: 88800, partBDeductibleCents: 29200 },
+  2026: { partADeductibleCents: 173600, day61To90Cents: 43400, reserveDayCents: 86800, snfDay21To100Cents: 21700, partBDeductibleCents: 28300 },
+  2027: { partADeductibleCents: 177600, day61To90Cents: 44400, reserveDayCents: 88800, snfDay21To100Cents: 22200, partBDeductibleCents: 29200 },
 } as const;
 export const MEDICARE_RULES_SOURCE = {
   url: 'https://www.medicare.gov/basics/costs/medicare-costs',

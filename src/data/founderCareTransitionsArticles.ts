@@ -607,13 +607,13 @@ export const FOUNDER_CARE_TRANSITIONS_ARTICLES: Article[] = [
     author: AUTHOR,
     systemMap: {
       title: "The discharge chain that four words can hide",
-      description: "These steps often overlap rather than happening in a strict sequence, but each can become a separate gate.",
+      description: "These steps can overlap. Ask which decision or handoff is still pending and who can move it forward.",
       steps: [
-        { title: "The patient approaches medical readiness", body: "The acute treatment plan settles and the team begins planning the next safe level of care." },
-        { title: "The next setting is recommended", body: "Therapy, physicians, nursing, case management, and the patient help define what care is needed next." },
-        { title: "Coverage and clinical information are reviewed", body: "The payer may need documentation to decide whether the requested covered service meets applicable criteria." },
-        { title: "A receiving provider has to say yes", body: "Authorization does not create an accepting facility, appropriate staff, or an available bed." },
-        { title: "The handoff still has to happen", body: "Transportation, timing, orders, equipment, family communication, and admission logistics have to line up before the room is actually free." },
+        { title: "Recommend the next care setting", body: "The treating team and therapy assess what care the patient needs. The patient and family discuss preferences and what support is available." },
+        { title: "Send the referral", body: "Case management or the discharge team shares the referral and supporting clinical information with potential facilities. Missing records can delay review." },
+        { title: "Check coverage and authorization", body: "The health plan decides whether the requested service meets its coverage rules when authorization is required. The submitting team confirms receipt and follows up on missing information or a decision." },
+        { title: "Confirm facility acceptance", body: "The receiving facility decides whether it can safely meet the patient’s needs and has an appropriate bed and staff. Its review can run alongside insurance review." },
+        { title: "Arrange transport and discharge", body: "The hospital team coordinates the handoff, orders and timing with the receiving team and transport service. The transport provider confirms availability for the required level of transport." },
       ],
     },
     editorialSections: [

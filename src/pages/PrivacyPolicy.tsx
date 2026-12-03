@@ -16,11 +16,11 @@ const PrivacyPolicy = () => {
       <PageHero eyebrow="Privacy" title="Privacy Policy" description="How Community Acquired Finance handles guided-tool answers, customer accounts, purchases, analytics, advertising technology, cookies, and privacy choices." />
 
       <section className="container max-w-3xl py-12 md:py-16 space-y-6" aria-label="Privacy policy details">
-        <p className="text-sm text-muted-foreground">Effective date: August 10, 2026</p>
+        <p className="text-sm text-muted-foreground">Effective date: December 3, 2026</p>
 
         <Section title="Overview">
           <p>Community Acquired Finance is an independent educational website about personal finance, workplace benefits, healthcare costs, insurance, Medicare, Medicaid, and related money topics. We aim to collect as little personal information as reasonably possible while providing articles, calculators, guided decision tools, and source-backed explanations.</p>
-          <p>The site uses hosting and security logs, Vercel performance products, Google Analytics subject to the privacy choice described below, a limited first-party evidence system subject to the same analytics choice, and conditional Google advertising technology on some ordinary pages. Sensitive guided tools and paid workspaces are intentionally excluded from the site&apos;s managed AdSense loading system.</p>
+          <p>The site uses hosting and security logs, optional Vercel performance and analytics products and limited first-party evidence, both subject to the privacy choice described below, and a Google AdSense ownership verification marker. The site does not currently serve advertisements.</p>
         </Section>
 
         <Section title="Who operates this site">
@@ -53,14 +53,14 @@ const PrivacyPolicy = () => {
 
         <Section title="Information collected automatically">
           <p>Hosting, security, analytics, email, account-storage, payment, and performance providers may automatically process technical information such as IP address, browser and device type, operating system, pages visited, referring page, approximate location derived from IP address, timestamps, response performance, email-delivery status, checkout events, and diagnostic or security logs.</p>
-          <p>Vercel hosts the site and provides Analytics and Speed Insights. Google Analytics code is loaded only after a visitor chooses Allow analytics. Advertising personalization signals remain disabled through this site&apos;s Google Analytics configuration.</p>
+          <p>Vercel hosts the site. Vercel Web Analytics and Speed Insights load only after a visitor chooses Allow analytics. Google Analytics is currently paused and its library does not load.</p>
           <p>After a visitor chooses Allow analytics, limited first-party evidence systems may also store a random event identifier, a random browser-session identifier, an allowlisted lifecycle event, a fixed site surface and journey identifier, an optional fixed phase or experiment version, a bounded step number, and a server timestamp in Supabase. The browser-session identifier is stored in session storage and is not linked by these systems to an account, name, email address, form answer, calculator input, health detail, financial amount, URL, query string, referrer, IP address, or device fingerprint. This evidence is used to count whether a bounded site pathway or guided decision was viewed, started, advanced, completed, copied, printed, resumed, restarted, or handed off to a predefined next step.</p>
         </Section>
 
-        <Section title="Privacy choices and Google Consent Mode">
+        <Section title="Privacy choices and analytics">
           <p>The site provides a privacy-choice panel with two options: Necessary only and Allow analytics. The choice is stored in the browser so it can be applied on later visits. The panel can be reopened from the Privacy choices button.</p>
-          <p>Necessary only keeps Google analytics storage, advertising storage, advertising user data, and advertising personalization denied, and the site does not download the Google Analytics library or send site-generated first-party evidence events. Allow analytics grants Google Analytics storage, loads Google Analytics, and permits the limited first-party evidence events described above, while advertising storage, advertising user data, and advertising personalization remain denied through this site&apos;s consent controls.</p>
-          <p>Site-generated analytics event URLs are reduced to an origin and pathname before they enter the analytics data layer. Query strings and URL fragments are not intentionally included in page-view, destination-path, or outbound-link event fields. First-party evidence systems store fixed destination or journey identifiers rather than URLs.</p>
+          <p>Necessary only keeps Vercel measurement and site-generated first-party evidence events off. Allow analytics enables only the optional measurement described above. Choose Necessary only in Privacy choices to stop new optional measurement. Requests already in flight cannot be recalled. While Google Analytics is paused, the site removes its legacy Google Analytics cookies when the app loads or you change your privacy choice. Neither option enables ad serving or ad personalization.</p>
+          <p>Site-generated analytics event URLs are reduced to an origin and pathname before they are included in analytics events. Query strings and URL fragments are not intentionally included in page-view, destination-path, or outbound-link event fields. First-party evidence systems store fixed destination or journey identifiers rather than URLs.</p>
           <p>Necessary hosting, transaction, account-access, security, and diagnostic records may continue because they are required to operate and protect the service. The site does not intentionally send guided-tool answers, employer or role names, salary or wage amounts, benefit amounts, loan balances, principal, APRs, payments, terms, fees, lender names, quote details, calculated outcomes, commute details, names, email addresses, income, health status, free-text notes, or other sensitive form entries as analytics or first-party evidence properties.</p>
         </Section>
 

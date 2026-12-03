@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/react";
+import { RuntimeTelemetry } from "@/components/shared/RuntimeTelemetry";
 import { Layout } from "@/components/layout/Layout";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -62,12 +61,7 @@ export const Phase3ProductContent = ({ includeRuntimeTelemetry = true }: { inclu
           <Route path="*" element={<MainApplicationHandoff />} />
         </Route>
       </Routes>
-      {includeRuntimeTelemetry && (
-        <>
-          <Analytics />
-          <SpeedInsights />
-        </>
-      )}
+      {includeRuntimeTelemetry && <RuntimeTelemetry />}
     </TooltipProvider>
   </QueryClientProvider>
 );

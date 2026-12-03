@@ -136,8 +136,8 @@ const requireSecurityHeaders = (headers, errors) => {
 
   if (contentTypeOptions.toLowerCase() !== "nosniff") errors.push("missing X-Content-Type-Options: nosniff");
   if (frameOptions.toUpperCase() !== "DENY") errors.push("missing X-Frame-Options: DENY");
-  if (!referrerPolicy.toLowerCase().includes("strict-origin-when-cross-origin")) {
-    errors.push("missing strict-origin-when-cross-origin Referrer-Policy");
+  if (!["strict-origin", "strict-origin-when-cross-origin"].includes(referrerPolicy.toLowerCase())) {
+    errors.push("missing origin-preserving Referrer-Policy");
   }
   if (!permissionsPolicy.includes("camera=()") || !permissionsPolicy.includes("microphone=()")) {
     errors.push("Permissions-Policy does not disable camera and microphone");

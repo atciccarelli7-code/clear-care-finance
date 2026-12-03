@@ -41,20 +41,8 @@ try {
 }
 
 assert(
-  !/<script[^>]+src=["']https:\/\/www\.googletagmanager\.com\/gtag\/js/i.test(indexHtml),
-  "Google Analytics must not be downloaded by a static script tag before consent.",
-);
-assert(
-  indexHtml.includes("window.__cafLoadGoogleAnalytics"),
-  "index.html must expose the consent-gated Google Analytics loader.",
-);
-assert(
-  indexHtml.includes("window.__cafCleanAnalyticsUrl"),
-  "index.html must keep the defense-in-depth analytics URL sanitizer.",
-);
-assert(
-  indexHtml.includes("key === 'page_location' || key.endsWith('_url') || key.endsWith('_path')"),
-  "Google telemetry must strip query strings and fragments from page, destination, and link URL fields.",
+  !/googletagmanager\.com\/gtag|__cafLoadGoogleAnalytics/.test(indexHtml),
+  "Google Analytics must remain paused until withdrawal and URL handling are verified.",
 );
 assert(
   !indexHtml.includes('"@type": "Organization"'),
@@ -72,7 +60,7 @@ assert(
 const requiredSecurityHeaders = new Map([
   ["X-Content-Type-Options", "nosniff"],
   ["X-Frame-Options", "DENY"],
-  ["Referrer-Policy", "strict-origin-when-cross-origin"],
+  ["Referrer-Policy", "strict-origin"],
   ["Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()"],
 ]);
 
@@ -132,8 +120,9 @@ for (const name of pageFiles) {
 }
 
 assert(
-  privacyPolicy.includes("Google Analytics code is loaded only after a visitor chooses Allow analytics"),
-  "Privacy Policy must accurately describe consent-gated Google Analytics loading.",
+  privacyPolicy.includes("Vercel Web Analytics and Speed Insights load only after a visitor chooses Allow analytics") &&
+    privacyPolicy.includes("Google Analytics is currently paused and its library does not load."),
+  "Privacy Policy must describe consent-gated Vercel measurement and the Google Analytics hold.",
 );
 assert(
   privacyPolicy.includes("Query strings and URL fragments are not intentionally included"),

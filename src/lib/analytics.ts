@@ -59,12 +59,6 @@ export const trackSiteEvent = (name: string, properties: EventProperties = {}) =
     // Analytics must never interrupt the reader's workflow.
   }
 
-  try {
-    window.gtag?.("event", name, cleaned);
-  } catch {
-    // Google Analytics is optional and consent-gated.
-  }
-
   if (
     name === "pathway_click" &&
     cleaned.page === "insurance_hub" &&

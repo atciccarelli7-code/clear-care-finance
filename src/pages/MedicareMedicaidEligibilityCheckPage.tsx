@@ -256,10 +256,7 @@ const MedicareMedicaidEligibilityCheckPage = () => {
       trackGrowthEvent("flagship_tool_started", { tool_id: "medicare_medicaid_eligibility" });
       trackGrowthEvent("coverage_check_started", { entry_surface: "medicare", action_id: "eligibility_questions" });
     }
-    trackGrowthEvent("flagship_tool_step_completed", {
-      tool_id: "medicare_medicaid_eligibility",
-      step_id: currentStep.replaceAll("-", "_"),
-    });
+    // Conditional steps can reveal a screening answer through their names.
     const nextIndex = Math.min(steps.length - 1, stepIndex + 1);
     if (steps[nextIndex] === "results") {
       trackGrowthEvent("flagship_tool_completed", { tool_id: "medicare_medicaid_eligibility" });

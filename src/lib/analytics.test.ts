@@ -9,7 +9,6 @@ vi.mock("@vercel/analytics", () => ({
 
 afterEach(() => {
   window.localStorage.clear();
-  delete window.gtag;
   vi.clearAllMocks();
 });
 
@@ -50,17 +49,12 @@ describe("privacy-safe analytics", () => {
   });
 
   it("does not emit events until analytics consent is granted", () => {
-    const gtag = vi.fn();
-    window.gtag = gtag;
 
     expect(trackSiteEvent("tool_start", { tool_id: "example" })).toBe(false);
     expect(track).not.toHaveBeenCalled();
-    expect(gtag).not.toHaveBeenCalled();
   });
 
-  it("emits the same sanitized event to Vercel and Google after consent", () => {
-    const gtag = vi.fn();
-    window.gtag = gtag;
+  it("emits a sanitized Vercel event after consent", () => {
     window.localStorage.setItem(PRIVACY_CONSENT_KEY, "analytics");
 
     expect(trackSiteEvent("tool_start", {
@@ -73,15 +67,9 @@ describe("privacy-safe analytics", () => {
       event_category: "tools",
       tool_id: "example",
     });
-    expect(gtag).toHaveBeenCalledWith("event", "tool_start", {
-      event_category: "tools",
-      tool_id: "example",
-    });
   });
 
   it("records fixed homepage navigation dimensions without URL query strings", () => {
-    const gtag = vi.fn();
-    window.gtag = gtag;
     window.localStorage.setItem(PRIVACY_CONSENT_KEY, "analytics");
 
     expect(trackHomepageNavigation(
@@ -98,7 +86,6 @@ describe("privacy-safe analytics", () => {
     };
 
     expect(track).toHaveBeenCalledWith("homepage_navigation", expectedProperties);
-    expect(gtag).toHaveBeenCalledWith("event", "homepage_navigation", expectedProperties);
   });
 
   it("keeps fixed patient-guide identifiers while removing medical and claim details", () => {

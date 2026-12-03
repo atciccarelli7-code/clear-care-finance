@@ -51,7 +51,7 @@ const Disclosures = () => (
       </Section>
 
       <Section title="Advertising, affiliates, and sponsorships">
-        <p>The site may display clearly labeled advertising on appropriate pages. Ads must remain visually separate from editorial content, navigation, tools, official resources, emergency language, medication safety sections, preparation checklists, source notes, and corrections.</p>
+        <p>Advertising is currently disabled. If enabled in the future, the site may display clearly labeled advertising on selected editorial pages. Ads must remain visually separate from editorial content, navigation, tools, official resources, emergency language, medication safety sections, preparation checklists, source notes, and corrections.</p>
         <p>High-risk medication, oxygen, emergency, and interactive patient-guide surfaces are ad-free by default. CAF should not pass medication, symptom, condition, or guide-answer data to advertising systems.</p>
         <p>The site does not currently use affiliate links or sponsored recommendations. Any future material relationship must be disclosed near the relevant content. Compensation must not control conclusions, source selection, calculator logic, rankings, or safety warnings.</p>
       </Section>

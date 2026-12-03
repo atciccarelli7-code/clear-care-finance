@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import RouteSeo from "@/components/shared/RouteSeo";
+import { RuntimeTelemetry } from "@/components/shared/RuntimeTelemetry";
 import { Layout } from "@/components/layout/Layout";
 
 const loadIndex = () => import("./pages/Index.tsx");
@@ -77,29 +78,6 @@ const loadEditorialPolicy = () => import("./pages/EditorialPolicy.tsx");
 const loadDisclosures = () => import("./pages/Disclosures.tsx");
 const loadAccessibility = () => import("./pages/Accessibility.tsx");
 const loadNotFound = () => import("./pages/NotFound.tsx");
-const RuntimeAnalytics = lazy(() => import("@vercel/analytics/react").then(({ Analytics }) => ({ default: Analytics })));
-const RuntimeSpeedInsights = lazy(() => import("@vercel/speed-insights/react").then(({ SpeedInsights }) => ({ default: SpeedInsights })));
-
-const RuntimeTelemetry = () => {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // Keep optional observability out of hydration and the critical mobile request path.
-    // A short delay preserves route telemetry without competing with the page a visitor came to use.
-    const timer = window.setTimeout(() => setMounted(true), 3_000);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  if (!mounted) return null;
-
-  return (
-    <Suspense fallback={null}>
-      <RuntimeAnalytics />
-      <RuntimeSpeedInsights />
-    </Suspense>
-  );
-};
-
 const Index = lazy(loadIndex);
 const StartHere = lazy(loadStartHere);
 const HealthcareWorkers = lazy(loadHealthcareWorkers);
@@ -265,27 +243,7 @@ export const preloadRoute = async (url: string) => {
   await routeLoader(pathname)();
 };
 
-declare global {
-  interface Window {
-    gtag?: (...args: unknown[]) => void;
-  }
-}
-
 const queryClient = new QueryClient();
-
-
-const GoogleAnalyticsPageView = () => {
-  const location = useLocation();
-  useEffect(() => {
-    if (typeof window.gtag !== "function") return;
-    window.gtag("event", "page_view", {
-      page_title: document.title,
-      page_path: location.pathname.startsWith("/hospital-bill-anatomy") ? location.pathname : `${location.pathname}${location.search}`,
-      page_location: location.pathname.startsWith("/hospital-bill-anatomy") ? `${window.location.origin}${location.pathname}` : window.location.href,
-    });
-  }, [location.pathname, location.search]);
-  return null;
-};
 
 const ScrollToTop = () => {
   const location = useLocation();
@@ -319,7 +277,6 @@ export const AppContent = ({ includeRuntimeTelemetry = true }: { includeRuntimeT
       <Toaster />
       <Sonner />
       <RouteSeo />
-      <GoogleAnalyticsPageView />
       <ScrollToTop />
       <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>

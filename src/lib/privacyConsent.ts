@@ -1,16 +1,13 @@
+import { useSyncExternalStore } from "react";
+
+const GOOGLE_ANALYTICS_DISABLE_KEY = "ga-disable-G-2MR6ZCDJ1W";
+const GOOGLE_ANALYTICS_COOKIES = new Set(["_ga", "_ga_2MR6ZCDJ1W"]);
+
 export const PRIVACY_CONSENT_KEY = "caf-privacy-consent-v1";
 export const OPEN_PRIVACY_CHOICES_EVENT = "caf:open-privacy-choices";
 export const PRIVACY_CONSENT_CHANGED_EVENT = "caf:privacy-consent-changed";
 
 export type PrivacyConsentChoice = "necessary" | "analytics";
-
-declare global {
-  interface Window {
-    gtag?: (...args: unknown[]) => void;
-    __cafAnalyticsAllowed?: boolean;
-    __cafLoadGoogleAnalytics?: () => void;
-  }
-}
 
 export const readPrivacyConsent = (): PrivacyConsentChoice | null => {
   if (typeof window === "undefined") return null;
@@ -23,29 +20,47 @@ export const readPrivacyConsent = (): PrivacyConsentChoice | null => {
   }
 };
 
+const expireAnalyticsCookies = () => {
+  for (const cookie of document.cookie.split(";")) {
+    const name = cookie.split("=", 1)[0].trim();
+    if (!GOOGLE_ANALYTICS_COOKIES.has(name)) continue;
+
+    const expired = `${name}=; Max-Age=0; Path=/`;
+    document.cookie = expired;
+    document.cookie = `${expired}; Domain=communityacquiredfinance.com`;
+  }
+};
+
+// GA is paused for all consent choices; clear legacy cookies for returning visitors.
+if (typeof window !== "undefined") {
+  expireAnalyticsCookies();
+}
+
+const subscribeToAnalyticsConsent = (onChange: () => void) => {
+  window.addEventListener(PRIVACY_CONSENT_CHANGED_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(PRIVACY_CONSENT_CHANGED_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+};
+
+export const useAnalyticsConsent = () => useSyncExternalStore(
+  subscribeToAnalyticsConsent,
+  () => readPrivacyConsent() === "analytics",
+  () => false,
+);
+
 export const applyPrivacyConsent = (choice: PrivacyConsentChoice) => {
   if (typeof window === "undefined") return;
 
   try {
     window.localStorage.setItem(PRIVACY_CONSENT_KEY, choice);
   } catch {
-    // The consent signal still applies for the current page when storage is unavailable.
+    // Optional measurement stays off if the opt-in cannot be persisted.
   }
 
-  const analyticsAllowed = choice === "analytics";
-  window.__cafAnalyticsAllowed = analyticsAllowed;
-
-  window.gtag?.("consent", "update", {
-    analytics_storage: analyticsAllowed ? "granted" : "denied",
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-  });
-
-  if (analyticsAllowed) {
-    window.__cafLoadGoogleAnalytics?.();
-  }
-
+  expireAnalyticsCookies();
   window.dispatchEvent(
     new CustomEvent<PrivacyConsentChoice>(PRIVACY_CONSENT_CHANGED_EVENT, { detail: choice }),
   );

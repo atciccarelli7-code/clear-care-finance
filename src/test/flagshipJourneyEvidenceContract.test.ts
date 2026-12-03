@@ -29,10 +29,10 @@ describe("flagship first-party journey evidence", () => {
     expect(endpoint).not.toMatch(/console\.(log|error|warn)/);
   });
 
-  it("discloses anonymous product-use signals before consent", () => {
+  it("discloses optional product-use measurement before consent", () => {
     const choices = source("src/components/shared/PrivacyChoices.tsx");
     const policy = source("src/pages/PrivacyPolicy.tsx");
-    expect(choices).toContain("anonymous product-use signals");
+    expect(choices).toContain("limited CAF usage events");
     expect(policy).toContain("allowlisted lifecycle event");
     expect(policy).toContain("bounded step number");
   });

@@ -55,7 +55,7 @@ describe("Medicare and Medicaid eligibility decision table", () => {
 
   it("identifies a possible adult Medicaid pathway without declaring eligibility", () => {
     const result = evaluateMedicareMedicaidEligibility(answers({ age: 30, income: 1800, incomePeriod: "monthly" }));
-    expect(ids(result.medicaid)).toContain("medicaid-adult");
+    expect(ids(result.medicaid)).toContain("nc-expansion-income");
     expect(flattenScreeningResultText(result).toLowerCase()).not.toContain("definitely eligible");
   });
 
@@ -81,11 +81,10 @@ describe("Medicare and Medicaid eligibility decision table", () => {
     const result = evaluateMedicareMedicaidEligibility(answers({
       age: 70,
       alreadyMedicare: "yes",
-      income: 1350,
-      incomePeriod: "monthly",
+      monthlyMspIncome: 1350,
       dualHelp: "yes",
       mspApplicationUnit: "individual",
-    }));
+    }), "2026-12-04");
     expect(ids(result.dual)).toContain("dual-msp-federal-screen");
   });
 
@@ -112,14 +111,14 @@ describe("Medicare and Medicaid eligibility decision table", () => {
   });
 
   it("uses inclusive 2026 MSP boundary values", () => {
-    expect(screenMedicareSavingsProgramIncome(1350, "individual").tier).toBe("qmb");
-    expect(screenMedicareSavingsProgramIncome(1351, "individual").tier).toBe("slmb");
-    expect(screenMedicareSavingsProgramIncome(1616, "individual").tier).toBe("slmb");
-    expect(screenMedicareSavingsProgramIncome(1617, "individual").tier).toBe("qi");
-    expect(screenMedicareSavingsProgramIncome(1816, "individual").tier).toBe("qi");
-    expect(screenMedicareSavingsProgramIncome(1817, "individual").tier).toBe("above-federal-screen");
-    expect(screenMedicareSavingsProgramIncome(1824, "married-couple").tier).toBe("qmb");
-    expect(screenMedicareSavingsProgramIncome(2455, "married-couple").tier).toBe("qi");
+    expect(screenMedicareSavingsProgramIncome(1350, "individual", "2026-12-04").tier).toBe("qmb");
+    expect(screenMedicareSavingsProgramIncome(1351, "individual", "2026-12-04").tier).toBe("slmb");
+    expect(screenMedicareSavingsProgramIncome(1616, "individual", "2026-12-04").tier).toBe("slmb");
+    expect(screenMedicareSavingsProgramIncome(1617, "individual", "2026-12-04").tier).toBe("qi");
+    expect(screenMedicareSavingsProgramIncome(1816, "individual", "2026-12-04").tier).toBe("qi");
+    expect(screenMedicareSavingsProgramIncome(1817, "individual", "2026-12-04").tier).toBe("above-federal-screen");
+    expect(screenMedicareSavingsProgramIncome(1824, "married-couple", "2026-12-04").tier).toBe("qmb");
+    expect(screenMedicareSavingsProgramIncome(2455, "married-couple", "2026-12-04").tier).toBe("qi");
   });
 
   it("never promises eligibility or states an absolute denial", () => {

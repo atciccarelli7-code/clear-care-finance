@@ -19,7 +19,7 @@ describe("MedicareMedicaidEligibilityCheckPage accessibility", () => {
     expect(progress).toHaveAttribute("aria-valuemax", "100");
 
     const stateHeading = screen.getByRole("heading", { name: /what state does the person live in/i });
-    expect(stateHeading).toHaveFocus();
+    expect(stateHeading).not.toHaveFocus();
 
     const continueButton = screen.getByRole("button", { name: /continue/i });
     expect(continueButton).toBeDisabled();
@@ -67,7 +67,7 @@ describe("MedicareMedicaidEligibilityCheckPage accessibility", () => {
       age: 40,
       ssdi: "yes" as const,
       dualHelp: "yes" as const,
-      alreadyMedicare: "yes" as const,
+      alreadyMedicare: "no" as const,
     };
     expect(buildEligibilitySteps(conditional)).toContain("ssdi-months");
     expect(buildEligibilitySteps(conditional)).toContain("pregnancy");

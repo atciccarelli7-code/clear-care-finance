@@ -515,3 +515,5 @@ This ledger records the outcome and reusable learning from material assignments.
 - Extended existing articles with an editable individual cost-sharing example, a fictional annotated EOB, year-specific Original Medicare hospital and SNF tiers, and clearer rehab-transfer responsibility and QMB guidance.
 - Reused the hospital bill engine and existing editorial figures. See [audit, calculation methodology, and verification](../work-packets/2026-12-01-patient-cost-visuals.md).
 - Reassess after a complete 28-day measurement window and when CMS publishes new calendar-year Part A amounts.
+
+- 2026-12-04 Coverage Navigator initial release candidate. Reuses the existing eligibility URL, adds dated NC MAGI estimates and Medicare enrollment guidance, and excludes the route from interaction analytics. See docs/work-packets/2026-12-04-coverage-navigator.md. Recheck the federal MSP comparison by January 1 and NC MAGI by April 1.

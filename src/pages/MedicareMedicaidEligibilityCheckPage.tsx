@@ -206,12 +206,12 @@ const stepTitles: Record<StepId, string> = {
   medicare: "Is the person already enrolled in Medicare?",
   coverage: "What other health coverage does the person have?",
   "turning-65": "When does the person turn 65?",
-  "magi-household": "Can you estimate the person’s Medicaid household?",
+  "magi-household": "Do you know who Medicaid would count with the person applying?",
   "msp-income": "What is the monthly income for the person or couple applying?",
   ssdi: "Has the person received Social Security Disability Insurance (SSDI)?",
   "ssdi-months": "For about how many months has SSDI entitlement counted?",
   condition: "Could ALS or end-stage renal disease apply?",
-  household: "How many people are in the household?",
+  household: "How many people would Medicaid count, including the person applying?",
   income: "What is the household’s approximate income?",
   pregnancy: "Could pregnancy-related coverage apply?",
   children: "Are children included in the household?",
@@ -226,14 +226,14 @@ const questionHelp: Partial<Record<StepId, string>> = {
   state: "If you’re helping someone else, answer for the person who needs coverage. Use their state of residence.",
   coverage: "Losing job-based insurance can affect enrollment options. Choose the closest answer.",
   "turning-65": "Optional. Enter only the month and year the person turns 65. The day matters only if their birthday is on the first.",
-  "magi-household": "A Medicaid household often follows tax filing and dependent relationships. It can differ from the people living together. Ask county DSS if there are non-filers, shared custody, or other exceptions. For a pregnant applicant, include expected children in the estimated size.",
+  "magi-household": "For this North Carolina income check, a Medicaid household is the group Medicaid uses to set the income limit for the person applying. Who counts usually depends on who files taxes and who is claimed as a dependent.",
   "msp-income": "Use a monthly estimate before taxes for the application unit you selected. Leave blank if unsure. The state applies its own income and resource rules.",
   age: "Age can identify an age-based Medicare path and age-related Medicaid categories.",
   medicare: "Current Medicare enrollment can create Medicare Savings Program and dual-eligibility paths.",
   ssdi: "Medicare based on disability generally uses SSDI entitlement timing, not disability status alone.",
   "ssdi-months": "Use the month count from Social Security if available. Mark Not sure rather than guessing.",
   condition: "ALS and ESRD use Medicare pathways that differ from the ordinary age or SSDI timing rules.",
-  household: "The state decides whose income and household relationship count for each program category.",
+  household: "Start with the person applying. Use the same people you counted on the previous screen.",
   income: "Use the household’s current income before taxes as a starting point. CAF converts stable pay to a monthly estimate. For irregular pay, self-employment, or uncertain income, select Not sure and ask DSS how it counts income.",
   pregnancy: "Pregnancy-related Medicaid can use a separate category and income standard.",
   children: "Children may have Medicaid or CHIP pathways even when an adult does not.",
@@ -548,7 +548,20 @@ const StepContent = ({
         </fieldset>
       </div>;
     case "magi-household":
-      return <ChoiceGroup name="magi-household" choices={YES_NO_NOT_SURE} value={answers.incomeHouseholdConfirmed} onChange={(value) => updateAnswer("incomeHouseholdConfirmed", value)} />;
+      return (
+        <div className="space-y-5">
+          <div className="space-y-3 rounded-2xl border border-border bg-muted/30 p-4 text-sm leading-relaxed">
+            <p className="font-semibold">Examples for this income check</p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li>You file your own taxes, nobody claims you, and you have no spouse living with you or dependents. Count <strong>1</strong>, even if you live with roommates.</li>
+              <li>You live with your spouse, file jointly, and claim two children. Count <strong>4</strong> for your own application.</li>
+              {answers.pregnancy === "yes" && <li>For the pregnant applicant’s own screening estimate, also count each expected baby.</li>}
+            </ul>
+            <p>If someone claims you, you don’t file taxes, or a child has parents who file separately or share custody, the count can change. Choose <strong>Not sure</strong> to continue without an income comparison and get official next steps.</p>
+          </div>
+          <ChoiceGroup name="magi-household" choices={YES_NO_NOT_SURE} value={answers.incomeHouseholdConfirmed} onChange={(value) => updateAnswer("incomeHouseholdConfirmed", value)} />
+        </div>
+      );
     case "msp-income":
       return <label className="block max-w-xl space-y-2 text-sm font-bold">
         Estimated monthly income in dollars (optional)

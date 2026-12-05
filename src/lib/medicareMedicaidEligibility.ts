@@ -483,7 +483,7 @@ export const evaluateMedicareMedicaidEligibility = (
     "Medicare card and Social Security notices, if Medicare or SSDI is involved",
     ...(answers.condition === "als" || answers.condition === "esrd" ? ["Relevant diagnosis, dialysis, transplant, or specialist documentation"] : []),
     ...(answers.pregnancy === "yes" ? ["Pregnancy verification or expected delivery information if the state requests it"] : []),
-    ...(answers.childrenInHousehold === "yes" ? ["Birth dates, identity, relationship, and current coverage information for children"] : []),
+    ...(answers.childrenInHousehold === "yes" || age !== null && age < 19 ? ["Birth dates, identity, relationship, and current coverage information for children"] : []),
     ...(answers.disability === "yes" ? ["Disability award letters and medical documentation requested by the state"] : []),
     ...(answers.longTermCare === "yes" ? ["Bank, retirement, property, transfer, insurance, and facility records requested for long-term-care Medicaid", "Care assessments describing help needed with daily activities"] : []),
     ...(dual.length > 0 ? ["Bank and resource statements requested for Medicare Savings Program screening"] : []),

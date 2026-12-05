@@ -321,7 +321,11 @@ const MedicareMedicaidEligibilityCheckPage = () => {
         description="Answer a few simple questions to identify possible Medicare, Medicaid, Medicare Savings Program, dual-eligibility, and long-term-care paths—then verify or apply with the official agency."
       >
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Button asChild variant="hero"><a href="#eligibility-check" onClick={() => headingRef.current?.focus()}>Start eligibility check</a></Button>
+          <Button asChild variant="hero"><a href="#eligibility-check" onClick={(event) => {
+            event.preventDefault();
+            headingRef.current?.focus({ preventScroll: true });
+            document.getElementById("eligibility-check")?.scrollIntoView();
+          }}>Start eligibility check</a></Button>
           <Button asChild variant="outline"><Link to="/articles/medicare-vs-medicaid-what-is-the-difference">Compare Medicare and Medicaid</Link></Button>
         </div>
       </PageHero>
@@ -730,6 +734,9 @@ const Results = ({ result, onCopy, onPrint, copied }: { result: EligibilityScree
 
     <ResultList title="What could change this result?" items={result.whatCouldChange} />
     <ResultList title="Documents to gather" items={result.documents} />
+    {result.other.length > 0 && <p className="text-sm leading-relaxed">
+      Already have a hospital bill? <Link className="font-semibold text-primary underline" to="/articles/check-hospital-financial-assistance-before-paying">Check the hospital's financial assistance policy</Link> while you explore coverage.
+    </p>}
     <ResultList title="Official next steps" items={result.nextSteps} />
 
     <section className="space-y-3">

@@ -148,6 +148,26 @@
     white-space: pre-wrap;
   }
 
+  /* Coverage Navigator: print the active result and its application resources. */
+  body:has(#coverage-personalized-results) main > :not(:has(#coverage-personalized-results)),
+  body:has(#coverage-personalized-results) main > .container > :not(#eligibility-check) {
+    display: none !important;
+  }
+
+  body:has(#coverage-personalized-results) #eligibility-check > div {
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  #coverage-personalized-results a[href^="https://"]::after {
+    content: "\A" attr(href);
+    display: block;
+    font-size: 8pt;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
   /* Medical Bill Response System: print only the selected document result. */
   body:has(#document-result) main > :not(div.container),
   body:has(#document-result) main > div.container > :not(#document-router),

@@ -55,7 +55,12 @@ test("NC screening stays private, accessible and usable from entry to official h
   });
   const accessibility = await new AxeBuilder({ page }).include("#eligibility-check").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(accessibility.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+  await results.locator("figure").scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath("coverage-results.png") });
+  await page.emulateMedia({ media: "print" });
+  await expect(results.getByRole("heading", { name: "Documents to gather" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "CAF Coverage Navigator" })).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
   await page.getByRole("button", { name: "Copy checklist and links" }).click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("Documents to gather");

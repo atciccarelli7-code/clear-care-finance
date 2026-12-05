@@ -33,6 +33,9 @@ test("NC screening stays private, accessible and usable from entry to official h
   await choose("No");
   await choose("Neither");
   await choose("No");
+  await expect(panel.getByRole("heading", { name: /who medicaid would count/i })).toBeFocused();
+  await expect(panel.getByText(/even if you live with roommates/i)).toBeVisible();
+  await expect(panel.getByText(/continue without an income comparison/i)).toBeVisible();
   await choose("Yes");
   await panel.getByLabel("Household size").fill("1");
   await panel.getByRole("button", { name: "Continue" }).click();

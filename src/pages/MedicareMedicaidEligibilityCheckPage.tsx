@@ -23,7 +23,6 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  ELIGIBILITY_LAST_REVIEWED,
   FEDERAL_ELIGIBILITY_RULES,
   OFFICIAL_ELIGIBILITY_SOURCES,
   STATE_MEDICAID_LINKS,
@@ -41,23 +40,26 @@ import {
   type YesNoNotSure,
 } from "@/lib/medicareMedicaidEligibility";
 import { useSeo } from "@/lib/seo";
-import { trackGrowthEvent } from "@/lib/growthAnalytics";
 
 type StepId =
   | "state"
   | "age"
   | "medicare"
+  | "coverage"
+  | "turning-65"
   | "ssdi"
   | "ssdi-months"
   | "condition"
   | "household"
   | "income"
+  | "magi-household"
   | "pregnancy"
   | "children"
   | "disability"
   | "long-term-care"
   | "dual"
   | "msp-unit"
+  | "msp-income"
   | "results";
 
 type Choice<T extends string> = {
@@ -80,8 +82,19 @@ const MEDICARE_CONDITIONS: Choice<MedicareCondition>[] = [
 ];
 
 const INCOME_PERIODS: Choice<IncomePeriod>[] = [
+  { value: "weekly", label: "Weekly" },
+  { value: "biweekly", label: "Every two weeks" },
+  { value: "semimonthly", label: "Twice a month" },
   { value: "monthly", label: "Monthly" },
   { value: "annual", label: "Annual" },
+];
+
+const COVERAGE_CHOICES: Choice<Exclude<EligibilityAnswers["coverage"], "">>[] = [
+  { value: "uninsured", label: "No coverage" },
+  { value: "job-loss", label: "Lost or about to lose job-based insurance" },
+  { value: "active-work", label: "Coverage through my or my spouse’s current job" },
+  { value: "other", label: "Another kind of coverage" },
+  { value: "not-sure", label: "Not sure" },
 ];
 
 const MSP_UNITS: Choice<MspApplicationUnit>[] = [
@@ -104,7 +117,7 @@ const hasPossibleMedicareSignal = (answers: EligibilityAnswers) =>
   answers.alreadyMedicare === "yes" ||
   answers.alreadyMedicare === "not-sure" ||
   answers.ageNotSure ||
-  (answers.age !== null && answers.age >= FEDERAL_ELIGIBILITY_RULES.medicareAge.value) ||
+  (answers.age !== null && Number.isInteger(answers.age) && answers.age >= FEDERAL_ELIGIBILITY_RULES.medicareAge.value) ||
   answers.ssdi === "yes" ||
   answers.ssdi === "not-sure" ||
   answers.condition === "als" ||
@@ -112,13 +125,33 @@ const hasPossibleMedicareSignal = (answers: EligibilityAnswers) =>
   answers.condition === "not-sure";
 
 export const buildEligibilitySteps = (answers: EligibilityAnswers): StepId[] => {
-  const steps: StepId[] = ["state", "age", "medicare", "ssdi"];
-  if (answers.ssdi === "yes") steps.push("ssdi-months");
-  steps.push("condition", "household", "income");
+  const steps: StepId[] = ["state", "age", "medicare"];
+  if (answers.alreadyMedicare !== "yes") {
+    steps.push("coverage");
+    if (answers.age === 64 || answers.age === 65) steps.push("turning-65");
+    if (answers.age === null || answers.age < 65) {
+      steps.push("ssdi");
+      if (answers.ssdi === "yes") steps.push("ssdi-months");
+      steps.push("condition");
+    }
+  }
   if (needsPregnancyQuestion(answers)) steps.push("pregnancy");
-  steps.push("children", "disability", "long-term-care", "dual");
-  if ((answers.dualHelp === "yes" || answers.dualHelp === "not-sure") && hasPossibleMedicareSignal(answers)) {
-    steps.push("msp-unit");
+  if (answers.state === "NC" && (
+    answers.pregnancy === "yes" ||
+    answers.age !== null && (answers.age < 19 || (answers.age < 65 && answers.alreadyMedicare === "no"))
+  )) {
+    steps.push("magi-household");
+    if (answers.incomeHouseholdConfirmed === "yes") steps.push("household", "income");
+  }
+  if (answers.age === null || answers.age >= 19) steps.push("children");
+  steps.push("disability", "long-term-care");
+  if (hasPossibleMedicareSignal(answers)) {
+    if (answers.alreadyMedicare !== "yes") steps.push("dual");
+    if ((answers.alreadyMedicare === "yes" || answers.dualHelp === "yes" || answers.dualHelp === "not-sure") &&
+      answers.state !== "AK" && answers.state !== "HI") {
+      steps.push("msp-unit");
+      if (answers.mspApplicationUnit === "individual" || answers.mspApplicationUnit === "married-couple") steps.push("msp-income");
+    }
   }
   steps.push("results");
   return steps;
@@ -129,19 +162,27 @@ const isStepComplete = (step: StepId, answers: EligibilityAnswers) => {
     case "state":
       return Boolean(answers.state);
     case "age":
-      return answers.ageNotSure || (answers.age !== null && answers.age >= 0 && answers.age <= 120);
+      return answers.ageNotSure || (answers.age !== null && Number.isInteger(answers.age) && answers.age >= 0 && answers.age <= 120);
     case "medicare":
       return Boolean(answers.alreadyMedicare);
+    case "coverage":
+      return Boolean(answers.coverage);
+    case "turning-65":
+      return true;
+    case "msp-income":
+      return answers.monthlyMspIncome === null || Number.isFinite(answers.monthlyMspIncome) && answers.monthlyMspIncome >= 0;
+    case "magi-household":
+      return Boolean(answers.incomeHouseholdConfirmed);
     case "ssdi":
       return Boolean(answers.ssdi);
     case "ssdi-months":
-      return answers.ssdiMonthsNotSure || (answers.ssdiMonths !== null && answers.ssdiMonths >= 0 && answers.ssdiMonths <= 1200);
+      return answers.ssdiMonthsNotSure || (answers.ssdiMonths !== null && Number.isInteger(answers.ssdiMonths) && answers.ssdiMonths >= 0 && answers.ssdiMonths <= 1200);
     case "condition":
       return Boolean(answers.condition);
     case "household":
-      return answers.householdSizeNotSure || (answers.householdSize !== null && answers.householdSize >= 1 && answers.householdSize <= 30);
+      return answers.householdSizeNotSure || (answers.householdSize !== null && Number.isInteger(answers.householdSize) && answers.householdSize >= 1 && answers.householdSize <= 30);
     case "income":
-      return answers.incomeNotSure || (answers.income !== null && answers.income >= 0 && Boolean(answers.incomePeriod));
+      return answers.incomeNotSure || (answers.income !== null && Number.isFinite(answers.income) && answers.income >= 0 && Boolean(answers.incomePeriod));
     case "pregnancy":
       return Boolean(answers.pregnancy);
     case "children":
@@ -163,6 +204,10 @@ const stepTitles: Record<StepId, string> = {
   state: "What state does the person live in?",
   age: "How old is the person?",
   medicare: "Is the person already enrolled in Medicare?",
+  coverage: "What other health coverage does the person have?",
+  "turning-65": "When does the person turn 65?",
+  "magi-household": "Can you estimate the person’s Medicaid household?",
+  "msp-income": "What is the monthly income for the person or couple applying?",
   ssdi: "Has the person received Social Security Disability Insurance (SSDI)?",
   "ssdi-months": "For about how many months has SSDI entitlement counted?",
   condition: "Could ALS or end-stage renal disease apply?",
@@ -178,14 +223,18 @@ const stepTitles: Record<StepId, string> = {
 };
 
 const questionHelp: Partial<Record<StepId, string>> = {
-  state: "Medicaid rules and application systems are state-specific.",
+  state: "If you’re helping someone else, answer for the person who needs coverage. Use their state of residence.",
+  coverage: "Losing job-based insurance can affect enrollment options. Choose the closest answer.",
+  "turning-65": "Optional. Enter only the month and year the person turns 65. The day matters only if their birthday is on the first.",
+  "magi-household": "A Medicaid household often follows tax filing and dependent relationships. It can differ from the people living together. Ask county DSS if there are non-filers, shared custody, or other exceptions. For a pregnant applicant, include expected children in the estimated size.",
+  "msp-income": "Use a monthly estimate before taxes for the application unit you selected. Leave blank if unsure. The state applies its own income and resource rules.",
   age: "Age can identify an age-based Medicare path and age-related Medicaid categories.",
   medicare: "Current Medicare enrollment can create Medicare Savings Program and dual-eligibility paths.",
   ssdi: "Medicare based on disability generally uses SSDI entitlement timing, not disability status alone.",
   "ssdi-months": "Use the month count from Social Security if available. Mark Not sure rather than guessing.",
   condition: "ALS and ESRD use Medicare pathways that differ from the ordinary age or SSDI timing rules.",
   household: "The state decides whose income and household relationship count for each program category.",
-  income: "Enter a rough gross amount before taxes. The state may count income differently, so this is not a final eligibility calculation.",
+  income: "Use the household’s current income before taxes as a starting point. CAF converts stable pay to a monthly estimate. For irregular pay, self-employment, or uncertain income, select Not sure and ask DSS how it counts income.",
   pregnancy: "Pregnancy-related Medicaid can use a separate category and income standard.",
   children: "Children may have Medicaid or CHIP pathways even when an adult does not.",
   disability: "Disability-related Medicaid can use different financial and non-financial rules.",
@@ -199,7 +248,6 @@ const MedicareMedicaidEligibilityCheckPage = () => {
   const [stepIndex, setStepIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const startedRef = useRef(false);
   const steps = useMemo(() => buildEligibilitySteps(answers), [answers]);
   const currentStep = steps[Math.min(stepIndex, steps.length - 1)];
   const result = useMemo(() => evaluateMedicareMedicaidEligibility(answers), [answers]);
@@ -208,9 +256,8 @@ const MedicareMedicaidEligibilityCheckPage = () => {
   const progressValue = currentStep === "results" ? 100 : Math.round((currentQuestionNumber / questionCount) * 100);
 
   useSeo({
-    title: "Medicare and Medicaid Eligibility Check",
-    description:
-      "Answer plain-English questions to identify Medicare, Medicaid, Medicare Savings Program, dual-eligibility, and long-term-care paths worth verifying with official agencies.",
+    title: "Coverage Navigator | Medicare and Medicaid Eligibility Check",
+    description: "Check Medicare, North Carolina Medicaid, and prescription assistance privately. See possible coverage pathways and find the official place to apply.",
     canonicalPath: "/tools/medicare-medicaid-eligibility-check",
   });
 
@@ -219,21 +266,32 @@ const MedicareMedicaidEligibilityCheckPage = () => {
   }, [stepIndex, steps.length]);
 
   useEffect(() => {
-    headingRef.current?.focus();
-  }, [currentStep]);
+    if (stepIndex > 0 || document.activeElement?.closest("#eligibility-check")) headingRef.current?.focus();
+  }, [currentStep, stepIndex]);
 
   const updateAnswer = <K extends keyof EligibilityAnswers>(key: K, value: EligibilityAnswers[K]) => {
-    setAnswers((previous) => ({ ...previous, [key]: value }));
+    setAnswers((previous) => {
+      if (previous[key] === value) return previous;
+      const next = { ...previous, [key]: value };
+      if (key === "state" || key === "age" || key === "ageNotSure" || key === "pregnancy") {
+        Object.assign(next, { incomeHouseholdConfirmed: "", householdSize: null, householdSizeNotSure: false, income: null, incomeNotSure: false, incomePeriod: "" });
+      }
+      if (key === "age" || key === "ageNotSure") {
+        Object.assign(next, { turning65Month: "", birthdayFirstDay: "", pregnancy: "", childrenInHousehold: "" });
+      }
+      if (key === "alreadyMedicare") {
+        Object.assign(next, { coverage: "", turning65Month: "", birthdayFirstDay: "", ssdi: "", ssdiMonths: null, ssdiMonthsNotSure: false, condition: "", dualHelp: "", mspApplicationUnit: "", monthlyMspIncome: null });
+      }
+      if (key === "mspApplicationUnit" || key === "state") next.monthlyMspIncome = null;
+      return next;
+    });
   };
 
   const startOver = () => {
-    if (currentStep === "results") {
-      trackGrowthEvent("flagship_tool_result_action", { tool_id: "medicare_medicaid_eligibility", result_action: "restart" });
-    }
     setAnswers({ ...EMPTY_ELIGIBILITY_ANSWERS });
     setStepIndex(0);
     setCopied(false);
-    startedRef.current = false;
+    headingRef.current?.focus();
   };
 
   const resultText = useMemo(() => buildCopyText(result), [result]);
@@ -242,7 +300,6 @@ const MedicareMedicaidEligibilityCheckPage = () => {
     try {
       await navigator.clipboard.writeText(resultText);
       setCopied(true);
-      trackGrowthEvent("flagship_tool_result_action", { tool_id: "medicare_medicaid_eligibility", result_action: "copy" });
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
       setCopied(false);
@@ -251,44 +308,20 @@ const MedicareMedicaidEligibilityCheckPage = () => {
 
   const goNext = () => {
     if (!isStepComplete(currentStep, answers) || currentStep === "results") return;
-    if (!startedRef.current) {
-      startedRef.current = true;
-      trackGrowthEvent("flagship_tool_started", { tool_id: "medicare_medicaid_eligibility" });
-      trackGrowthEvent("coverage_check_started", { entry_surface: "medicare", action_id: "eligibility_questions" });
-    }
-    // Conditional steps can reveal a screening answer through their names.
-    const nextIndex = Math.min(steps.length - 1, stepIndex + 1);
-    if (steps[nextIndex] === "results") {
-      trackGrowthEvent("flagship_tool_completed", { tool_id: "medicare_medicaid_eligibility" });
-      trackGrowthEvent("coverage_check_completed", { entry_surface: "medicare", action_id: "starting_points" });
-    }
-    setStepIndex(nextIndex);
+    setStepIndex((index) => Math.min(steps.length - 1, index + 1));
   };
 
-  const printResults = () => {
-    trackGrowthEvent("flagship_tool_result_action", { tool_id: "medicare_medicaid_eligibility", result_action: "print" });
-    window.print();
-  };
-
-  const trackHandoff = (actionId: string) => {
-    trackGrowthEvent("flagship_tool_handoff_opened", {
-      tool_id: "medicare_medicaid_eligibility",
-      action_id: actionId,
-    });
-    if (actionId === "official_resource") {
-      trackGrowthEvent("official_program_resource_opened", { entry_surface: "medicare", action_id: "official_resource" });
-    }
-  };
+  const printResults = () => window.print();
 
   return (
     <>
       <PageHero
         eyebrow="Educational eligibility screener"
-        title="Medicare and Medicaid Eligibility Check"
+        title="CAF Coverage Navigator"
         description="Answer a few simple questions to identify possible Medicare, Medicaid, Medicare Savings Program, dual-eligibility, and long-term-care paths—then verify or apply with the official agency."
       >
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Button asChild variant="hero"><a href="#eligibility-check">Start eligibility check</a></Button>
+          <Button asChild variant="hero"><a href="#eligibility-check" onClick={() => headingRef.current?.focus()}>Start eligibility check</a></Button>
           <Button asChild variant="outline"><Link to="/articles/medicare-vs-medicaid-what-is-the-difference">Compare Medicare and Medicaid</Link></Button>
         </div>
       </PageHero>
@@ -296,13 +329,13 @@ const MedicareMedicaidEligibilityCheckPage = () => {
       <div className="container space-y-14 py-10 md:py-16">
         <section className="grid gap-4 md:grid-cols-3" aria-label="Important limitations">
           <SafetyNote icon={<ShieldCheck className="h-5 w-5" />} title="Not an official determination">
-            This tool identifies paths worth checking. Medicare, Social Security, and the state Medicaid agency decide eligibility.
+            Medicare, Social Security, and state agencies make official decisions. Apply if you want a determination, even if an estimate comes in above a screening amount.
           </SafetyNote>
           <SafetyNote icon={<Info className="h-5 w-5" />} title="Rules change">
-            Numeric federal rules shown here are dated and sourced. State rules can change at any time. Last reviewed {formatDate(ELIGIBILITY_LAST_REVIEWED)}.
+            Medicare pathways cover all 50 states and DC. Selected North Carolina Medicaid pathways include an income comparison. For other states, use the official Medicaid referral in your results.
           </SafetyNote>
           <SafetyNote icon={<FileText className="h-5 w-5" />} title="Answers stay on this device">
-            Answers remain in local React state. This page does not submit or store age, income, disability, pregnancy, household, or care information.
+            Answers stay in this tab and clear when you restart or reload. No account is required. You can choose whether to print a personalized result.
           </SafetyNote>
         </section>
 
@@ -335,7 +368,7 @@ const MedicareMedicaidEligibilityCheckPage = () => {
               {questionHelp[currentStep] && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">{questionHelp[currentStep]}</p>}
 
               <div className="mt-7">
-                <StepContent step={currentStep} answers={answers} updateAnswer={updateAnswer} result={result} onCopy={copyResults} onPrint={printResults} onHandoff={trackHandoff} copied={copied} />
+                <StepContent step={currentStep} answers={answers} updateAnswer={updateAnswer} result={result} onCopy={copyResults} onPrint={printResults} copied={copied} />
               </div>
 
               <div className="mt-8 flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between print:hidden">
@@ -358,7 +391,7 @@ const MedicareMedicaidEligibilityCheckPage = () => {
           </Card>
         </section>
 
-        <section aria-labelledby="how-it-works-title" className="space-y-7">
+        <section aria-label="How the navigator works" className="space-y-7">
           <SectionHeading
             eyebrow="How the screen works"
             title="Four different questions—not one universal cutoff"
@@ -390,7 +423,7 @@ const MedicareMedicaidEligibilityCheckPage = () => {
                 The screen uses age 65 and the 24-month SSDI Medicare timing rule as federal routing signals. For Medicare Savings Programs, it can compare entered income with 2026 federal QMB, SLMB, and QI screening amounts. A state may use more generous rules or count income and resources differently.
               </p>
               <div className="mt-5 overflow-x-auto">
-                <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+                <table className="w-full table-fixed border-collapse text-left text-xs sm:text-sm">
                   <thead><tr className="border-b border-border"><th className="p-3">2026 federal MSP screen</th><th className="p-3">Individual monthly income</th><th className="p-3">Married-couple monthly income</th></tr></thead>
                   <tbody>
                     <tr className="border-b border-border"><td className="p-3 font-semibold">QMB</td><td className="p-3">$1,350</td><td className="p-3">$1,824</td></tr>
@@ -420,9 +453,9 @@ const MedicareMedicaidEligibilityCheckPage = () => {
             centered
           />
           <div className="mt-7 grid gap-4 md:grid-cols-3">
-            <RelatedLink href="/articles/medicare-vs-medicaid-what-is-the-difference" title="Medicare vs. Medicaid" description="Understand why the programs overlap but use different eligibility and coverage rules." onOpen={() => trackHandoff("medicare_vs_medicaid")} />
-            <RelatedLink href="/medicare-care-costs" title="Medicare, Medicaid & long-term care" description="Review coverage gaps, cost exposure, skilled care, and custodial care planning." onOpen={() => trackHandoff("medicare_medicaid_hub")} />
-            <RelatedLink href="/guides/hospital-discharge-medicare" title="Hospital discharge and long-term care guide" description="Prepare for rehab, home health, equipment, Medicaid, and post-hospital care decisions." onOpen={() => trackHandoff("hospital_discharge_guide")} />
+            <RelatedLink href="/articles/medicare-vs-medicaid-what-is-the-difference" title="Medicare vs. Medicaid" description="Understand why the programs overlap but use different eligibility and coverage rules." />
+            <RelatedLink href="/medicare-care-costs" title="Medicare, Medicaid & long-term care" description="Review coverage gaps, cost exposure, skilled care, and custodial care planning." />
+            <RelatedLink href="/guides/hospital-discharge-medicare" title="Hospital discharge and long-term care guide" description="Prepare for rehab, home health, equipment, Medicaid, and post-hospital care decisions." />
           </div>
         </section>
 
@@ -457,7 +490,6 @@ const StepContent = ({
   result,
   onCopy,
   onPrint,
-  onHandoff,
   copied,
 }: {
   step: StepId;
@@ -466,7 +498,6 @@ const StepContent = ({
   result: EligibilityScreeningResult;
   onCopy: () => void;
   onPrint: () => void;
-  onHandoff: (actionId: string) => void;
   copied: boolean;
 }) => {
   switch (step) {
@@ -499,6 +530,26 @@ const StepContent = ({
       );
     case "medicare":
       return <ChoiceGroup name="medicare" choices={YES_NO_NOT_SURE} value={answers.alreadyMedicare} onChange={(value) => updateAnswer("alreadyMedicare", value)} />;
+    case "coverage":
+      return <ChoiceGroup name="coverage" choices={COVERAGE_CHOICES} value={answers.coverage} onChange={(value) => updateAnswer("coverage", value)} />;
+    case "turning-65":
+      return <div className="max-w-xl space-y-4">
+        <label className="block space-y-2 text-sm font-bold">
+          Month and year turning 65
+          <input type="month" value={answers.turning65Month} onChange={(event) => updateAnswer("turning65Month", event.target.value)} className="block w-full rounded-xl border border-border bg-background p-3 text-base" />
+        </label>
+        <fieldset>
+          <legend className="mb-2 text-sm font-bold">Is the birthday on the first day of that month?</legend>
+          <ChoiceGroup name="birthday-first" choices={YES_NO_NOT_SURE} value={answers.birthdayFirstDay} onChange={(value) => updateAnswer("birthdayFirstDay", value)} />
+        </fieldset>
+      </div>;
+    case "magi-household":
+      return <ChoiceGroup name="magi-household" choices={YES_NO_NOT_SURE} value={answers.incomeHouseholdConfirmed} onChange={(value) => updateAnswer("incomeHouseholdConfirmed", value)} />;
+    case "msp-income":
+      return <label className="block max-w-xl space-y-2 text-sm font-bold">
+        Estimated monthly income in dollars (optional)
+        <input type="number" min="0" step="0.01" inputMode="decimal" value={answers.monthlyMspIncome ?? ""} onChange={(event) => updateAnswer("monthlyMspIncome", event.target.value === "" ? null : event.target.valueAsNumber)} className="block w-full rounded-xl border border-border bg-background p-3 text-base" />
+      </label>;
     case "ssdi":
       return <ChoiceGroup name="ssdi" choices={YES_NO_NOT_SURE} value={answers.ssdi} onChange={(value) => updateAnswer("ssdi", value)} />;
     case "ssdi-months":
@@ -576,7 +627,7 @@ const StepContent = ({
     case "msp-unit":
       return <ChoiceGroup name="msp-unit" choices={MSP_UNITS} value={answers.mspApplicationUnit} onChange={(value) => updateAnswer("mspApplicationUnit", value)} />;
     case "results":
-      return <Results result={result} onCopy={onCopy} onPrint={onPrint} onHandoff={onHandoff} copied={copied} />;
+      return <Results result={result} onCopy={onCopy} onPrint={onPrint} copied={copied} />;
   }
 };
 
@@ -665,8 +716,8 @@ const NumberOrNotSure = ({
   </div>
 );
 
-const Results = ({ result, onCopy, onPrint, onHandoff, copied }: { result: EligibilityScreeningResult; onCopy: () => void; onPrint: () => void; onHandoff: (actionId: string) => void; copied: boolean }) => (
-  <div className="space-y-7" aria-live="polite">
+const Results = ({ result, onCopy, onPrint, copied }: { result: EligibilityScreeningResult; onCopy: () => void; onPrint: () => void; copied: boolean }) => (
+  <div id="coverage-personalized-results" className="space-y-7">
     <div className="rounded-2xl border border-primary/20 bg-primary-soft p-4 text-sm leading-relaxed text-foreground">
       <strong>Educational screening only.</strong> These are possible pathways to investigate—not an approval, denial, or official eligibility determination.
     </div>
@@ -674,6 +725,8 @@ const Results = ({ result, onCopy, onPrint, onHandoff, copied }: { result: Eligi
     {result.medicare.length > 0 && <ResultSection icon={<HeartPulse className="h-5 w-5" />} title="Medicare pathway" cards={result.medicare} />}
     {result.medicaid.length > 0 && <ResultSection icon={<Landmark className="h-5 w-5" />} title="Medicaid pathway" cards={result.medicaid} />}
     {result.dual.length > 0 && <ResultSection icon={<CheckCircle2 className="h-5 w-5" />} title="Dual eligibility or Medicare Savings Program" cards={result.dual} />}
+
+    {result.other.length > 0 && <ResultSection icon={<Info className="h-5 w-5" />} title="Other coverage options" cards={result.other} />}
 
     <ResultList title="What could change this result?" items={result.whatCouldChange} />
     <ResultList title="Documents to gather" items={result.documents} />
@@ -683,7 +736,7 @@ const Results = ({ result, onCopy, onPrint, onHandoff, copied }: { result: Eligi
       <h3 className="font-display text-xl font-bold">Official links</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         {result.officialLinks.map((link) => (
-          <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" onClick={() => onHandoff("official_resource")} className="rounded-2xl border border-border p-4 transition-smooth hover:border-primary/40 hover:shadow-sm">
+          <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-border p-4 transition-smooth hover:border-primary/40 hover:shadow-sm">
             <span className="flex items-center justify-between gap-3 text-sm font-bold text-foreground">{link.label}<ExternalLink className="h-4 w-4 shrink-0 text-primary" /></span>
             <span className="mt-2 block text-xs leading-relaxed text-muted-foreground">{link.description}</span>
           </a>
@@ -703,9 +756,10 @@ const Results = ({ result, onCopy, onPrint, onHandoff, copied }: { result: Eligi
       </ul>
     </section>
 
+    <p className="text-sm text-muted-foreground print:hidden">Copying includes the checklist and links. Printing includes the personal comparisons shown on this page.</p>
     <div className="flex flex-col gap-3 sm:flex-row print:hidden">
-      <Button type="button" onClick={onCopy}><Copy className="h-4 w-4" /> {copied ? "Copied" : "Copy results"}</Button>
-      <Button type="button" variant="outline" onClick={onPrint}><Printer className="h-4 w-4" /> Print results</Button>
+      <Button type="button" onClick={onCopy}><Copy className="h-4 w-4" /> {copied ? "Copied" : "Copy checklist and links"}</Button>
+      <Button type="button" variant="outline" onClick={onPrint}><Printer className="h-4 w-4" /> Print personalized results</Button>
     </div>
   </div>
 );
@@ -718,6 +772,7 @@ const ResultSection = ({ icon, title, cards }: { icon: ReactNode; title: string;
         <article key={card.id} className={`rounded-2xl border p-5 ${card.emphasis === "long-term-care" ? "border-violet-200 bg-violet-50/70 dark:border-violet-900/50 dark:bg-violet-950/20" : card.emphasis === "caution" ? "border-amber-200 bg-amber-50/70 dark:border-amber-900/50 dark:bg-amber-950/20" : "border-border bg-background"}`}>
           <div className="text-xs font-bold uppercase tracking-[0.14em] text-primary">{card.label}</div>
           <h4 className="mt-2 font-display text-lg font-bold">{card.title}</h4>
+          {card.comparison && <IncomeComparisonView comparison={card.comparison} />}
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <ResultMiniList title="Why it appeared" items={card.why} />
             <ResultMiniList title="What to verify" items={card.verify} />
@@ -727,6 +782,25 @@ const ResultSection = ({ icon, title, cards }: { icon: ReactNode; title: string;
     </div>
   </section>
 );
+
+const amountLabel = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+function IncomeComparisonView({ comparison }: { comparison: NonNullable<PathwayCard["comparison"]> }) {
+  const maximum = Math.max(comparison.income, comparison.limit);
+  return <figure className="mt-4 space-y-3 rounded-xl bg-muted/50 p-3 text-sm">
+    <figcaption>Monthly estimate for a household of {comparison.householdSize}</figcaption>
+    {[
+      { name: "Your estimate", value: comparison.income, color: "bg-primary" },
+      { name: "Screening amount with disregard", value: comparison.limit, color: "bg-muted-foreground" },
+    ].map(({ name, value, color }) => <div key={name}>
+      <div className="flex flex-wrap justify-between gap-x-3"><span>{name}</span><strong>{amountLabel.format(value)}</strong></div>
+      <div className="mt-1 h-2 rounded-full bg-border" aria-hidden="true">
+        <div className={`h-full rounded-full ${color}`} style={{ width: `${value / maximum * 100}%` }} />
+      </div>
+    </div>)}
+    <p className="text-muted-foreground">Published base amount {amountLabel.format(comparison.base)}. County DSS determines whether the disregard applies.</p>
+  </figure>;
+}
 
 const ResultMiniList = ({ title, items }: { title: string; items: string[] }) => (
   <div>
@@ -766,8 +840,8 @@ const ArticleCard = ({ icon, title, children }: { icon: ReactNode; title: string
   </Card>
 );
 
-const RelatedLink = ({ href, title, description, onOpen }: { href: string; title: string; description: string; onOpen: () => void }) => (
-  <Link to={href} onClick={onOpen} className="group rounded-2xl border border-border bg-card p-5 shadow-sm transition-smooth hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card">
+const RelatedLink = ({ href, title, description }: { href: string; title: string; description: string }) => (
+  <Link to={href} className="group rounded-2xl border border-border bg-card p-5 shadow-sm transition-smooth hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card">
     <h3 className="font-display text-lg font-bold">{title}</h3>
     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
     <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-primary">Open guide <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
@@ -775,25 +849,9 @@ const RelatedLink = ({ href, title, description, onOpen }: { href: string; title
 );
 
 const buildCopyText = (result: EligibilityScreeningResult) => {
-  const pathwayLines = (heading: string, cards: PathwayCard[]) => cards.length === 0 ? [] : [
-    heading,
-    ...cards.flatMap((card) => [
-      `${card.label}: ${card.title}`,
-      ...card.why.map((item) => `- Why: ${item}`),
-      ...card.verify.map((item) => `- Verify: ${item}`),
-    ]),
-    "",
-  ];
-
   return [
     "Medicare and Medicaid Eligibility Check",
     "Educational screening only. Official agencies determine eligibility.",
-    "",
-    ...pathwayLines("Medicare pathway", result.medicare),
-    ...pathwayLines("Medicaid pathway", result.medicaid),
-    ...pathwayLines("Dual eligibility or Medicare Savings Program", result.dual),
-    "What could change this result?",
-    ...result.whatCouldChange.map((item) => `- ${item}`),
     "",
     "Documents to gather",
     ...result.documents.map((item) => `- ${item}`),
@@ -804,7 +862,6 @@ const buildCopyText = (result: EligibilityScreeningResult) => {
     "Official links",
     ...result.officialLinks.map((link) => `- ${link.label}: ${link.url}`),
     "",
-    `Rules last reviewed: ${formatDate(ELIGIBILITY_LAST_REVIEWED)}`,
   ].join("\n");
 };
 

@@ -214,8 +214,8 @@ const STATIC_PAGE_META: Record<string, StaticPageMeta> = {
     kind: "tool",
   },
   "/tools/medicare-medicaid-eligibility-check": {
-    title: "Medicare and Medicaid Eligibility Check",
-    description: "Check possible Medicare, Medicaid, Medicare Savings Program, dual-eligibility, disability, pregnancy, child, and long-term-care pathways, then verify with official agencies.",
+    title: "Coverage Navigator | Medicare and Medicaid Eligibility Check",
+    description: "Check Medicare, North Carolina Medicaid, and prescription assistance privately. See possible coverage pathways and find the official place to apply.",
     kind: "tool",
   },
   "/tools/prior-authorization-next-step-guide": {

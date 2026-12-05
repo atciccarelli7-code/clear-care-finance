@@ -1,3 +1,5 @@
+import { ncApplicationUrl, ncHomeCareUrl, ncMagiRules, ncWorkPolicyUrl } from "./northCarolinaCoverageRules";
+
 export const ELIGIBILITY_LAST_REVIEWED = "2026-07-10";
 
 export type OfficialSource = {
@@ -64,6 +66,62 @@ export const OFFICIAL_ELIGIBILITY_SOURCES = {
     url: "https://www.medicaid.gov/medicaid/long-term-services-supports",
     effectiveDate: "Current federal and state framework",
     lastReviewed: ELIGIBILITY_LAST_REVIEWED,
+  },
+  ncMagi: {
+    id: "ncMagi",
+    title: "NC Medicaid: MA-3321 income limits",
+    url: ncMagiRules.source,
+    effectiveDate: "April 1, 2026 schedule",
+    lastReviewed: "2026-12-04",
+  },
+  ncMagiMethod: {
+    id: "ncMagiMethod",
+    title: "NC Medicaid: MA-3306 household and income methodology",
+    url: ncMagiRules.methodology,
+    effectiveDate: "Current state manual",
+    lastReviewed: "2026-12-04",
+  },
+  ncWork: {
+    id: "ncWork",
+    title: "NC Medicaid: Work and community engagement",
+    url: ncWorkPolicyUrl,
+    effectiveDate: "2027 transition guidance",
+    lastReviewed: "2026-12-04",
+  },
+  ncApply: {
+    id: "ncApply",
+    title: "NC Medicaid: How to apply",
+    url: ncApplicationUrl,
+    effectiveDate: "Current state instructions",
+    lastReviewed: "2026-12-04",
+  },
+  ncHomeCare: {
+    id: "ncHomeCare",
+    title: "NC Medicaid: CAP/DA home and community-based services",
+    url: ncHomeCareUrl,
+    effectiveDate: "Current state instructions",
+    lastReviewed: "2026-12-04",
+  },
+  extraHelp: {
+    id: "extraHelp",
+    title: "Medicare.gov: Extra Help with drug costs",
+    url: "https://www.medicare.gov/basics/costs/help/drug-costs",
+    effectiveDate: "Current federal guidance",
+    lastReviewed: "2026-12-04",
+  },
+  coverageStart: {
+    id: "coverageStart",
+    title: "Medicare.gov: When does coverage start?",
+    url: "https://www.medicare.gov/basics/get-started-with-medicare/sign-up/when-does-medicare-coverage-start",
+    effectiveDate: "Current federal guidance",
+    lastReviewed: "2026-12-04",
+  },
+  marketplace: {
+    id: "marketplace",
+    title: "HealthCare.gov: Marketplace coverage when unemployed",
+    url: "https://www.healthcare.gov/unemployed/marketplace-options/",
+    effectiveDate: "Current federal guidance",
+    lastReviewed: "2026-12-04",
   },
 } satisfies Record<string, OfficialSource>;
 

@@ -1,4 +1,8 @@
 import {
+  federalMspWindow, localPolicyDate, medicareInitialEnrollmentWindow, screenNcMagiIncome,
+  type IncomeComparison, type NcMagiPath,
+} from "@/lib/coverageNavigatorRules";
+import {
   FEDERAL_ELIGIBILITY_RULES,
   OFFICIAL_ELIGIBILITY_SOURCES,
   getStateMedicaidLink,
@@ -8,11 +12,16 @@ import {
 
 export type YesNoNotSure = "yes" | "no" | "not-sure";
 export type MedicareCondition = "als" | "esrd" | "neither" | "not-sure";
-export type IncomePeriod = "monthly" | "annual";
+export type IncomePeriod = "weekly" | "biweekly" | "semimonthly" | "monthly" | "annual";
 export type MspApplicationUnit = "individual" | "married-couple" | "not-sure";
 
 export type EligibilityAnswers = {
   state: StateCode | "";
+  coverage: "uninsured" | "job-loss" | "active-work" | "other" | "not-sure" | "";
+  turning65Month: string;
+  birthdayFirstDay: YesNoNotSure | "";
+  monthlyMspIncome: number | null;
+  incomeHouseholdConfirmed: YesNoNotSure | "";
   age: number | null;
   ageNotSure: boolean;
   alreadyMedicare: YesNoNotSure | "";
@@ -35,6 +44,11 @@ export type EligibilityAnswers = {
 
 export const EMPTY_ELIGIBILITY_ANSWERS: EligibilityAnswers = {
   state: "",
+  coverage: "",
+  turning65Month: "",
+  birthdayFirstDay: "",
+  monthlyMspIncome: null,
+  incomeHouseholdConfirmed: "",
   age: null,
   ageNotSure: false,
   alreadyMedicare: "",
@@ -62,6 +76,7 @@ export type PathwayCard = {
   why: string[];
   verify: string[];
   sourceIds: string[];
+  comparison?: Exclude<IncomeComparison, { status: "unknown" }>;
   emphasis?: "standard" | "caution" | "long-term-care";
 };
 
@@ -82,6 +97,7 @@ export type EligibilityScreeningResult = {
   medicare: PathwayCard[];
   medicaid: PathwayCard[];
   dual: PathwayCard[];
+  other: PathwayCard[];
   whatCouldChange: string[];
   documents: string[];
   nextSteps: string[];
@@ -94,15 +110,18 @@ export type EligibilityScreeningResult = {
 const unique = <T,>(items: T[]) => Array.from(new Set(items));
 
 export const toMonthlyIncome = (income: number | null, period: IncomePeriod | "") => {
-  if (income === null || income < 0 || !period) return null;
-  return period === "annual" ? income / 12 : income;
+  if (income === null || !Number.isFinite(income) || income < 0 || !period) return null;
+  const payPeriodsPerYear = { weekly: 52, biweekly: 26, semimonthly: 24, monthly: 12, annual: 1 };
+  return income * (payPeriodsPerYear[period] / 12);
 };
 
 export const screenMedicareSavingsProgramIncome = (
   monthlyIncome: number | null,
   applicationUnit: MspApplicationUnit | "",
+  asOf = localPolicyDate(),
 ): MspIncomeScreen => {
-  if (monthlyIncome === null || applicationUnit === "" || applicationUnit === "not-sure") {
+  if (asOf < federalMspWindow.from || asOf >= federalMspWindow.reviewBefore ||
+      monthlyIncome === null || !Number.isFinite(monthlyIncome) || monthlyIncome < 0 || applicationUnit === "" || applicationUnit === "not-sure") {
     return { tier: "not-screened", monthlyIncome, monthlyLimit: null, applicationUnit: null };
   }
 
@@ -128,10 +147,12 @@ const medicarePathIsCurrentOrPotential = (card: PathwayCard) =>
 
 export const evaluateMedicareMedicaidEligibility = (
   answers: EligibilityAnswers,
+  asOf = localPolicyDate(),
 ): EligibilityScreeningResult => {
   const medicare: PathwayCard[] = [];
   const medicaid: PathwayCard[] = [];
   const dual: PathwayCard[] = [];
+  const other: PathwayCard[] = [];
   const sourceIds = new Set<string>();
   const state = getStateMedicaidLink(answers.state);
   const age = answers.ageNotSure ? null : answers.age;
@@ -161,7 +182,27 @@ export const evaluateMedicareMedicaidEligibility = (
     sourceIds.add(OFFICIAL_ELIGIBILITY_SOURCES.medicareEnrollmentTiming.id);
   }
 
-  if (answers.ssdi === "yes") {
+  if (age !== null && (age === 64 || age === 65) && answers.alreadyMedicare !== "yes") {
+    const currentMonth = asOf.slice(0, 7);
+    const consistentMonth = age === 64 ? answers.turning65Month >= currentMonth : answers.turning65Month <= currentMonth;
+    const timeline = consistentMonth ? medicareInitialEnrollmentWindow(answers.turning65Month, answers.birthdayFirstDay) : null;
+    medicare.push({
+      id: "medicare-initial-window",
+      label: "Plan Medicare enrollment",
+      title: timeline ? "Your estimated initial enrollment window" : "Check your initial enrollment window",
+      why: timeline
+        ? [`The ordinary initial enrollment period runs from ${timeline.starts} through ${timeline.ends}. The age-based eligibility month is ${timeline.eligibilityMonth}.`]
+        : ["The ordinary window spans seven months. The month you turn 65 and whether your birthday is on the first affect the timing."],
+      verify: [
+        "Confirm the actual coverage start date and automatic enrollment with Social Security.",
+        ...(answers.coverage === "active-work" ? ["Ask the employer benefits office and Medicare which coverage pays first and whether an active-employment Special Enrollment Period applies."] : []),
+        "Check a Special Enrollment Period before waiting for the General Enrollment Period. COBRA and retiree coverage do not extend the active-employment Part B window.",
+      ],
+      sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.coverageStart.id, OFFICIAL_ELIGIBILITY_SOURCES.medicareEnrollmentTiming.id],
+    });
+  }
+
+  if (answers.ssdi === "yes" && answers.condition !== "als") {
     if (!answers.ssdiMonthsNotSure && answers.ssdiMonths !== null && answers.ssdiMonths >= FEDERAL_ELIGIBILITY_RULES.disabilityMedicareWait.value) {
       medicare.push({
         id: "medicare-disability",
@@ -231,7 +272,7 @@ export const evaluateMedicareMedicaidEligibility = (
     sourceIds.add(OFFICIAL_ELIGIBILITY_SOURCES.medicaidEligibility.id);
     sourceIds.add(OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id);
 
-    if (age !== null && age >= 19 && age < 65) {
+    if (state.code !== "NC" && age !== null && age >= 19 && age < 65 && answers.alreadyMedicare !== "yes") {
       medicaid.push({
         id: "medicaid-adult",
         label: "A Medicaid pathway is worth checking",
@@ -331,18 +372,58 @@ export const evaluateMedicareMedicaidEligibility = (
     }
   }
 
+  if (state?.code === "NC") {
+    const householdSize = answers.householdSizeNotSure ? null : answers.householdSize;
+    const amount = answers.incomeHouseholdConfirmed === "yes" && answers.incomePeriod !== "annual" ? monthlyIncome : null;
+    const paths: [NcMagiPath, string, boolean][] = [
+      ["expansion", "NC adult Medicaid expansion", age !== null && age >= 19 && age < 65 && answers.alreadyMedicare === "no" && answers.pregnancy !== "yes"],
+      ["pregnancy", "NC pregnancy Medicaid", answers.pregnancy === "yes"],
+      ["child", "NC child Medicaid or CHIP", age !== null && age < 19],
+    ];
+
+    for (const [path, program, applies] of paths) {
+      if (!applies) continue;
+      const comparison = screenNcMagiIncome(path, householdSize, amount, asOf);
+      medicaid.unshift({
+        id: `nc-${path}-income`,
+        label: comparison.status === "within" ? "Within the published income screen" : comparison.status === "above" ? "Above this income screen" : "Income screen needs more information",
+        title: program,
+        comparison: comparison.status === "unknown" ? undefined : comparison,
+        why: [comparison.status === "unknown"
+          ? "A comparison needs a current rule, a program household size from 1 to 10, and a usable current-month income estimate."
+          : "This comparison uses the state manual’s monthly standard and its conditional five-percentage-point disregard."],
+        verify: [
+          "Have county DSS confirm the applicant’s Medicaid household, countable income, residency and any other requirements. Apply if you want an official decision, including when this estimate is above the screen.",
+          ...(path === "expansion" ? ["If applying in 2027, check NC Medicaid’s work-rule transition and exemptions. The state explains when applicants must begin meeting the requirement."] : []),
+          ...(path === "pregnancy" ? ["Confirm household size with DSS, including expected children and whose income is counted."] : []),
+        ],
+        sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.ncMagi.id, OFFICIAL_ELIGIBILITY_SOURCES.ncMagiMethod.id, ...(path === "expansion" ? [OFFICIAL_ELIGIBILITY_SOURCES.ncWork.id] : [])],
+      });
+    }
+  } else if (state) {
+    medicaid.unshift({
+      id: "state-referral-only",
+      label: "Official referral",
+      title: `${state.name} Medicaid rules need state review`,
+      why: ["CAF provides a state handoff here. Numeric Medicaid comparisons currently cover selected North Carolina pathways."],
+      verify: ["Ask the official state agency about all categories that apply to the person, including children’s coverage and disability-related Medicaid where relevant."],
+      sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id],
+    });
+  }
+
   const hasMedicareSignal = medicare.some(medicarePathIsCurrentOrPotential);
   const dualRequested = answers.dualHelp === "yes" || answers.dualHelp === "not-sure";
 
-  if (state && hasMedicareSignal && (dualRequested || answers.alreadyMedicare === "yes")) {
-    const mspScreen = screenMedicareSavingsProgramIncome(monthlyIncome, answers.mspApplicationUnit);
+  if (state && (hasMedicareSignal || (dualRequested && answers.alreadyMedicare === "not-sure")) && (dualRequested || answers.alreadyMedicare === "yes")) {
+    const mspIncome = ["AK", "HI"].includes(state.code) ? null : answers.monthlyMspIncome;
+    const mspScreen = screenMedicareSavingsProgramIncome(mspIncome, answers.mspApplicationUnit, asOf);
     sourceIds.add(OFFICIAL_ELIGIBILITY_SOURCES.medicareSavingsPrograms.id);
 
     if (["qmb", "slmb", "qi"].includes(mspScreen.tier)) {
       const tierName = mspScreen.tier.toUpperCase();
       dual.push({
         id: "dual-msp-federal-screen",
-        label: "A Medicare Savings Program path is worth checking",
+        label: "Within a published income comparison",
         title: `Income is within the 2026 federal ${tierName} screening amount entered for this application unit`,
         why: [
           `The converted monthly income is about $${Math.round(mspScreen.monthlyIncome ?? 0).toLocaleString()}.`,
@@ -358,15 +439,39 @@ export const evaluateMedicareMedicaidEligibility = (
         title: "The state must perform the final cost-assistance screen",
         why: [
           mspScreen.tier === "above-federal-screen"
-            ? "The income entered is above the federal QI screening amount used here, but states may use higher limits or different counting rules."
-            : "The tool could not apply a federal MSP income screen because income or application-unit information was incomplete.",
+            ? "The estimate exceeds the published federal QI comparison. State income exclusions, regional rules and other programs can change the result."
+            : "The tool could not apply a federal MSP income screen because a current published comparison, regional limit, or required information was unavailable.",
           "Full Medicaid and Medicare Savings Programs are related but not identical pathways.",
         ],
-        verify: ["Ask the state to screen QMB, SLMB, QI, full Medicaid, and any state-specific medically needy pathway.", "Confirm resource limits and which income exclusions apply."],
+        verify: ["Ask the state to screen QMB, SLMB, QI, full Medicaid, and any state-specific medically needy pathway. If Part A ended after returning to work while disabled, also ask about QDWI.", "Confirm resource limits and which income exclusions apply."],
         sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicareSavingsPrograms.id, OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id],
         emphasis: "caution",
       });
     }
+  }
+
+  if (hasMedicareSignal || dualRequested && answers.alreadyMedicare === "not-sure") {
+    dual.push({
+      id: "medicare-extra-help",
+      label: "Prescription cost assistance",
+      title: "Check Medicare Part D Extra Help",
+      why: ["Extra Help can reduce prescription costs. People with full Medicaid, a Medicare Savings Program that pays Part B premiums, or SSI may get it automatically."],
+      verify: ["Use Social Security’s Extra Help application if you do not receive it automatically. Social Security applies its own income and resource rules."],
+      sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.extraHelp.id],
+    });
+  }
+
+  if (answers.coverage === "job-loss" || (answers.coverage === "uninsured" && !hasMedicareSignal)) {
+    other.push({
+      id: "marketplace-referral",
+      label: "Official enrollment referral",
+      title: "Check Marketplace plans and financial help",
+      why: [answers.coverage === "job-loss"
+        ? "Losing job-based health insurance may open a Special Enrollment Period. Check with the Marketplace promptly."
+        : "The Marketplace can check plans, premium tax credits and other savings based on projected annual tax-household income."],
+      verify: ["Use the official Marketplace to check deadlines, employer coverage and savings. If you have Medicare or may be eligible soon, confirm how the programs interact before choosing coverage."],
+      sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.marketplace.id],
+    });
   }
 
   const incomplete = !answers.state || (answers.age === null && !answers.ageNotSure) || !answers.alreadyMedicare;
@@ -407,10 +512,26 @@ export const evaluateMedicareMedicaidEligibility = (
 
   const officialLinks: OfficialLink[] = [
     { label: "Medicare.gov", url: "https://www.medicare.gov/", description: "Official Medicare eligibility, enrollment, coverage, and contact information." },
-    { label: "SSA.gov Medicare", url: "https://www.ssa.gov/medicare", description: "Official Social Security Medicare enrollment and disability-benefit information." },
+    { label: "Sign up for Medicare through Social Security", url: "https://www.ssa.gov/medicare/sign-up", description: "Official Social Security Medicare enrollment and disability-benefit information." },
     { label: "Medicaid.gov", url: "https://www.medicaid.gov/", description: "Official federal Medicaid policy and state contact directory." },
+    ...(state?.code === "NC" ? [
+      { label: "Apply for NC Medicaid through ePASS or county DSS", url: OFFICIAL_ELIGIBILITY_SOURCES.ncApply.url, description: "Official NC application instructions. For assistance, call 1-888-245-0179 or contact your county DSS." },
+      ...(answers.longTermCare === "yes" ? [{ label: "Ask about NC home-based long-term care", url: OFFICIAL_ELIGIBILITY_SOURCES.ncHomeCare.url, description: "Official CAP/DA information, including referral and level-of-care assessment." }] : []),
+    ] : []),
+    ...(dual.length ? [
+      { label: "Apply for Extra Help through Social Security", url: "https://www.ssa.gov/medicare/part-d-extra-help", description: "Official application for help with Medicare prescription drug costs." },
+      { label: "Find a SHIP counselor", url: "https://www.shiphelp.org/", description: "Free, independent Medicare counseling and application assistance." },
+    ] : []),
+    ...(other.length ? [
+      { label: "Find your official Health Insurance Marketplace", url: "https://www.healthcare.gov/marketplace-in-your-state/", description: "Official federal or state Marketplace application and enrollment information." },
+      { label: "Find a community health center", url: "https://findahealthcenter.hrsa.gov/", description: "Official HRSA directory. Ask the health center about sliding fees if you need care while checking coverage." },
+    ] : []),
     ...(state ? [{ label: state.agencyName, url: state.officialUrl, description: `Official ${state.name} Medicaid agency or program website.` }] : []),
   ];
+
+  for (const card of [...medicare, ...medicaid, ...dual, ...other]) {
+    for (const source of card.sourceIds) sourceIds.add(source);
+  }
 
   const sourceById = Object.values(OFFICIAL_ELIGIBILITY_SOURCES).reduce<Record<string, OfficialSource>>((map, source) => {
     map[source.id] = source;
@@ -421,6 +542,7 @@ export const evaluateMedicareMedicaidEligibility = (
     medicare,
     medicaid,
     dual,
+    other,
     whatCouldChange,
     documents,
     nextSteps,
@@ -435,6 +557,7 @@ export const flattenScreeningResultText = (result: EligibilityScreeningResult) =
   ...result.medicare.flatMap((card) => [card.label, card.title, ...card.why, ...card.verify]),
   ...result.medicaid.flatMap((card) => [card.label, card.title, ...card.why, ...card.verify]),
   ...result.dual.flatMap((card) => [card.label, card.title, ...card.why, ...card.verify]),
+  ...result.other.flatMap((card) => [card.label, card.title, ...card.why, ...card.verify]),
   ...result.whatCouldChange,
   ...result.documents,
   ...result.nextSteps,

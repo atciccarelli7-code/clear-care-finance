@@ -1,3 +1,4 @@
+import { isCoverageNavigatorPath } from "@/lib/coverageNavigatorPrivacy";
 import { track } from "@vercel/analytics";
 import { recordInsuranceHubHandoff } from "@/lib/firstPartyEvidence";
 import { readPrivacyConsent } from "@/lib/privacyConsent";
@@ -47,7 +48,7 @@ export const sanitizeEventProperties = (properties: EventProperties = {}) =>
   ) as Record<string, string | number | boolean>;
 
 export const trackSiteEvent = (name: string, properties: EventProperties = {}) => {
-  if (typeof window === "undefined" || readPrivacyConsent() !== "analytics" || !EVENT_NAME_PATTERN.test(name)) {
+  if (typeof window === "undefined" || isCoverageNavigatorPath(window.location.pathname) || readPrivacyConsent() !== "analytics" || !EVENT_NAME_PATTERN.test(name)) {
     return false;
   }
 

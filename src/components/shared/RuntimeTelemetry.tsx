@@ -1,3 +1,5 @@
+import { useLocation } from "react-router-dom";
+import { isCoverageNavigatorPath } from "@/lib/coverageNavigatorPrivacy";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { readPrivacyConsent, useAnalyticsConsent } from "@/lib/privacyConsent";
 
@@ -5,13 +7,15 @@ const Analytics = lazy(() => import("@vercel/analytics/react").then(({ Analytics
 const SpeedInsights = lazy(() => import("@vercel/speed-insights/react").then(({ SpeedInsights }) => ({ default: SpeedInsights })));
 
 const redactTelemetryUrl = <Event extends { url: string }>(event: Event): Event | null => {
-  if (readPrivacyConsent() !== "analytics") return null;
+  if (readPrivacyConsent() !== "analytics" || isCoverageNavigatorPath(event.url) || isCoverageNavigatorPath(window.location.pathname)) return null;
 
   return { ...event, url: event.url.split(/[?#]/, 1)[0] };
 };
 
 export const RuntimeTelemetry = () => {
-  const analyticsAllowed = useAnalyticsConsent();
+  const { pathname } = useLocation();
+  const consented = useAnalyticsConsent();
+  const analyticsAllowed = consented && !isCoverageNavigatorPath(pathname);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {

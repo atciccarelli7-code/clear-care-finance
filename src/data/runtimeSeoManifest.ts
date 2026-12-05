@@ -529,7 +529,7 @@ const ARTICLE_ROWS = [
   [
     "medicare-medicaid-changes-january-2027",
     "Medicare and Medicaid Changes Scheduled for January 1, 2027",
-    "A plain-English guide to the scheduled 2027 Medicaid eligibility rollout and the practical areas Medicare patients, caregivers, and hospitals should watch.",
+    "What changes in January 2027 for Medicaid eligibility, renewals, and retroactive coverage, plus the new Original Medicare cost amounts.",
     "Medicare & Medicaid",
     null,
     null

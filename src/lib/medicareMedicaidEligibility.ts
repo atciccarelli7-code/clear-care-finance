@@ -1,11 +1,14 @@
+import { ncMagiRules } from "@/data/northCarolinaCoverageRules";
+import { emptyHousehold, estimateMagiHousehold, type HouseholdAnswers } from "@/lib/coverageHousehold";
 import {
-  federalMspWindow, localPolicyDate, medicareInitialEnrollmentWindow, screenNcMagiIncome,
+  federalMspWindow, localPolicyDate, medicareInitialEnrollmentWindow, screenNcMagiIncome, screenVaMagiIncome, vaMagiRules,
   type IncomeComparison, type NcMagiPath,
 } from "@/lib/coverageNavigatorRules";
 import {
   FEDERAL_ELIGIBILITY_RULES,
   OFFICIAL_ELIGIBILITY_SOURCES,
   getStateMedicaidLink,
+  NON_EXPANSION_STATES,
   type OfficialSource,
   type StateCode,
 } from "@/data/medicareMedicaidEligibilityData";
@@ -15,13 +18,41 @@ export type MedicareCondition = "als" | "esrd" | "neither" | "not-sure";
 export type IncomePeriod = "weekly" | "biweekly" | "semimonthly" | "monthly" | "annual";
 export type MspApplicationUnit = "individual" | "married-couple" | "not-sure";
 
+export const magiIncomeSources = {
+  wages: "Wages or salary before tax withholding",
+  selfEmployment: "Self-employment profit after business expenses",
+  retirement: "Social Security retirement",
+  ssdi: "Social Security Disability Insurance (SSDI)",
+  pension: "Taxable pensions and retirement withdrawals",
+  unemployment: "Unemployment payments",
+  investments: "Investment income, including tax-exempt interest",
+  other: "Other income the agency counts",
+  ssi: "Supplemental Security Income (SSI)",
+} as const;
+
+type MagiIncomeSource = keyof typeof magiIncomeSources;
+
+export function sumMagiIncome(items: NonNullable<EligibilityAnswers["incomeItems"]>) {
+  const amounts = Object.entries(items);
+  if (!amounts.length || amounts.some(([, value]) => !isKnownAmount(value))) return null;
+  const total = amounts.reduce((sum, [source, amount]) => source === "ssi" ? sum : sum + amount, 0);
+  return isKnownAmount(total) ? total : null;
+}
+
 export type EligibilityAnswers = {
   state: StateCode | "";
   coverage: "uninsured" | "job-loss" | "active-work" | "other" | "not-sure" | "";
   turning65Month: string;
   birthdayFirstDay: YesNoNotSure | "";
   monthlyMspIncome: number | null;
-  incomeHouseholdConfirmed: YesNoNotSure | "";
+  mspResources: number | null;
+  extraHelpAnnualIncome: number | null;
+  extraHelpResources: number | null;
+  workRecord: YesNoNotSure | "";
+  ssi: YesNoNotSure | "";
+  qdwi: YesNoNotSure | "";
+  careSetting: "home" | "facility" | "not-sure" | "";
+  household: HouseholdAnswers;
   age: number | null;
   ageNotSure: boolean;
   alreadyMedicare: YesNoNotSure | "";
@@ -29,9 +60,8 @@ export type EligibilityAnswers = {
   ssdiMonths: number | null;
   ssdiMonthsNotSure: boolean;
   condition: MedicareCondition | "";
-  householdSize: number | null;
-  householdSizeNotSure: boolean;
   income: number | null;
+  incomeItems: Partial<Record<MagiIncomeSource, number>> | null;
   incomeNotSure: boolean;
   incomePeriod: IncomePeriod | "";
   pregnancy: YesNoNotSure | "";
@@ -48,7 +78,14 @@ export const EMPTY_ELIGIBILITY_ANSWERS: EligibilityAnswers = {
   turning65Month: "",
   birthdayFirstDay: "",
   monthlyMspIncome: null,
-  incomeHouseholdConfirmed: "",
+  mspResources: null,
+  extraHelpAnnualIncome: null,
+  extraHelpResources: null,
+  workRecord: "",
+  ssi: "",
+  qdwi: "",
+  careSetting: "",
+  household: emptyHousehold,
   age: null,
   ageNotSure: false,
   alreadyMedicare: "",
@@ -56,9 +93,8 @@ export const EMPTY_ELIGIBILITY_ANSWERS: EligibilityAnswers = {
   ssdiMonths: null,
   ssdiMonthsNotSure: false,
   condition: "",
-  householdSize: null,
-  householdSizeNotSure: false,
   income: null,
+  incomeItems: null,
   incomeNotSure: false,
   incomePeriod: "",
   pregnancy: "",
@@ -142,6 +178,34 @@ export const screenMedicareSavingsProgramIncome = (
   return { tier: "above-federal-screen", monthlyIncome, monthlyLimit: limits.qiMonthlyIncome, applicationUnit };
 };
 
+export function canCompareMagi(answers: EligibilityAnswers) {
+  const { age, alreadyMedicare, pregnancy, state } = answers;
+  const adult = age !== null && age >= 19 && age < 65 && alreadyMedicare === "no" && pregnancy !== "yes";
+  return (state === "NC" || state === "VA") && (pregnancy === "yes" || adult || (age !== null && age < 19));
+}
+
+function magiMonthlyIncome(answers: EligibilityAnswers) {
+  const { income, incomeItems, incomeNotSure, incomePeriod, state } = answers;
+  if (incomeItems !== null) return incomeNotSure ? null : sumMagiIncome(incomeItems);
+  if (incomeNotSure || income === null || !Number.isFinite(income) || income < 0) return null;
+  if (incomePeriod === "monthly") return income;
+  if (state !== "NC" || !incomePeriod || incomePeriod === "annual") return null;
+  return income * ncMagiRules.monthlyPayFactors[incomePeriod];
+}
+
+function isKnownAmount(value: number | null): value is number {
+  return value !== null && Number.isFinite(value) && value >= 0;
+}
+
+export function screenExtraHelp(answers: EligibilityAnswers, asOf: string) {
+  const rule = FEDERAL_ELIGIBILITY_RULES.extraHelp2026;
+  if (!answers.state || ["AK", "HI"].includes(answers.state) || asOf < rule.effectiveFrom || asOf >= rule.reviewBefore ||
+    (answers.mspApplicationUnit !== "individual" && answers.mspApplicationUnit !== "married-couple") ||
+    !isKnownAmount(answers.extraHelpAnnualIncome) || !isKnownAmount(answers.extraHelpResources)) return "unknown";
+  const limits = answers.mspApplicationUnit === "married-couple" ? rule.marriedCouple : rule.individual;
+  return answers.extraHelpAnnualIncome <= limits.income && answers.extraHelpResources <= limits.resources ? "within" : "above";
+}
+
 const medicarePathIsCurrentOrPotential = (card: PathwayCard) =>
   ["medicare-current", "medicare-age", "medicare-disability", "medicare-als", "medicare-esrd"].includes(card.id);
 
@@ -156,7 +220,6 @@ export const evaluateMedicareMedicaidEligibility = (
   const sourceIds = new Set<string>();
   const state = getStateMedicaidLink(answers.state);
   const age = answers.ageNotSure ? null : answers.age;
-  const monthlyIncome = answers.incomeNotSure ? null : toMonthlyIncome(answers.income, answers.incomePeriod);
 
   if (answers.alreadyMedicare === "yes") {
     medicare.push({
@@ -182,9 +245,28 @@ export const evaluateMedicareMedicaidEligibility = (
     sourceIds.add(OFFICIAL_ELIGIBILITY_SOURCES.medicareEnrollmentTiming.id);
   }
 
+  if (age !== null && age >= 64 && answers.alreadyMedicare !== "yes") {
+    medicare.push({
+      id: "medicare-parts-a-b",
+      label: "Check costs and when to sign up",
+      title: "Hospital coverage (Part A) and medical coverage (Part B)",
+      why: [
+        answers.workRecord === "yes" ? "The work history you reported may qualify for Part A without a monthly premium."
+          : "Social Security can check whether your own or a qualifying family work record gives you Part A without a monthly premium. Some people can buy Part A and must also enroll in Part B.",
+        answers.coverage === "active-work" ? "Insurance from a current job may allow a Special Enrollment Period. Ask your employer which plan pays first."
+          : answers.coverage === "job-loss" ? "If current job coverage recently ended, check a Part B Special Enrollment Period promptly. The deadline generally runs from the end of employment or coverage, whichever comes first."
+          : "If you missed your first sign-up window, check whether a Special Enrollment Period applies. The annual General Enrollment Period runs January through March.",
+      ],
+      verify: ["Ask Social Security to verify work credits, citizenship or immigration and residence rules, enrollment dates, and any penalties.", "Ask about a late penalty for Part B or paid Part A before delaying coverage. COBRA and retiree coverage do not count as coverage based on current work for this sign-up rule."],
+      sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicareCosts.id, OFFICIAL_ELIGIBILITY_SOURCES.medicareEnrollmentTiming.id, OFFICIAL_ELIGIBILITY_SOURCES.medicarePenalties.id, OFFICIAL_ELIGIBILITY_SOURCES.ssaEnroll.id],
+    });
+  }
+
   if (age !== null && (age === 64 || age === 65) && answers.alreadyMedicare !== "yes") {
     const currentMonth = asOf.slice(0, 7);
-    const consistentMonth = age === 64 ? answers.turning65Month >= currentMonth : answers.turning65Month <= currentMonth;
+    const monthIndex = (ym: string) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7));
+    const distance = monthIndex(answers.turning65Month) - monthIndex(currentMonth);
+    const consistentMonth = age === 64 ? distance >= 0 && distance <= 12 : distance <= 0 && distance >= -12;
     const timeline = consistentMonth ? medicareInitialEnrollmentWindow(answers.turning65Month, answers.birthdayFirstDay) : null;
     medicare.push({
       id: "medicare-initial-window",
@@ -272,32 +354,34 @@ export const evaluateMedicareMedicaidEligibility = (
     sourceIds.add(OFFICIAL_ELIGIBILITY_SOURCES.medicaidEligibility.id);
     sourceIds.add(OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id);
 
-    if (state.code !== "NC" && age !== null && age >= 19 && age < 65 && answers.alreadyMedicare !== "yes") {
+    if (!canCompareMagi(answers) && state.code !== "NC" && age !== null && age >= 19 && age < 65 && answers.alreadyMedicare !== "yes") {
+      const nonExpansion = NON_EXPANSION_STATES.includes(state.code);
       medicaid.push({
         id: "medicaid-adult",
-        label: "A Medicaid pathway is worth checking",
-        title: "Adult health-coverage Medicaid may be a category to screen",
-        why: [
-          `You selected ${state.name} and entered an adult age.`,
-          monthlyIncome === null
-            ? "Income was not available, so this tool did not attempt an income screen."
-            : `You entered household income of about $${Math.round(monthlyIncome).toLocaleString()} per month; ${state.name} must apply its own counting rules and category limits.`,
+        label: "Official review recommended",
+        title: nonExpansion ? "Ask about your state's adult coverage options" : "Ask about adult Medicaid expansion",
+        why: [nonExpansion
+          ? state.name + " has not adopted the Affordable Care Act's full adult Medicaid expansion. It may offer other ways to qualify."
+          : state.name + " has adopted adult Medicaid expansion. Its agency can check the current rules for you."],
+        verify: [
+          "Ask the state to screen every applicable group, including pregnancy, parent or family caregiver, and disability coverage.",
+          ...(state.code === "TX" ? ["In Texas, ask whether the parent or caretaker program applies if you care for a child who receives Medicaid. The state checks your relationship and income."] : []),
         ],
-        verify: ["Ask the state to screen all available adult coverage categories, not just one income table.", "Confirm how the state counts household members, income, tax relationships, immigration status, and any deductions."],
-        sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicaidEligibility.id, OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id],
+        sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.stateExpansion.id, OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id,
+          ...(state.code === "TX" ? [OFFICIAL_ELIGIBILITY_SOURCES.texasCaretaker.id] : [])],
       });
     }
 
-    if (answers.pregnancy === "yes" || answers.childrenInHousehold === "yes") {
+    if (answers.pregnancy === "yes" || answers.childrenInHousehold === "yes" || age !== null && age < 19) {
       medicaid.push({
         id: "medicaid-family",
         label: "A Medicaid or CHIP pathway is worth checking",
         title: answers.pregnancy === "yes" ? "Pregnancy-related coverage may apply" : "Child-related Medicaid or CHIP may apply",
         why: [
           answers.pregnancy === "yes" ? "Pregnancy can use a separate Medicaid eligibility category and income standard." : "Children can use Medicaid or CHIP rules that differ from adult rules.",
-          answers.childrenInHousehold === "yes" ? "You reported that children are included in the household." : "Pregnancy status was reported.",
+          answers.childrenInHousehold === "yes" || age !== null && age < 19 ? "Check coverage separately for each child who needs insurance." : "Pregnancy status was reported.",
         ],
-        verify: ["Ask the state to screen pregnancy, child Medicaid, and CHIP pathways separately.", "Confirm household composition, expected delivery information when requested, and each child’s age and coverage status."],
+        verify: ["Ask the state to screen pregnancy, child Medicaid, and CHIP pathways separately.", "Confirm household composition, expected delivery information when requested, and each childâ€™s age and coverage status."],
         sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicaidEligibility.id, OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id],
       });
     } else if (answers.pregnancy === "not-sure" || answers.childrenInHousehold === "not-sure") {
@@ -312,14 +396,17 @@ export const evaluateMedicareMedicaidEligibility = (
       });
     }
 
-    if (answers.disability === "yes") {
+    if (answers.ssi === "yes" || answers.disability === "yes" || answers.ssdi === "yes") {
       medicaid.push({
         id: "medicaid-disability",
         label: "A Medicaid pathway is worth checking",
         title: "A disability-related Medicaid category may apply",
-        why: ["Disability-related Medicaid pathways can use different financial and non-financial rules from ordinary adult coverage."],
-        verify: ["Ask whether the state uses SSI-linked, disability, medically needy, waiver, or working-disabled pathways.", "Confirm whether assets or resources are counted for the specific category."],
-        sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicaidEligibility.id],
+        why: [
+          answers.ssi === "yes" ? "SSI can open a Medicaid path. Some states require a separate application or use different rules. SSI by itself does not make someone eligible for Medicare."
+            : "Disability-related Medicaid may use different income and savings rules from the adult coverage screen.",
+        ],
+        verify: ["If you receive SSI, ask whether you already have Medicaid or need to apply. If you work and have a disability, ask about a Medicaid buy-in. If bills are high, ask about a spend-down, which can count certain medical expenses toward eligibility.", "Confirm which income and property count for that specific program."],
+        sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicaidEligibility.id, OFFICIAL_ELIGIBILITY_SOURCES.ssaEnroll.id],
       });
     }
 
@@ -340,9 +427,18 @@ export const evaluateMedicareMedicaidEligibility = (
         id: "medicaid-long-term-care",
         label: "A long-term-care Medicaid path is worth checking",
         title: "Long-term-care Medicaid needs a separate review",
-        why: ["You reported a possible need for nursing-home or long-term-care assistance.", "Long-term-care Medicaid can use medical-need, income, asset, transfer, and spousal rules that are different from ordinary health-coverage Medicaid."],
-        verify: ["Ask for a long-term services and supports or nursing-facility Medicaid screening.", "Do not transfer or give away assets based only on this tool; obtain qualified state-specific advice when asset rules matter."],
-        sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicaidLongTermCare.id, OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id],
+        why: [
+          answers.careSetting === "home" ? "You are looking for help at home. Ask about home- and community-based Medicaid services and local availability."
+            : answers.careSetting === "facility" ? "You are looking for nursing-home care. Ask which facilities accept Medicaid and whether they have an opening."
+            : "Ask the care team whether help at home or care in a nursing facility meets the person's needs.",
+          "The state checks care needs and finances separately. Qualifying does not guarantee a nursing-home bed, home-care worker, or waiver slot.",
+        ],
+        verify: [
+          "Ask for a long-term services and supports or nursing-facility Medicaid screening. Tell the assessor what help the person needs with bathing, dressing, moving around, or using the bathroom.",
+          "Ask how the state treats savings, retirement accounts, a home and a car. If married, ask what income and savings a spouse living at home can keep. If income is high, ask whether a spend-down or a qualified income trust is available for the particular program.",
+          "Have the state or a qualified benefits counselor explain which past transfers it reviews, how much of the person's monthly income would go toward care, and whether the state can recover costs from their estate. Get state-specific advice before giving away property or moving money.",
+        ],
+        sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicaidLongTermCare.id, OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id, OFFICIAL_ELIGIBILITY_SOURCES.spouseProtection.id, OFFICIAL_ELIGIBILITY_SOURCES.estateRecovery.id],
         emphasis: "long-term-care",
       });
       sourceIds.add(OFFICIAL_ELIGIBILITY_SOURCES.medicaidLongTermCare.id);
@@ -359,7 +455,7 @@ export const evaluateMedicareMedicaidEligibility = (
       sourceIds.add(OFFICIAL_ELIGIBILITY_SOURCES.medicaidLongTermCare.id);
     }
 
-    if (medicaid.length === 0) {
+    if (medicaid.length === 0 && !canCompareMagi(answers)) {
       medicaid.push({
         id: "medicaid-no-obvious-category",
         label: "Official state screening is still the deciding step",
@@ -372,42 +468,69 @@ export const evaluateMedicareMedicaidEligibility = (
     }
   }
 
-  if (state?.code === "NC") {
-    const householdSize = answers.householdSizeNotSure ? null : answers.householdSize;
-    const amount = answers.incomeHouseholdConfirmed === "yes" && answers.incomePeriod !== "annual" ? monthlyIncome : null;
+  if (state && canCompareMagi(answers)) {
+    const household = estimateMagiHousehold(answers.household, age, answers.pregnancy, state.code);
+    const amount = magiMonthlyIncome(answers);
+    const isNc = state.code === "NC";
+    const place = isNc ? "NC" : "Virginia";
     const paths: [NcMagiPath, string, boolean][] = [
-      ["expansion", "NC adult Medicaid expansion", age !== null && age >= 19 && age < 65 && answers.alreadyMedicare === "no" && answers.pregnancy !== "yes"],
-      ["pregnancy", "NC pregnancy Medicaid", answers.pregnancy === "yes"],
-      ["child", "NC child Medicaid or CHIP", age !== null && age < 19],
+      ["expansion", place + " adult Medicaid expansion", age !== null && age >= 19 && age < 65 && answers.alreadyMedicare === "no" && answers.pregnancy !== "yes"],
+      ["pregnancy", isNc ? "NC pregnancy Medicaid" : "Virginia pregnancy Medicaid or FAMIS", answers.pregnancy === "yes"],
+      ["child", isNc ? "NC child Medicaid or CHIP" : "Virginia child Medicaid or FAMIS", age !== null && age < 19],
     ];
 
     for (const [path, program, applies] of paths) {
       if (!applies) continue;
-      const comparison = screenNcMagiIncome(path, householdSize, amount, asOf);
+      const comparison = isNc
+        ? screenNcMagiIncome(path, household?.size ?? null, amount, asOf)
+        : screenVaMagiIncome(path, household?.size ?? null, amount, asOf);
       medicaid.unshift({
-        id: `nc-${path}-income`,
-        label: comparison.status === "within" ? "Within the published income screen" : comparison.status === "above" ? "Above this income screen" : "Income screen needs more information",
+        id: `${state.code.toLowerCase()}-${path}-income`,
+        label: comparison.status === "within" ? "Within the published income screen" : comparison.status === "above" ? "Above this income screen" : "Official review recommended",
         title: program,
         comparison: comparison.status === "unknown" ? undefined : comparison,
-        why: [comparison.status === "unknown"
-          ? "A comparison needs a current rule, a program household size from 1 to 10, and a usable current-month income estimate."
-          : "This comparison uses the state manual’s monthly standard and its conditional five-percentage-point disregard."],
-        verify: [
-          "Have county DSS confirm the applicant’s Medicaid household, countable income, residency and any other requirements. Apply if you want an official decision, including when this estimate is above the screen.",
-          ...(path === "expansion" ? ["If applying in 2027, check NC Medicaid’s work-rule transition and exemptions. The state explains when applicants must begin meeting the requirement."] : []),
-          ...(path === "pregnancy" ? ["Confirm household size with DSS, including expected children and whose income is counted."] : []),
+        why: [
+          household ? `Estimated count: ${household.size}. We included ${household.reasons.join(", ")}. Use Back to change the answers.`
+            : "We could not reliably work out who the state would count from these answers.",
+          comparison.status === "unknown"
+            ? "This comparison needs a current rule, a supported family size, and a usable current-month income estimate."
+            : isNc ? "The comparison uses the state manual's monthly standard and conditional five-percentage-point income allowance."
+              : "The comparison uses CoverVA's published monthly amounts, which already include the five-percentage-point income allowance.",
         ],
-        sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.ncMagi.id, OFFICIAL_ELIGIBILITY_SOURCES.ncMagiMethod.id, ...(path === "expansion" ? [OFFICIAL_ELIGIBILITY_SOURCES.ncWork.id] : [])],
+        verify: [
+          "Ask the state to confirm who counts, what income counts, residency and other requirements. Apply for a decision even if your estimate is above this amount.",
+          ...(path === "expansion" ? ["For 2027 coverage, ask about the state’s work or community activity rules, exemptions, and start date. This income comparison does not check those rules."] : []),
+          ...(path === "child" && isNc ? ["The comparison uses the upper child coverage amount. The state may use a lower Medicaid limit for the child's age and check CHIP separately."] : []),
+          ...(!isNc && path !== "expansion" && comparison.status !== "unknown" ? [
+            comparison.income <= vaMagiRules.childAndPregnancyMedicaid[comparison.householdSize - 1]
+              ? "The estimate is also within the lower Medicaid income amount."
+              : "The estimate is above the lower Medicaid amount. Ask CoverVA about FAMIS, which has a separate, higher amount and its own requirements.",
+          ] : []),
+          ...(path === "pregnancy" ? ["Tell the state how many babies the applicant is expecting so it can confirm the count."] : []),
+        ],
+        sourceIds: isNc ? [OFFICIAL_ELIGIBILITY_SOURCES.ncMagi.id, OFFICIAL_ELIGIBILITY_SOURCES.ncMagiMethod.id, OFFICIAL_ELIGIBILITY_SOURCES.magiIncome.id, ...(path === "expansion" ? [OFFICIAL_ELIGIBILITY_SOURCES.ncWork.id] : [])]
+          : [OFFICIAL_ELIGIBILITY_SOURCES[path === "expansion" ? "vaAdult" : path === "child" ? "vaChild" : "vaPregnancy"].id, OFFICIAL_ELIGIBILITY_SOURCES.vaMagi.id, OFFICIAL_ELIGIBILITY_SOURCES.magiIncome.id],
       });
     }
-  } else if (state) {
+  } else if (state && state.code !== "NC") {
     medicaid.unshift({
       id: "state-referral-only",
-      label: "Official referral",
+      label: "Official review recommended",
       title: `${state.name} Medicaid rules need state review`,
-      why: ["CAF provides a state handoff here. Numeric Medicaid comparisons currently cover selected North Carolina pathways."],
-      verify: ["Ask the official state agency about all categories that apply to the person, including children’s coverage and disability-related Medicaid where relevant."],
+      why: ["This tool has no verified income comparison for your state and coverage category."],
+      verify: ["Ask the official state agency about every category that applies, including children's coverage and disability-related Medicaid."],
       sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id],
+    });
+  }
+
+  if (state) {
+    medicaid.push({
+      id: "medicaid-application-review",
+      label: "Official application help",
+      title: "Ask about other coverage and past bills",
+      why: ["For an emergency medical condition, the state may cover qualifying care if the person meets other Medicaid rules but does not meet the immigration requirement for full coverage."],
+      verify: ["Ask the state about Emergency Medicaid, any state-funded coverage, and whether it can cover eligible services before the application month. Federal rules for past bills change for applications starting January 1, 2027. A hospital financial counselor can also check its financial assistance policy."],
+      sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicaidImmigration.id, OFFICIAL_ELIGIBILITY_SOURCES.retroactive.id],
     });
   }
 
@@ -421,13 +544,24 @@ export const evaluateMedicareMedicaidEligibility = (
 
     if (["qmb", "slmb", "qi"].includes(mspScreen.tier)) {
       const tierName = mspScreen.tier.toUpperCase();
+      const limits = mspScreen.applicationUnit === "married-couple" ? FEDERAL_ELIGIBILITY_RULES.medicareSavingsPrograms2026.marriedCouple : FEDERAL_ELIGIBILITY_RULES.medicareSavingsPrograms2026.individual;
+      const benefit = mspScreen.tier === "qmb"
+        ? "QMB can help pay Part B premiums, Part A premiums when owed, and Medicare deductibles and copays."
+        : mspScreen.tier === "slmb" ? "SLMB helps pay the Part B premium."
+          : "QI helps pay the Part B premium and requires a new application each year. People who qualify for other Medicaid benefits cannot receive QI.";
       dual.push({
         id: "dual-msp-federal-screen",
         label: "Within a published income comparison",
         title: `Income is within the 2026 federal ${tierName} screening amount entered for this application unit`,
         why: [
-          `The converted monthly income is about $${Math.round(mspScreen.monthlyIncome ?? 0).toLocaleString()}.`,
-          `The 2026 federal ${tierName} monthly income screen used here is $${mspScreen.monthlyLimit?.toLocaleString()}; states may use more generous rules or count income differently.`,
+          benefit,
+          `The estimated monthly income is about $${Math.round(mspScreen.monthlyIncome ?? 0).toLocaleString()}.`,
+          `The 2026 federal ${tierName} monthly income screen used here is $${mspScreen.monthlyLimit?.toLocaleString()}. A state may use more generous rules.`,
+          ...(isKnownAmount(answers.mspResources) ? [
+            answers.mspResources <= limits.standardResourceLimit
+              ? "The savings estimate is within the published federal resource amount. The state decides what it counts."
+              : "The savings estimate is above the published federal resource amount. State exclusions or more generous rules may still help.",
+          ] : []),
         ],
         verify: ["Apply through the state; the state decides the program and must also review resources and other rules.", "Ask about full Medicaid, QMB, SLMB, QI, Extra Help, and dual-eligible coverage options."],
         sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicareSavingsPrograms.id, OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id],
@@ -441,7 +575,7 @@ export const evaluateMedicareMedicaidEligibility = (
           mspScreen.tier === "above-federal-screen"
             ? "The estimate exceeds the published federal QI comparison. State income exclusions, regional rules and other programs can change the result."
             : "The tool could not apply a federal MSP income screen because a current published comparison, regional limit, or required information was unavailable.",
-          "Full Medicaid and Medicare Savings Programs are related but not identical pathways.",
+          "Full Medicaid may cover added services. A Medicare Savings Program can help with Medicare costs even without full Medicaid.",
         ],
         verify: ["Ask the state to screen QMB, SLMB, QI, full Medicaid, and any state-specific medically needy pathway. If Part A ended after returning to work while disabled, also ask about QDWI.", "Confirm resource limits and which income exclusions apply."],
         sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicareSavingsPrograms.id, OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id],
@@ -450,13 +584,29 @@ export const evaluateMedicareMedicaidEligibility = (
     }
   }
 
+  if (state && answers.disability === "yes" && answers.alreadyMedicare !== "yes" && (answers.qdwi === "yes" || answers.qdwi === "not-sure")) {
+    dual.push({
+      id: "medicare-qdwi",
+      label: "Ask the state to check",
+      title: "Help with Part A premiums after returning to work",
+      why: ["QDWI may help if the person has a disability, is working, and lost Social Security disability benefits and premium-free Part A after going back to work."],
+      verify: ["Ask Social Security whether and why Part A and disability benefits stopped. Ask the state to apply QDWI income and resource rules."],
+      sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicareSavingsPrograms.id],
+    });
+  }
+
   if (hasMedicareSignal || dualRequested && answers.alreadyMedicare === "not-sure") {
+    const extraHelp = screenExtraHelp(answers, asOf);
     dual.push({
       id: "medicare-extra-help",
       label: "Prescription cost assistance",
       title: "Check Medicare Part D Extra Help",
-      why: ["Extra Help can reduce prescription costs. People with full Medicaid, a Medicare Savings Program that pays Part B premiums, or SSI may get it automatically."],
-      verify: ["Use Social Security’s Extra Help application if you do not receive it automatically. Social Security applies its own income and resource rules."],
+      why: [
+        "Extra Help can lower Medicare drug plan premiums, deductibles and prescription copays. People with full Medicaid, a Medicare Savings Program that pays Part B premiums, or SSI may get it automatically.",
+        ...(extraHelp === "within" ? ["Both estimates are within the published 2026 income and savings amounts. Social Security makes the decision."]
+          : extraHelp === "above" ? ["One or both estimates are above the published 2026 amounts. Exclusions and special rules can change what counts. You can still apply."] : []),
+      ],
+      verify: ["Use Social Securityâ€™s Extra Help application if you do not receive it automatically. Social Security applies its own income and resource rules."],
       sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.extraHelp.id],
     });
   }
@@ -474,6 +624,15 @@ export const evaluateMedicareMedicaidEligibility = (
     });
   }
 
+  if (medicare.length === 0) {
+    medicare.push({
+      id: "medicare-no-route", label: "Check your options", title: "No Medicare path identified from these answers",
+      why: ["Medicare before 65 usually requires a qualifying disability or condition and an entitlement decision from Social Security."],
+      verify: ["Ask Social Security about Medicare if you have a disability, ALS or permanent kidney failure. Check Medicaid or the Marketplace if you need coverage now."],
+      sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.ssaEnroll.id],
+    });
+  }
+
   const incomplete = !answers.state || (answers.age === null && !answers.ageNotSure) || !answers.alreadyMedicare;
 
   const documents = unique([
@@ -481,6 +640,7 @@ export const evaluateMedicareMedicaidEligibility = (
     "Proof of state residence and current address",
     "Recent pay stubs, benefit letters, pension statements, and other household income records",
     "Medicare card and Social Security notices, if Medicare or SSDI is involved",
+    ...(answers.coverage === "active-work" || answers.coverage === "job-loss" ? ["Dates of work and job-based insurance, and employer proof of coverage if requested"] : []),
     ...(answers.condition === "als" || answers.condition === "esrd" ? ["Relevant diagnosis, dialysis, transplant, or specialist documentation"] : []),
     ...(answers.pregnancy === "yes" ? ["Pregnancy verification or expected delivery information if the state requests it"] : []),
     ...(answers.childrenInHousehold === "yes" || age !== null && age < 19 ? ["Birth dates, identity, relationship, and current coverage information for children"] : []),
@@ -513,7 +673,8 @@ export const evaluateMedicareMedicaidEligibility = (
   const officialLinks: OfficialLink[] = [
     { label: "Medicare.gov", url: "https://www.medicare.gov/", description: "Official Medicare eligibility, enrollment, coverage, and contact information." },
     { label: "Sign up for Medicare through Social Security", url: "https://www.ssa.gov/medicare/sign-up", description: "Official Social Security Medicare enrollment and disability-benefit information." },
-    { label: "Medicaid.gov", url: "https://www.medicaid.gov/", description: "Official federal Medicaid policy and state contact directory." },
+    { label: "Find a state Medicaid or CHIP office", url: OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.url, description: "CMS lists state assistance, contact numbers, and application options." },
+    ...(state?.code === "VA" ? [{ label: "Apply for Medicaid through CoverVA", url: "https://coverva.dmas.virginia.gov/apply", description: "Official Virginia application and assistance options." }] : []),
     ...(state?.code === "NC" ? [
       { label: "Apply for NC Medicaid through ePASS or county DSS", url: OFFICIAL_ELIGIBILITY_SOURCES.ncApply.url, description: "Official NC application instructions. For assistance, call 1-888-245-0179 or contact your county DSS." },
       ...(answers.longTermCare === "yes" ? [{ label: "Ask about NC home-based long-term care", url: OFFICIAL_ELIGIBILITY_SOURCES.ncHomeCare.url, description: "Official CAP/DA information, including referral and level-of-care assessment." }] : []),

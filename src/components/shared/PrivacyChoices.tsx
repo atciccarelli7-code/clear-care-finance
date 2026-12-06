@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { isCoverageNavigatorPath } from "@/lib/coverageNavigatorPrivacy";
 import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,22 +11,25 @@ import {
 } from "@/lib/privacyConsent";
 
 export const PrivacyChoices = () => {
-  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [needsChoice, setNeedsChoice] = useState(false);
+  const [requested, setRequested] = useState(false);
 
   useEffect(() => {
-    setOpen(readPrivacyConsent() === null);
+    setNeedsChoice(readPrivacyConsent() === null);
 
-    const reopen = () => setOpen(true);
+    const reopen = () => setRequested(true);
     window.addEventListener(OPEN_PRIVACY_CHOICES_EVENT, reopen);
     return () => window.removeEventListener(OPEN_PRIVACY_CHOICES_EVENT, reopen);
   }, []);
 
   const choose = (choice: PrivacyConsentChoice) => {
     applyPrivacyConsent(choice);
-    setOpen(false);
+    setNeedsChoice(false);
+    setRequested(false);
   };
 
-  if (!open) return null;
+  if (!requested && (!needsChoice || isCoverageNavigatorPath(pathname))) return null;
 
   return (
     <section

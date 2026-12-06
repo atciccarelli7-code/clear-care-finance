@@ -1,9 +1,10 @@
+import { emptyHousehold, estimateMagiHousehold } from "./coverageHousehold";
 import { describe, expect, it } from "vitest";
-import { medicareInitialEnrollmentWindow, screenNcMagiIncome } from "./coverageNavigatorRules";
-import { EMPTY_ELIGIBILITY_ANSWERS, evaluateMedicareMedicaidEligibility, screenMedicareSavingsProgramIncome, toMonthlyIncome } from "./medicareMedicaidEligibility";
+import { medicareInitialEnrollmentWindow, screenNcMagiIncome, screenVaMagiIncome } from "./coverageNavigatorRules";
+import { EMPTY_ELIGIBILITY_ANSWERS, evaluateMedicareMedicaidEligibility, screenMedicareSavingsProgramIncome, screenExtraHelp, sumMagiIncome, toMonthlyIncome } from "./medicareMedicaidEligibility";
 
 const asOf = "2026-12-04";
-const profile = { ...EMPTY_ELIGIBILITY_ANSWERS, state: "NC", age: 25, alreadyMedicare: "no", pregnancy: "no", incomeHouseholdConfirmed: "yes", householdSize: 1, incomePeriod: "monthly" } as const;
+const profile = { ...EMPTY_ELIGIBILITY_ANSWERS, state: "NC", age: 25, alreadyMedicare: "no", pregnancy: "no", household: { ...emptyHousehold, claimedBy: "nobody", files: "yes", spouseCounts: "no", taxDependents: 0 }, incomePeriod: "monthly" } as const;
 
 describe("Coverage Navigator policy boundaries", () => {
   it.each([
@@ -36,12 +37,12 @@ describe("Coverage Navigator policy boundaries", () => {
   it("keeps estimated annual income and unknown household composition out of NC monthly comparisons", () => {
     const cases = [
       { ...profile, income: 20000, incomePeriod: "annual" as const },
-      { ...profile, income: 1500, incomeHouseholdConfirmed: "not-sure" as const },
+      { ...profile, income: 1500, household: { ...emptyHousehold, claimedBy: "not-sure" as const } },
       { ...profile, income: 1500, incomeNotSure: true },
     ];
     for (const answers of cases) {
       const result = evaluateMedicareMedicaidEligibility(answers, asOf);
-      expect(result.medicaid.find(({ id }) => id === "nc-expansion-income")).toMatchObject({ label: "Income screen needs more information" });
+      expect(result.medicaid.find(({ id }) => id === "nc-expansion-income")).toMatchObject({ label: "Official review recommended" });
     }
   });
 
@@ -75,4 +76,69 @@ describe("Coverage Navigator policy boundaries", () => {
     const result = evaluateMedicareMedicaidEligibility({ ...profile, age: 65, turning65Month: "2027-01", birthdayFirstDay: "no" }, asOf);
     expect(result.medicare.find(({ id }) => id === "medicare-initial-window")?.title).toBe("Check your initial enrollment window");
   });
+});
+
+describe("Household interview", () => {
+  const filer = profile.household;
+  it("does not count a roommate and does count a married couple and two dependents", () => {
+    expect(estimateMagiHousehold(filer, 25, "no", "NC")?.size).toBe(1);
+    expect(estimateMagiHousehold({ ...filer, spouseCounts: "yes", taxDependents: 2, otherPregnancy: "no" }, 35, "no", "NC")?.size).toBe(4);
+  });
+  it("counts a non-filer's children at home but leaves an unresolved additional pregnancy for the state", () => {
+    const family = { ...emptyHousehold, claimedBy: "nobody", files: "no", spouseCounts: "no", childrenAtHome: 2 } as const;
+    expect(estimateMagiHousehold({ ...family, otherPregnancy: "no" }, 29, "no", "NC")?.size).toBe(3);
+    expect(estimateMagiHousehold({ ...family, otherPregnancy: "yes" }, 29, "no", "NC")).toBeNull();
+  });
+  it("branches between a parent's tax return and live-in relatives after a custody exception", () => {
+    const child = { ...emptyHousehold, claimedBy: "parent", parentException: "no", spouseCounts: "no", taxDependents: 2, otherPregnancy: "no" } as const;
+    expect(estimateMagiHousehold(child, 7, "no", "NC")?.size).toBe(4);
+    expect(estimateMagiHousehold({ ...child, parentException: "yes", childrenAtHome: 0, parentsAndSiblings: 1 }, 7, "no", "NC")?.size).toBe(2);
+    expect(estimateMagiHousehold({ ...child, parentException: "not-sure" }, 7, "no", "NC")).toBeNull();
+  });
+  it("counts the expected babies for the pregnant applicant and withholds a guess when the count is unknown", () => {
+    expect(estimateMagiHousehold({ ...filer, expectedBabies: 2 }, 29, "yes", "NC")?.size).toBe(3);
+    expect(estimateMagiHousehold(filer, 29, "yes", "NC")).toBeNull();
+  });
+  it("budgets North Carolina weekly wages using the state handbook factor of 4.3", () => {
+    const result = evaluateMedicareMedicaidEligibility({ ...profile, income: 425, incomePeriod: "weekly" }, asOf);
+    expect(result.medicaid.find(({ id }) => id === "nc-expansion-income")?.comparison).toMatchObject({ income: 1827.5, status: "within" });
+  });
+  it.each([[1835.99, "within"], [1836, "within"], [1836.01, "above"]] as const)("compares Virginia's published $1,836 amount against %f", (income, status) => {
+    expect(screenVaMagiIncome("expansion", 1, income, asOf)).toMatchObject({ status, limit: 1836 });
+    expect(screenVaMagiIncome("expansion", 1, income, "2027-01-01")).toEqual({ status: "unknown" });
+  });
+  it("routes Virginia adult and child pathways", () => {
+    expect(evaluateMedicareMedicaidEligibility({ ...profile, state: "VA", income: 1836 }, asOf).medicaid[0]).toMatchObject({ id: "va-expansion-income", comparison: { status: "within" } });
+    expect(evaluateMedicareMedicaidEligibility({ ...profile, state: "VA", age: 7, income: 1836 }, asOf).medicaid[0].id).toBe("va-child-income");
+  });
+});
+
+describe("Medicare follow-ups", () => {
+  it.each([[18090, "within"], [18090.01, "above"], [null, "unknown"]] as const)("compares Extra Help with $%s in assets", (resources, expected) => {
+    const inputs = { ...profile, mspApplicationUnit: "individual", extraHelpAnnualIncome: 23940, extraHelpResources: resources } as const;
+    expect(screenExtraHelp(inputs, asOf)).toBe(expected);
+    expect(screenExtraHelp({ ...inputs, state: "AK" }, asOf)).toBe("unknown");
+    expect(screenExtraHelp(inputs, "2027-01-01")).toBe("unknown");
+  });
+  it("shows QDWI as a referral when disability benefits and Part A were lost after return to work", () => {
+    const result = evaluateMedicareMedicaidEligibility({ ...profile, disability: "yes", qdwi: "yes" }, asOf);
+    expect(result.dual.some(({ id }) => id === "medicare-qdwi")).toBe(true);
+  });
+  it("shows separate Part A and Part B guidance for someone near Medicare age and their current job coverage", () => {
+    const result = evaluateMedicareMedicaidEligibility({ ...profile, age: 65, coverage: "active-work", workRecord: "yes" }, asOf);
+    const card = result.medicare.find(({ id }) => id === "medicare-parts-a-b");
+    expect(card?.why.join(" ")).toMatch(/without a monthly premium.*Special Enrollment Period/);
+  });
+});
+
+it("adds the benefit and earnings sources counted for the MAGI estimate and leaves out SSI", () => {
+  expect(sumMagiIncome({ wages: 1000, selfEmployment: 50, ssi: 800, ssdi: 450, unemployment: 100 })).toBe(1600);
+  expect(sumMagiIncome({ ssi: 800 })).toBe(0);
+  expect(sumMagiIncome({})).toBeNull();
+  expect(sumMagiIncome({ wages: -50 })).toBeNull();
+});
+
+it("compares Virginia's child and pregnancy FAMIS rows independently of adult expansion", () => {
+  expect(screenVaMagiIncome("child", 3, 4668, asOf)).toMatchObject({ status: "within", limit: 4668 });
+  expect(screenVaMagiIncome("pregnancy", 3, 4668.01, asOf)).toMatchObject({ status: "above", limit: 4668 });
 });

@@ -192,7 +192,10 @@ const Index = () => (
             </article>
           ))}
         </div>
-        <div className="mt-7 text-center">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
+          <Link to="/tools/medicare-medicaid-eligibility-check" className="text-sm font-bold text-primary underline-offset-4 hover:underline">
+            Check Medicare and Medicaid eligibility
+          </Link>
           <Button asChild variant="soft">
             <Link to="/tools">Browse every free tool <ArrowRight className="h-4 w-4" /></Link>
           </Button>

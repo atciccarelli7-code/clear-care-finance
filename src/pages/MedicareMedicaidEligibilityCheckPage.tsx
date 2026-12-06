@@ -292,6 +292,8 @@ const questionHelp: Partial<Record<StepId, string>> = {
 };
 
 const MedicareMedicaidEligibilityCheckPage = () => {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [answers, setAnswers] = useState<EligibilityAnswers>({ ...EMPTY_ELIGIBILITY_ANSWERS });
   const [stepIndex, setStepIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -425,9 +427,9 @@ const MedicareMedicaidEligibilityCheckPage = () => {
               </h2>
               {questionHelp[currentStep] && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">{questionHelp[currentStep]}</p>}
 
-              <div className="mt-7">
+              <fieldset disabled={!ready} className="mt-7 min-w-0">
                 <StepContent step={currentStep} answers={answers} updateAnswer={updateAnswer} result={result} onCopy={copyResults} onPrint={printResults} copied={copied} />
-              </div>
+              </fieldset>
 
               <div className="mt-8 flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between print:hidden">
                 <Button type="button" variant="outline" onClick={() => setStepIndex((value) => Math.max(0, value - 1))} disabled={stepIndex === 0}>
@@ -436,8 +438,9 @@ const MedicareMedicaidEligibilityCheckPage = () => {
                 {currentStep !== "results" ? (
                   <Button
                     type="button"
+                    className="scroll-mb-28"
                     onClick={goNext}
-                    disabled={!isStepComplete(currentStep, answers)}
+                    disabled={!ready || !isStepComplete(currentStep, answers)}
                   >
                     {stepIndex === steps.length - 2 ? "See possible paths" : "Continue"} <ArrowRight className="h-4 w-4" />
                   </Button>

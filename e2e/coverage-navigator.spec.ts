@@ -80,9 +80,13 @@ test("NC screening stays private, accessible and usable from entry to official h
 
 test("Virginia child screening recounts the family after Back and excludes SSI", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-06T18:00:00Z"));
-  await page.goto(path);
+  await page.goto(path, { waitUntil: "networkidle" });
   const panel = page.locator("#eligibility-check");
-  const next = () => panel.getByRole("button", { name: /continue|see possible paths/i }).click();
+  const next = async () => {
+    const button = panel.getByRole("button", { name: /continue|see possible paths/i });
+    await expect(button).toBeEnabled();
+    await button.click();
+  };
   const choose = async (label: string) => {
     await panel.getByRole("radio", { name: label, exact: true }).check();
     await next();
@@ -115,9 +119,13 @@ test("Virginia child screening recounts the family after Back and excludes SSI",
 
 test("a Medicare beneficiary gets cost and care guidance without a MAGI interview", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-06T18:00:00Z"));
-  await page.goto(path);
+  await page.goto(path, { waitUntil: "networkidle" });
   const panel = page.locator("#eligibility-check");
-  const next = () => panel.getByRole("button", { name: /continue|see possible paths/i }).click();
+  const next = async () => {
+    const button = panel.getByRole("button", { name: /continue|see possible paths/i });
+    await expect(button).toBeEnabled();
+    await button.click();
+  };
   const choose = async (label: string) => {
     await panel.getByRole("radio", { name: label, exact: true }).check();
     await next();

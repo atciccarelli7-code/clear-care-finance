@@ -1,3 +1,4 @@
+import { vaMagiRules } from "@/lib/coverageNavigatorRules";
 import { ncApplicationUrl, ncHomeCareUrl, ncMagiRules, ncWorkPolicyUrl } from "./northCarolinaCoverageRules";
 
 export const ELIGIBILITY_LAST_REVIEWED = "2026-07-10";
@@ -58,7 +59,7 @@ export const OFFICIAL_ELIGIBILITY_SOURCES = {
     title: "Medicare.gov: Medicare Savings Programs",
     url: "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
     effectiveDate: "2026 federal limits",
-    lastReviewed: ELIGIBILITY_LAST_REVIEWED,
+    lastReviewed: "2026-12-06",
   },
   medicaidLongTermCare: {
     id: "medicaid-long-term-care",
@@ -102,6 +103,64 @@ export const OFFICIAL_ELIGIBILITY_SOURCES = {
     effectiveDate: "Current state instructions",
     lastReviewed: "2026-12-04",
   },
+  medicareCosts: {
+    id: "medicareCosts", title: "Medicare.gov: Part A and Part B costs", url: "https://www.medicare.gov/basics/get-started-with-medicare/medicare-basics/what-does-medicare-cost",
+    effectiveDate: "Current federal guidance", lastReviewed: "2026-12-06",
+  },
+  medicarePenalties: {
+    id: "medicarePenalties", title: "Medicare.gov: Late enrollment penalties", url: "https://www.medicare.gov/basics/costs/medicare-costs/avoid-penalties",
+    effectiveDate: "Current federal guidance", lastReviewed: "2026-12-06",
+  },
+  ssaEnroll: {
+    id: "ssaEnroll", title: "SSA: Medicare sign-up and eligibility", url: "https://www.ssa.gov/medicare/sign-up",
+    effectiveDate: "Current federal guidance", lastReviewed: "2026-12-06",
+  },
+  medicaidImmigration: {
+    id: "medicaidImmigration", title: "CMS: Medicaid and CHIP immigration changes", url: "https://www.medicaid.gov/federal-policy-guidance/downloads/sho26001.pdf",
+    effectiveDate: "October 1, 2026 Medicaid and CHIP changes", lastReviewed: "2026-12-06",
+  },
+  retroactive: {
+    id: "retroactive", title: "CMS: Medicaid and CHIP enrollment and retroactive eligibility", url: "https://www.medicaid.gov/federal-policy-guidance/downloads/cib111826.pdf",
+    effectiveDate: "January 1, 2027 retroactive eligibility changes", lastReviewed: "2026-12-06",
+  },
+  spouseProtection: {
+    id: "spouseProtection", title: "Medicaid.gov: Spousal protections", url: "https://www.medicaid.gov/medicaid/eligibility-policy/spousal-impoverishment",
+    effectiveDate: "Federal protections", lastReviewed: "2026-12-06",
+  },
+  estateRecovery: {
+    id: "estateRecovery", title: "Medicaid.gov: Estate recovery", url: "https://www.medicaid.gov/medicaid/eligibility-policy/estate-recovery",
+    effectiveDate: "Federal framework", lastReviewed: "2026-12-06",
+  },
+  magiIncome: {
+    id: "magiIncome", title: "HealthCare.gov: Types of income to report", url: "https://www.healthcare.gov/income-and-household-information/income/",
+    effectiveDate: "Federal income definitions", lastReviewed: "2026-12-06",
+  },
+  vaAdult: {
+    id: "vaAdult", title: "CoverVA: Adult Medicaid age 19–64", url: vaMagiRules.source,
+    effectiveDate: vaMagiRules.effectiveFrom, lastReviewed: vaMagiRules.lastVerified,
+  },
+  vaChild: {
+    id: "vaChild", title: "CoverVA: Medicaid for children and FAMIS", url: vaMagiRules.childSource,
+    effectiveDate: vaMagiRules.effectiveFrom, lastReviewed: vaMagiRules.lastVerified,
+  },
+  vaPregnancy: {
+    id: "vaPregnancy", title: "CoverVA: Pregnancy and postpartum coverage", url: vaMagiRules.pregnancySource,
+    effectiveDate: vaMagiRules.effectiveFrom, lastReviewed: vaMagiRules.lastVerified,
+  },
+  stateExpansion: {
+    id: "stateExpansion", title: "CMS: Medicaid expansion status by state",
+    url: "https://www.medicaid.gov/medicaid/map-element-medicaid-and-chip-enrollment",
+    effectiveDate: "August 2026 status, published November 30, 2026", lastReviewed: "2026-12-06",
+  },
+  texasCaretaker: {
+    id: "texasCaretaker", title: "Texas HHS: Medicaid for parents and caretakers",
+    url: "https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs-services/programs-children-adults-disabilities/programs-children-families/medicaid-parents-caretakers",
+    effectiveDate: "Current application guidance", lastReviewed: "2026-12-06",
+  },
+  vaMagi: {
+    id: "vaMagi", title: "Virginia DMAS MAGI eligibility manual", url: vaMagiRules.methodology,
+    effectiveDate: "January 2026 edition", lastReviewed: vaMagiRules.lastVerified,
+  },
   extraHelp: {
     id: "extraHelp",
     title: "Medicare.gov: Extra Help with drug costs",
@@ -139,6 +198,12 @@ export const FEDERAL_ELIGIBILITY_RULES = {
     effectiveDate: "Current federal rule",
     sourceUrl: OFFICIAL_ELIGIBILITY_SOURCES.ssaDisabilityMedicare.url,
     lastReviewed: ELIGIBILITY_LAST_REVIEWED,
+  },
+  extraHelp2026: {
+    effectiveFrom: "2026-01-01", reviewBefore: "2027-01-01",
+    sourceUrl: OFFICIAL_ELIGIBILITY_SOURCES.extraHelp.url,
+    individual: { income: 23940, resources: 18090 },
+    marriedCouple: { income: 32460, resources: 36100 },
   },
   medicareSavingsPrograms2026: {
     effectiveDate: "2026",
@@ -185,8 +250,8 @@ export const STATE_MEDICAID_LINKS: StateMedicaidLink[] = [
   { code: "AR", name: "Arkansas", agencyName: "Arkansas Medicaid", officialUrl: "https://humanservices.arkansas.gov/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "CA", name: "California", agencyName: "California Department of Health Care Services", officialUrl: "https://www.dhcs.ca.gov/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "CO", name: "Colorado", agencyName: "Health First Colorado", officialUrl: "https://www.healthfirstcolorado.com/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
-  { code: "CT", name: "Connecticut", agencyName: "Connecticut Medicaid / HUSKY Health", officialUrl: "https://portal.ct.gov/dss/health-and-home-care/health-and-home-care", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
-  { code: "DE", name: "Delaware", agencyName: "Delaware Medicaid & Medical Assistance", officialUrl: "https://dhss.delaware.gov/dhss/dmma/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
+  { code: "CT", name: "Connecticut", agencyName: "Connecticut Medicaid / HUSKY Health", officialUrl: "https://portal.ct.gov/husky", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: "2026-12-06" },
+  { code: "DE", name: "Delaware", agencyName: "Delaware Medicaid & Medical Assistance", officialUrl: "https://dhss.delaware.gov/dss/division-of-social-services/medical-assistance-programs/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: "2026-12-06" },
   { code: "DC", name: "District of Columbia", agencyName: "DC Medicaid", officialUrl: "https://districtdirect.dc.gov/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "FL", name: "Florida", agencyName: "Florida Medicaid", officialUrl: "https://ahca.myflorida.com/medicaid", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "GA", name: "Georgia", agencyName: "Georgia Medicaid", officialUrl: "https://medicaid.georgia.gov/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
@@ -205,20 +270,20 @@ export const STATE_MEDICAID_LINKS: StateMedicaidLink[] = [
   { code: "MN", name: "Minnesota", agencyName: "Minnesota Department of Human Services", officialUrl: "https://mn.gov/dhs/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "MS", name: "Mississippi", agencyName: "Mississippi Division of Medicaid", officialUrl: "https://medicaid.ms.gov/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "MO", name: "Missouri", agencyName: "MO HealthNet", officialUrl: "https://mydss.mo.gov/healthcare", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
-  { code: "MT", name: "Montana", agencyName: "Montana Medicaid", officialUrl: "https://dphhs.mt.gov/MontanaHealthcarePrograms/Medicaid", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
+  { code: "MT", name: "Montana", agencyName: "Montana Medicaid", officialUrl: "https://dphhs.mt.gov/healthcare/apply", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: "2026-12-06" },
   { code: "NE", name: "Nebraska", agencyName: "Nebraska Medicaid and Long-Term Care", officialUrl: "https://dhhs.ne.gov/Pages/Medicaid-and-Long-Term-Care.aspx", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
-  { code: "NV", name: "Nevada", agencyName: "Nevada Medicaid", officialUrl: "https://dhcfp.nv.gov/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
+  { code: "NV", name: "Nevada", agencyName: "Nevada Medicaid", officialUrl: "https://www.dss.nv.gov/programs/Medicaid/apply-for-assistance/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: "2026-12-06" },
   { code: "NH", name: "New Hampshire", agencyName: "New Hampshire Medicaid", officialUrl: "https://www.dhhs.nh.gov/programs-services/medicaid", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "NJ", name: "New Jersey", agencyName: "NJ FamilyCare", officialUrl: "https://www.njfamilycare.org/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
-  { code: "NM", name: "New Mexico", agencyName: "New Mexico Medicaid", officialUrl: "https://www.hca.nm.gov/lookingforassistance/medicaid/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
+  { code: "NM", name: "New Mexico", agencyName: "New Mexico Medicaid", officialUrl: "https://www.hsd.state.nm.us/lookingforassistance/apply-for-benefits/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: "2026-12-06" },
   { code: "NY", name: "New York", agencyName: "New York State Medicaid", officialUrl: "https://www.health.ny.gov/health_care/medicaid/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "NC", name: "North Carolina", agencyName: "NC Medicaid", officialUrl: "https://medicaid.ncdhhs.gov/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "ND", name: "North Dakota", agencyName: "North Dakota Medicaid", officialUrl: "https://www.hhs.nd.gov/healthcare/medicaid", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
-  { code: "OH", name: "Ohio", agencyName: "Ohio Department of Medicaid", officialUrl: "https://medicaid.ohio.gov/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
+  { code: "OH", name: "Ohio", agencyName: "Ohio Department of Medicaid", officialUrl: "https://medicaid.ohio.gov/families-and-individuals/coverage/01-how-to-apply", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: "2026-12-06" },
   { code: "OK", name: "Oklahoma", agencyName: "Oklahoma Health Care Authority", officialUrl: "https://oklahoma.gov/ohca.html", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "OR", name: "Oregon", agencyName: "Oregon Health Plan", officialUrl: "https://www.oregon.gov/oha/hsd/ohp/pages/index.aspx", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "PA", name: "Pennsylvania", agencyName: "Pennsylvania Medical Assistance", officialUrl: "https://www.dhs.pa.gov/Services/Assistance/Pages/Medical-Assistance.aspx", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
-  { code: "RI", name: "Rhode Island", agencyName: "Rhode Island Medicaid", officialUrl: "https://eohhs.ri.gov/consumer/medical-assistance", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
+  { code: "RI", name: "Rhode Island", agencyName: "Rhode Island Medicaid", officialUrl: "https://staycovered.ri.gov/apply-medicaid", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: "2026-12-06" },
   { code: "SC", name: "South Carolina", agencyName: "South Carolina Healthy Connections Medicaid", officialUrl: "https://www.scdhhs.gov/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "SD", name: "South Dakota", agencyName: "South Dakota Medicaid", officialUrl: "https://dss.sd.gov/medicaid/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "TN", name: "Tennessee", agencyName: "TennCare", officialUrl: "https://www.tn.gov/tenncare.html", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
@@ -227,10 +292,14 @@ export const STATE_MEDICAID_LINKS: StateMedicaidLink[] = [
   { code: "VT", name: "Vermont", agencyName: "Vermont Medicaid", officialUrl: "https://dvha.vermont.gov/members/medicaid", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "VA", name: "Virginia", agencyName: "Virginia Department of Medical Assistance Services", officialUrl: "https://www.dmas.virginia.gov/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "WA", name: "Washington", agencyName: "Washington Apple Health", officialUrl: "https://www.hca.wa.gov/free-or-low-cost-health-care/apple-health-medicaid-coverage", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
-  { code: "WV", name: "West Virginia", agencyName: "West Virginia Medicaid", officialUrl: "https://dhhr.wv.gov/bms/Pages/default.aspx", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
+  { code: "WV", name: "West Virginia", agencyName: "West Virginia Medicaid", officialUrl: "https://bms.wv.gov/members/applying-healthcare", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: "2026-12-06" },
   { code: "WI", name: "Wisconsin", agencyName: "Wisconsin Medicaid", officialUrl: "https://www.dhs.wisconsin.gov/medicaid/index.htm", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "WY", name: "Wyoming", agencyName: "Wyoming Medicaid", officialUrl: "https://health.wyo.gov/healthcarefin/medicaid/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
 ];
 
 export const getStateMedicaidLink = (code: StateCode | "") =>
   STATE_MEDICAID_LINKS.find((state) => state.code === code);
+
+export const NON_EXPANSION_STATES: readonly StateCode[] = [
+  "AL", "FL", "GA", "KS", "MS", "SC", "TN", "TX", "WI", "WY",
+];

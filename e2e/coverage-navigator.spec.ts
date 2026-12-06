@@ -7,7 +7,9 @@ test("NC screening stays private, accessible and usable from entry to official h
   await page.addInitScript(() => localStorage.setItem("caf-privacy-consent-v1", "analytics"));
   const telemetry: string[] = [];
   const errors: string[] = [];
+  const externalScripts: string[] = [];
   page.on("request", (request) => {
+    if (request.resourceType() === "script" && new URL(request.url()).origin !== new URL(page.url()).origin) externalScripts.push(request.url());
     if (request.method() !== "GET" || /analytics|speed-insights|googletagmanager|doubleclick|googlesyndication|\/_vercel\//i.test(request.url())) telemetry.push(request.url());
   });
   page.on("pageerror", (error) => errors.push(error.message));
@@ -33,12 +35,13 @@ test("NC screening stays private, accessible and usable from entry to official h
   await choose("No");
   await choose("Neither");
   await choose("No");
-  await expect(panel.getByRole("heading", { name: /who medicaid would count/i })).toBeFocused();
-  await expect(panel.getByText(/even if you live with roommates/i)).toBeVisible();
-  await expect(panel.getByText(/continue without an income comparison/i)).toBeVisible();
+  await expect(panel.getByRole("heading", { name: /list the person on their federal tax return/i })).toBeFocused();
+  await choose("No one will claim the person");
   await choose("Yes");
-  await panel.getByLabel("Household size").fill("1");
+  await choose("No, they are unmarried or live apart and file separately");
+  await panel.getByLabel("Number of people").fill("0");
   await panel.getByRole("button", { name: "Continue" }).click();
+  await expect(panel.getByText("We count 1:")).toBeVisible();
   await panel.getByLabel("Approximate gross household income").fill("1835.50");
   await panel.getByRole("radio", { name: "Monthly", exact: true }).check();
   await panel.getByRole("button", { name: "Continue" }).click();
@@ -56,7 +59,7 @@ test("NC screening stays private, accessible and usable from entry to official h
   expect(await page.evaluate(() => ({ query: location.search, local: JSON.stringify(localStorage), session: JSON.stringify(sessionStorage), overflows: document.documentElement.scrollWidth > innerWidth }))).toEqual({
     query: "", local: '{"caf-privacy-consent-v1":"analytics"}', session: "{}", overflows: false,
   });
-  const accessibility = await new AxeBuilder({ page }).include("#eligibility-check").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  const accessibility = await new AxeBuilder({ page }).include("#eligibility-check").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(accessibility.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
   await results.locator("figure").scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath("coverage-results.png") });
@@ -71,5 +74,79 @@ test("NC screening stays private, accessible and usable from entry to official h
   await page.reload({ waitUntil: "networkidle" });
   await expect(panel.getByLabel("State of residence")).toHaveValue("");
   expect(telemetry).toEqual([]);
+  expect(externalScripts).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test("Virginia child screening recounts the family after Back and excludes SSI", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-06T18:00:00Z"));
+  await page.goto(path, { waitUntil: "networkidle" });
+  const panel = page.locator("#eligibility-check");
+  const next = async () => {
+    const button = panel.getByRole("button", { name: /continue|see possible paths/i });
+    await expect(button).toBeEnabled();
+    await button.click();
+  };
+  const choose = async (label: string) => {
+    await panel.getByRole("radio", { name: label, exact: true }).check();
+    await next();
+  };
+  await panel.getByLabel("State of residence").selectOption("VA");
+  await next();
+  await panel.getByLabel("Age in years").fill("7");
+  await next();
+  for (const label of ["No", "No coverage", "No", "Neither", "A parent or stepparent will claim them", "No", "No, they are unmarried or live apart"]) await choose(label);
+  await panel.getByLabel("Number of people").fill("1");
+  await next();
+  await expect(panel.getByText("We count 3:")).toBeVisible();
+  await panel.getByRole("button", { name: "Back" }).click();
+  await expect(panel.getByLabel("Number of people")).toHaveValue("1");
+  await panel.getByLabel("Number of people").fill("2");
+  await next();
+  await expect(panel.getByText("We count 4:")).toBeVisible();
+  await panel.getByRole("button", { name: "Enter income by source instead" }).click();
+  await panel.getByLabel(/wages or salary before tax withholding/i).fill("4300");
+  await panel.getByLabel(/Supplemental Security Income/).fill("750");
+  await next();
+  await choose("No");
+  await choose("No");
+  const results = page.locator("#coverage-personalized-results");
+  await expect(results.getByRole("heading", { name: "Virginia child Medicaid or FAMIS" })).toBeVisible();
+  await expect(results.getByText("$4,300.00")).toBeVisible();
+  await expect(results.getByText(/above the lower Medicaid amount/)).toBeVisible();
+  await expect(results.getByRole("link", { name: /apply for Medicaid through CoverVA/i })).toHaveAttribute("href", "https://coverva.dmas.virginia.gov/apply");
+});
+
+test("a Medicare beneficiary gets cost and care guidance without a MAGI interview", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-06T18:00:00Z"));
+  await page.goto(path, { waitUntil: "networkidle" });
+  const panel = page.locator("#eligibility-check");
+  const next = async () => {
+    const button = panel.getByRole("button", { name: /continue|see possible paths/i });
+    await expect(button).toBeEnabled();
+    await button.click();
+  };
+  const choose = async (label: string) => {
+    await panel.getByRole("radio", { name: label, exact: true }).check();
+    await next();
+  };
+  await page.getByRole("link", { name: "Start eligibility check", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(panel.getByRole("heading", { name: /what state/i })).toBeFocused();
+  await panel.getByLabel("State of residence").selectOption("NC");
+  await next();
+  await panel.getByLabel("Age in years").fill("70");
+  await next();
+  for (const label of ["Yes", "No", "No", "Yes", "At home or in the community", "No, they are single or their spouse lives elsewhere"]) await choose(label);
+  await panel.getByLabel(/monthly income for medicare premium help/i).fill("1350");
+  await panel.getByLabel(/savings and investments for medicare premium help/i).fill("9950");
+  await panel.getByText("Compare help with prescription costs", { exact: true }).click();
+  await panel.getByLabel(/yearly income for prescription cost help/i).fill("16200");
+  await panel.getByLabel(/savings and investments for prescription cost help/i).fill("9950");
+  await next();
+  const results = page.locator("#coverage-personalized-results");
+  await expect(results.getByText(/QMB can help pay/)).toBeVisible();
+  await expect(results.getByText(/Both estimates are within the published 2026/)).toBeVisible();
+  await expect(results.getByText(/waiver slot/)).toBeVisible();
+  await expect(results.getByRole("link", { name: /Ask about NC home-based long-term care/ })).toBeVisible();
 });

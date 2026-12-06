@@ -1,3 +1,4 @@
+import { emptyHousehold, estimateMagiHousehold, householdMethod, type HouseholdAnswers } from "@/lib/coverageHousehold";
 import { VisualExplainer } from "@/components/visual-explainers/article-visuals/VisualExplainer";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -33,6 +34,9 @@ import {
   evaluateMedicareMedicaidEligibility,
   type EligibilityAnswers,
   type EligibilityScreeningResult,
+  canCompareMagi,
+  magiIncomeSources,
+  sumMagiIncome,
   type IncomePeriod,
   type MedicareCondition,
   type MspApplicationUnit,
@@ -46,16 +50,16 @@ type StepId =
   | "age"
   | "medicare"
   | "coverage"
-  | "turning-65"
+  | "turning-65" | "workRecord"
   | "ssdi"
   | "ssdi-months"
   | "condition"
-  | "household"
   | "income"
-  | "magi-household"
+  | "claimedBy" | "parentException" | "files" | "spouseCounts"
+  | "taxDependents" | "childrenAtHome" | "parentsAndSiblings" | "expectedBabies" | "otherPregnancy"
   | "pregnancy"
   | "children"
-  | "disability"
+  | "disability" | "ssi" | "qdwi" | "careSetting"
   | "long-term-care"
   | "dual"
   | "msp-unit"
@@ -98,9 +102,9 @@ const COVERAGE_CHOICES: Choice<Exclude<EligibilityAnswers["coverage"], "">>[] = 
 ];
 
 const MSP_UNITS: Choice<MspApplicationUnit>[] = [
-  { value: "individual", label: "Individual", helper: "Use this when the state would review one person for the Medicare Savings Program." },
-  { value: "married-couple", label: "Married couple", helper: "Use this when the state would apply the married-couple federal screening amount." },
-  { value: "not-sure", label: "Not sure", helper: "The state will determine the correct application unit." },
+  { value: "individual", label: "No, they are single or their spouse lives elsewhere" },
+  { value: "married-couple", label: "Yes, they live with their spouse" },
+  { value: "not-sure", label: "Not sure" },
 ];
 
 const formatDate = (value: string) => {
@@ -129,6 +133,7 @@ export const buildEligibilitySteps = (answers: EligibilityAnswers): StepId[] => 
   if (answers.alreadyMedicare !== "yes") {
     steps.push("coverage");
     if (answers.age === 64 || answers.age === 65) steps.push("turning-65");
+    if (answers.age !== null && answers.age >= 64) steps.push("workRecord");
     if (answers.age === null || answers.age < 65) {
       steps.push("ssdi");
       if (answers.ssdi === "yes") steps.push("ssdi-months");
@@ -136,15 +141,34 @@ export const buildEligibilitySteps = (answers: EligibilityAnswers): StepId[] => 
     }
   }
   if (needsPregnancyQuestion(answers)) steps.push("pregnancy");
-  if (answers.state === "NC" && (
-    answers.pregnancy === "yes" ||
-    answers.age !== null && (answers.age < 19 || (answers.age < 65 && answers.alreadyMedicare === "no"))
-  )) {
-    steps.push("magi-household");
-    if (answers.incomeHouseholdConfirmed === "yes") steps.push("household", "income");
+  if (canCompareMagi(answers)) {
+    const household = answers.household;
+    steps.push("claimedBy");
+    if (household.claimedBy === "parent") steps.push("parentException");
+    if (household.claimedBy === "nobody") steps.push("files");
+    const method = householdMethod(household);
+    if (method) {
+      steps.push("spouseCounts");
+      if (household.spouseCounts === "no" || (household.spouseCounts === "yes" && method !== "parent")) {
+        if (method === "family") {
+          steps.push("childrenAtHome");
+          if ((answers.age ?? 19) < 19) steps.push("parentsAndSiblings");
+        } else {
+          steps.push("taxDependents");
+        }
+        if (answers.pregnancy === "yes") steps.push("expectedBabies");
+        const known = estimateMagiHousehold(household, answers.age, answers.pregnancy, answers.state, false);
+        if (known && answers.state === "NC" && known.people > 1) steps.push("otherPregnancy");
+        if (estimateMagiHousehold(household, answers.age, answers.pregnancy, answers.state)) steps.push("income");
+      }
+    }
   }
   if (answers.age === null || answers.age >= 19) steps.push("children");
-  steps.push("disability", "long-term-care");
+  steps.push("disability");
+  if (answers.disability === "yes" || answers.ssdi === "yes") steps.push("ssi");
+  if (answers.disability === "yes" && answers.alreadyMedicare !== "yes") steps.push("qdwi");
+  steps.push("long-term-care");
+  if (answers.longTermCare === "yes") steps.push("careSetting");
   if (hasPossibleMedicareSignal(answers)) {
     if (answers.alreadyMedicare !== "yes") steps.push("dual");
     if ((answers.alreadyMedicare === "yes" || answers.dualHelp === "yes" || answers.dualHelp === "not-sure") &&
@@ -170,19 +194,24 @@ const isStepComplete = (step: StepId, answers: EligibilityAnswers) => {
     case "turning-65":
       return true;
     case "msp-income":
-      return answers.monthlyMspIncome === null || Number.isFinite(answers.monthlyMspIncome) && answers.monthlyMspIncome >= 0;
-    case "magi-household":
-      return Boolean(answers.incomeHouseholdConfirmed);
+      return [answers.monthlyMspIncome, answers.mspResources, answers.extraHelpAnnualIncome, answers.extraHelpResources]
+        .every((value) => value === null || Number.isFinite(value) && value >= 0);
+    case "workRecord": case "ssi": case "qdwi": case "careSetting":
+      return Boolean(answers[step]);
+    case "claimedBy": case "parentException": case "files": case "spouseCounts": case "otherPregnancy":
+      return Boolean(answers.household[step]);
+    case "taxDependents": case "childrenAtHome": case "parentsAndSiblings": case "expectedBabies": {
+      const count = answers.household[step];
+      return count === "not-sure" || count !== null && Number.isInteger(count) && count >= (step === "expectedBabies" ? 1 : 0) && count <= 30;
+    }
     case "ssdi":
       return Boolean(answers.ssdi);
     case "ssdi-months":
       return answers.ssdiMonthsNotSure || (answers.ssdiMonths !== null && Number.isInteger(answers.ssdiMonths) && answers.ssdiMonths >= 0 && answers.ssdiMonths <= 1200);
     case "condition":
       return Boolean(answers.condition);
-    case "household":
-      return answers.householdSizeNotSure || (answers.householdSize !== null && Number.isInteger(answers.householdSize) && answers.householdSize >= 1 && answers.householdSize <= 30);
     case "income":
-      return answers.incomeNotSure || (answers.income !== null && Number.isFinite(answers.income) && answers.income >= 0 && Boolean(answers.incomePeriod));
+      return answers.incomeNotSure || (answers.incomeItems !== null ? sumMagiIncome(answers.incomeItems) !== null : answers.income !== null && Number.isFinite(answers.income) && answers.income >= 0 && Boolean(answers.incomePeriod));
     case "pregnancy":
       return Boolean(answers.pregnancy);
     case "children":
@@ -206,19 +235,30 @@ const stepTitles: Record<StepId, string> = {
   medicare: "Is the person already enrolled in Medicare?",
   coverage: "What other health coverage does the person have?",
   "turning-65": "When does the person turn 65?",
-  "magi-household": "Do you know who Medicaid would count with the person applying?",
-  "msp-income": "What is the monthly income for the person or couple applying?",
+  claimedBy: "Will anyone list the person on their federal tax return?",
+  parentException: "Does either of these situations apply?",
+  files: "Does the person expect to file a federal tax return this year?",
+  spouseCounts: "Does the person live or file taxes with a spouse?",
+  taxDependents: "How many other people are on that tax return?",
+  childrenAtHome: "How many of the person's children under 19 live with them?",
+  parentsAndSiblings: "How many parents and siblings live with this child?",
+  expectedBabies: "How many babies is the person expecting?",
+  otherPregnancy: "Is anyone else in the group expecting a baby?",
+  "msp-income": "What income or savings can you estimate?",
+  workRecord: "Did the person or their spouse pay Medicare taxes for about 10 years?",
+  ssi: "Does the person receive Supplemental Security Income (SSI)?",
+  qdwi: "Did the person lose disability benefits and free Medicare Part A after going back to work?",
+  careSetting: "Where does the person need help?",
   ssdi: "Has the person received Social Security Disability Insurance (SSDI)?",
   "ssdi-months": "For about how many months has SSDI entitlement counted?",
   condition: "Could ALS or end-stage renal disease apply?",
-  household: "How many people would Medicaid count, including the person applying?",
   income: "What is the household’s approximate income?",
   pregnancy: "Could pregnancy-related coverage apply?",
   children: "Are children included in the household?",
   disability: "Does the person have a disability that may affect Medicaid eligibility?",
   "long-term-care": "Does the person need nursing-home or long-term-care assistance?",
   dual: "Should the result check for help available to someone with Medicare and limited income or resources?",
-  "msp-unit": "Which Medicare Savings Program application unit is closest?",
+  "msp-unit": "Does the person applying live with their spouse?",
   results: "Possible paths to verify",
 };
 
@@ -226,24 +266,34 @@ const questionHelp: Partial<Record<StepId, string>> = {
   state: "If you’re helping someone else, answer for the person who needs coverage. Use their state of residence.",
   coverage: "Losing job-based insurance can affect enrollment options. Choose the closest answer.",
   "turning-65": "Optional. Enter only the month and year the person turns 65. The day matters only if their birthday is on the first.",
-  "magi-household": "For this North Carolina income check, a Medicaid household is the group Medicaid uses to set the income limit for the person applying. Who counts usually depends on who files taxes and who is claimed as a dependent.",
-  "msp-income": "Use a monthly estimate before taxes for the application unit you selected. Leave blank if unsure. The state applies its own income and resource rules.",
+  claimedBy: "This means someone plans to claim the person as a dependent. A roommate or partner living at the same address does not count by itself.",
+  parentException: "Choose Yes if the applicant is under 19 and the parent who will claim them does not have custody, or if the applicant is under 19, lives with both parents, and the parents will not file one return together.",
+  files: "Medicaid uses different rules when a person does not expect to file taxes.",
+  childrenAtHome: "Count biological, adopted and stepchildren under 19 who live with the person. Enter 0 if none.",
+  parentsAndSiblings: "Count parents, stepparents and siblings under 19 who live with the applicant. Include half siblings and step siblings. Enter 0 if none.",
+  otherPregnancy: "In North Carolina, another pregnancy in this group can change the count. The state can check this with you.",
+  "msp-income": "Use amounts for the person or couple you selected. Every field is optional. A state or Social Security may count income and savings differently.",
+  workRecord: "This can help tell whether hospital insurance (Part A) comes with a monthly bill. Social Security checks the actual work record.",
+  ssi: "SSI helps people who have little income and live with a disability, are blind, or are at least 65. It is a different payment from Social Security Disability Insurance (SSDI).",
+  qdwi: "Some people who return to work can get help paying for hospital insurance (Part A).",
+  careSetting: "The state needs to check both the kind of help needed and what care is available.",
   age: "Age can identify an age-based Medicare path and age-related Medicaid categories.",
   medicare: "Current Medicare enrollment can create Medicare Savings Program and dual-eligibility paths.",
   ssdi: "Medicare based on disability generally uses SSDI entitlement timing, not disability status alone.",
   "ssdi-months": "Use the month count from Social Security if available. Mark Not sure rather than guessing.",
   condition: "ALS and ESRD use Medicare pathways that differ from the ordinary age or SSDI timing rules.",
-  household: "Start with the person applying. Use the same people you counted on the previous screen.",
-  income: "Use the household’s current income before taxes as a starting point. CAF converts stable pay to a monthly estimate. For irregular pay, self-employment, or uncertain income, select Not sure and ask DSS how it counts income.",
+  income: "Use income that the group receives now. Select Not sure if pay varies, income recently changed, or you do not know whose income to include.",
   pregnancy: "Pregnancy-related Medicaid can use a separate category and income standard.",
   children: "Children may have Medicaid or CHIP pathways even when an adult does not.",
   disability: "Disability-related Medicaid can use different financial and non-financial rules.",
   "long-term-care": "Long-term-care Medicaid is separate from ordinary health-coverage Medicaid and may involve medical-need, income, asset, transfer, and spousal rules.",
   dual: "This includes full Medicaid and Medicare Savings Programs such as QMB, SLMB, and QI. The state makes the official determination.",
-  "msp-unit": "This only selects the federal screening amount shown in the result. The state decides the correct unit and applies its own counting rules.",
+  "msp-unit": "We use this to choose the published comparison for one person or a married couple. Ask your state which amount applies if your living situation is complicated.",
 };
 
 const MedicareMedicaidEligibilityCheckPage = () => {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [answers, setAnswers] = useState<EligibilityAnswers>({ ...EMPTY_ELIGIBILITY_ANSWERS });
   const [stepIndex, setStepIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -257,7 +307,7 @@ const MedicareMedicaidEligibilityCheckPage = () => {
 
   useSeo({
     title: "Coverage Navigator | Medicare and Medicaid Eligibility Check",
-    description: "Check Medicare, North Carolina Medicaid, and prescription assistance privately. See possible coverage pathways and find the official place to apply.",
+    description: "Check Medicare, Medicaid, and help paying Medicare costs. Get a private income estimate for selected North Carolina or Virginia pathways and find where to apply.",
     canonicalPath: "/tools/medicare-medicaid-eligibility-check",
   });
 
@@ -274,15 +324,21 @@ const MedicareMedicaidEligibilityCheckPage = () => {
       if (previous[key] === value) return previous;
       const next = { ...previous, [key]: value };
       if (key === "state" || key === "age" || key === "ageNotSure" || key === "pregnancy") {
-        Object.assign(next, { incomeHouseholdConfirmed: "", householdSize: null, householdSizeNotSure: false, income: null, incomeNotSure: false, incomePeriod: "" });
+        Object.assign(next, { household: emptyHousehold, income: null, incomeItems: null, incomeNotSure: false, incomePeriod: "" });
       }
+      if (key === "household") Object.assign(next, { income: null, incomeItems: null, incomeNotSure: false, incomePeriod: "" });
       if (key === "age" || key === "ageNotSure") {
         Object.assign(next, { turning65Month: "", birthdayFirstDay: "", pregnancy: "", childrenInHousehold: "" });
       }
       if (key === "alreadyMedicare") {
-        Object.assign(next, { coverage: "", turning65Month: "", birthdayFirstDay: "", ssdi: "", ssdiMonths: null, ssdiMonthsNotSure: false, condition: "", dualHelp: "", mspApplicationUnit: "", monthlyMspIncome: null });
+        Object.assign(next, { household: emptyHousehold, income: null, incomeItems: null, incomeNotSure: false, incomePeriod: "", coverage: "", turning65Month: "", birthdayFirstDay: "", ssdi: "", ssdiMonths: null, ssdiMonthsNotSure: false, condition: "", dualHelp: "", mspApplicationUnit: "", monthlyMspIncome: null });
       }
-      if (key === "mspApplicationUnit" || key === "state") next.monthlyMspIncome = null;
+      if (key === "mspApplicationUnit" || key === "state" || key === "alreadyMedicare") {
+        Object.assign(next, { monthlyMspIncome: null, mspResources: null, extraHelpAnnualIncome: null, extraHelpResources: null });
+      }
+      if (key === "age" || key === "ageNotSure" || key === "alreadyMedicare") next.workRecord = "";
+      if (key === "disability" || key === "ssdi" || key === "alreadyMedicare") Object.assign(next, { ssi: "", qdwi: "" });
+      if (key === "longTermCare") next.careSetting = "";
       return next;
     });
   };
@@ -336,7 +392,7 @@ const MedicareMedicaidEligibilityCheckPage = () => {
             Medicare, Social Security, and state agencies make official decisions. Apply if you want a determination, even if an estimate comes in above a screening amount.
           </SafetyNote>
           <SafetyNote icon={<Info className="h-5 w-5" />} title="Rules change">
-            Medicare pathways cover all 50 states and DC. Selected North Carolina Medicaid pathways include an income comparison. For other states, use the official Medicaid referral in your results.
+            Medicare pathways cover all 50 states and DC. Adult, child, and pregnancy pathways in North Carolina and Virginia include an income comparison. All states have an official Medicaid contact in the results.
           </SafetyNote>
           <SafetyNote icon={<FileText className="h-5 w-5" />} title="Answers stay on this device">
             Answers stay in this tab and clear when you restart or reload. No account is required. You can choose whether to print a personalized result.
@@ -351,7 +407,7 @@ const MedicareMedicaidEligibilityCheckPage = () => {
                   <div className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
                     {currentStep === "results" ? "Screen complete" : `Question ${currentQuestionNumber} of ${questionCount}`}
                   </div>
-                  <CardDescription className="mt-1">Choose the closest answer. Use Not sure rather than guessing.</CardDescription>
+                  <CardDescription className="mt-1">Choose the closest answer or select Not sure. Your answers can change which questions appear.</CardDescription>
                 </div>
                 <Button type="button" variant="ghost" size="sm" onClick={startOver}>
                   <RotateCcw className="h-4 w-4" /> Start over
@@ -371,9 +427,9 @@ const MedicareMedicaidEligibilityCheckPage = () => {
               </h2>
               {questionHelp[currentStep] && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">{questionHelp[currentStep]}</p>}
 
-              <div className="mt-7">
+              <fieldset disabled={!ready} className="mt-7 min-w-0">
                 <StepContent step={currentStep} answers={answers} updateAnswer={updateAnswer} result={result} onCopy={copyResults} onPrint={printResults} copied={copied} />
-              </div>
+              </fieldset>
 
               <div className="mt-8 flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between print:hidden">
                 <Button type="button" variant="outline" onClick={() => setStepIndex((value) => Math.max(0, value - 1))} disabled={stepIndex === 0}>
@@ -382,8 +438,9 @@ const MedicareMedicaidEligibilityCheckPage = () => {
                 {currentStep !== "results" ? (
                   <Button
                     type="button"
+                    className="scroll-mb-28"
                     onClick={goNext}
-                    disabled={!isStepComplete(currentStep, answers)}
+                    disabled={!ready || !isStepComplete(currentStep, answers)}
                   >
                     {stepIndex === steps.length - 2 ? "See possible paths" : "Continue"} <ArrowRight className="h-4 w-4" />
                   </Button>
@@ -424,15 +481,21 @@ const MedicareMedicaidEligibilityCheckPage = () => {
               <div className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Federal numbers used</div>
               <h2 className="mt-2 font-display text-2xl font-bold">Dated rules are centralized and visible</h2>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
-                The screen uses age 65 and the 24-month SSDI Medicare timing rule as federal routing signals. For Medicare Savings Programs, it can compare entered income with 2026 federal QMB, SLMB, and QI screening amounts. A state may use more generous rules or count income and resources differently.
+                The table shows the published 2026 amounts for help with Medicare costs. The tool only uses dated amounts during their listed screening year. States can count income and savings differently.
               </p>
               <div className="mt-5 overflow-x-auto">
                 <table className="w-full table-fixed border-collapse text-left text-xs sm:text-sm">
                   <thead><tr className="border-b border-border"><th className="p-3">2026 federal MSP screen</th><th className="p-3">Individual monthly income</th><th className="p-3">Married-couple monthly income</th></tr></thead>
                   <tbody>
-                    <tr className="border-b border-border"><td className="p-3 font-semibold">QMB</td><td className="p-3">$1,350</td><td className="p-3">$1,824</td></tr>
-                    <tr className="border-b border-border"><td className="p-3 font-semibold">SLMB</td><td className="p-3">$1,616</td><td className="p-3">$2,184</td></tr>
-                    <tr><td className="p-3 font-semibold">QI</td><td className="p-3">$1,816</td><td className="p-3">$2,455</td></tr>
+                    {(["qmb", "slmb", "qi"] as const).map((tier) => {
+                      const limits = FEDERAL_ELIGIBILITY_RULES.medicareSavingsPrograms2026;
+                      const key = tier === "qmb" ? "qmbMonthlyIncome" : tier === "slmb" ? "slmbMonthlyIncome" : "qiMonthlyIncome";
+                      return <tr key={tier} className="border-b border-border">
+                        <th scope="row" className="p-3 font-semibold">{tier.toUpperCase()}</th>
+                        <td className="p-3">${limits.individual[key].toLocaleString()}</td>
+                        <td className="p-3">${limits.marriedCouple[key].toLocaleString()}</td>
+                      </tr>;
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -504,6 +567,14 @@ const StepContent = ({
   onPrint: () => void;
   copied: boolean;
 }) => {
+  const setHousehold = <K extends keyof HouseholdAnswers>(key: K, value: HouseholdAnswers[K]) => {
+    const reset: HouseholdAnswers = key === "claimedBy" ? emptyHousehold
+      : key === "files" || key === "parentException"
+        ? { ...emptyHousehold, claimedBy: answers.household.claimedBy }
+        : { ...answers.household, ...(key === "otherPregnancy" ? {} : { otherPregnancy: "" }) };
+    updateAnswer("household", { ...reset, [key]: value });
+  };
+
   switch (step) {
     case "state":
       return (
@@ -547,26 +618,56 @@ const StepContent = ({
           <ChoiceGroup name="birthday-first" choices={YES_NO_NOT_SURE} value={answers.birthdayFirstDay} onChange={(value) => updateAnswer("birthdayFirstDay", value)} />
         </fieldset>
       </div>;
-    case "magi-household":
-      return (
-        <div className="space-y-5">
-          <div className="space-y-3 rounded-2xl border border-border bg-muted/30 p-4 text-sm leading-relaxed">
-            <p className="font-semibold">Examples for this income check</p>
-            <ul className="list-disc space-y-2 pl-5">
-              <li>You file your own taxes, nobody claims you, and you have no spouse living with you or dependents. Count <strong>1</strong>, even if you live with roommates.</li>
-              <li>You live with your spouse, file jointly, and claim two children. Count <strong>4</strong> for your own application.</li>
-              {answers.pregnancy === "yes" && <li>For the pregnant applicant’s own screening estimate, also count each expected baby.</li>}
-            </ul>
-            <p>If someone claims you, you don’t file taxes, or a child has parents who file separately or share custody, the count can change. Choose <strong>Not sure</strong> to continue without an income comparison and get official next steps.</p>
-          </div>
-          <ChoiceGroup name="magi-household" choices={YES_NO_NOT_SURE} value={answers.incomeHouseholdConfirmed} onChange={(value) => updateAnswer("incomeHouseholdConfirmed", value)} />
-        </div>
-      );
+    case "claimedBy":
+      return <ChoiceGroup name={step} choices={[
+        { value: "nobody", label: "No one will claim the person" },
+        { value: "parent", label: "A parent or stepparent will claim them" },
+        { value: "other", label: "Another person will claim them", helper: "For example, a grandparent or sibling." },
+        { value: "not-sure", label: "Not sure" },
+      ]} value={answers.household.claimedBy} onChange={(value) => setHousehold("claimedBy", value)} />;
+    case "parentException": case "files": case "otherPregnancy":
+      return <ChoiceGroup name={step} choices={YES_NO_NOT_SURE} value={answers.household[step]} onChange={(value) => setHousehold(step, value)} />;
+    case "spouseCounts": {
+      const method = householdMethod(answers.household);
+      return <ChoiceGroup name={step} choices={[
+        { value: "yes", label: method === "tax" ? "Yes, they live together or will file one tax return together" : "Yes, they are married and live together" },
+        { value: "no", label: method === "tax" ? "No, they are unmarried or live apart and file separately" : "No, they are unmarried or live apart" },
+        { value: "not-sure", label: "Not sure" },
+      ]} value={answers.household.spouseCounts} onChange={(value) => setHousehold("spouseCounts", value)} />;
+    }
+    case "taxDependents": case "childrenAtHome": case "parentsAndSiblings": case "expectedBabies": {
+      const value = answers.household[step];
+      const help = step === "taxDependents" && (householdMethod(answers.household) === "parent"
+        ? "Count other people the parent will claim. Also count the parent’s spouse if they live together or will file together. Leave out the parent and applicant. Enter 0 if none."
+        : "Count only the people the applicant plans to claim as dependents, even if they live elsewhere. Leave out the applicant and their spouse. Enter 0 if none.");
+      return <>
+        {help && <p className="mb-4 max-w-xl text-sm text-muted-foreground">{help}</p>}
+        <NumberOrNotSure id={step} label="Number of people" value={typeof value === "number" ? value : null}
+          notSure={value === "not-sure"} min={step === "expectedBabies" ? 1 : 0} max={30}
+          onValue={(count) => setHousehold(step, count)}
+          onNotSure={(checked) => setHousehold(step, checked ? "not-sure" : null)} />
+      </>;
+    }
+    case "workRecord": case "ssi": case "qdwi":
+      return <ChoiceGroup name={step} choices={YES_NO_NOT_SURE} value={answers[step]} onChange={(value) => updateAnswer(step, value)} />;
+    case "careSetting":
+      return <ChoiceGroup name={step} choices={[
+        { value: "home", label: "At home or in the community" },
+        { value: "facility", label: "In a nursing home" },
+        { value: "not-sure", label: "Not sure" },
+      ]} value={answers.careSetting} onChange={(value) => updateAnswer("careSetting", value)} />;
     case "msp-income":
-      return <label className="block max-w-xl space-y-2 text-sm font-bold">
-        Estimated monthly income in dollars (optional)
-        <input type="number" min="0" step="0.01" inputMode="decimal" value={answers.monthlyMspIncome ?? ""} onChange={(event) => updateAnswer("monthlyMspIncome", event.target.value === "" ? null : event.target.valueAsNumber)} className="block w-full rounded-xl border border-border bg-background p-3 text-base" />
-      </label>;
+      return <div className="max-w-xl space-y-4">
+        <AmountField label="Monthly income for Medicare premium help" value={answers.monthlyMspIncome} onChange={(value) => updateAnswer("monthlyMspIncome", value)} />
+        <AmountField label="Savings and investments for Medicare premium help" value={answers.mspResources} onChange={(value) => updateAnswer("mspResources", value)} />
+        <p className="text-sm text-muted-foreground">Start with bank accounts, stocks and bonds. Leave out the home you live in and one car. If you have retirement accounts or other property, ask what the program counts.</p>
+        <details className="space-y-3 rounded-xl border border-border p-4">
+          <summary className="cursor-pointer font-semibold">Compare help with prescription costs</summary>
+          <p className="text-sm text-muted-foreground">Extra Help uses yearly income and its own savings rules. Leave blank if you are unsure how to estimate those amounts.</p>
+          <AmountField label="Yearly income for prescription cost help" value={answers.extraHelpAnnualIncome} onChange={(value) => updateAnswer("extraHelpAnnualIncome", value)} />
+          <AmountField label="Savings and investments for prescription cost help" value={answers.extraHelpResources} onChange={(value) => updateAnswer("extraHelpResources", value)} />
+        </details>
+      </div>;
     case "ssdi":
       return <ChoiceGroup name="ssdi" choices={YES_NO_NOT_SURE} value={answers.ssdi} onChange={(value) => updateAnswer("ssdi", value)} />;
     case "ssdi-months":
@@ -584,22 +685,41 @@ const StepContent = ({
       );
     case "condition":
       return <ChoiceGroup name="condition" choices={MEDICARE_CONDITIONS} value={answers.condition} onChange={(value) => updateAnswer("condition", value)} />;
-    case "household":
-      return (
-        <NumberOrNotSure
-          id="household"
-          label="Household size"
-          value={answers.householdSize}
-          notSure={answers.householdSizeNotSure}
-          min={1}
-          max={30}
-          onValue={(value) => { updateAnswer("householdSize", value); updateAnswer("householdSizeNotSure", false); }}
-          onNotSure={(checked) => { updateAnswer("householdSizeNotSure", checked); if (checked) updateAnswer("householdSize", null); }}
-        />
-      );
-    case "income":
+    case "income": {
+      const estimate = estimateMagiHousehold(answers.household, answers.age, answers.pregnancy, answers.state);
       return (
         <div className="max-w-2xl space-y-5">
+          {estimate && <p className="rounded-xl bg-muted p-4 text-sm"><strong>We count {estimate.size}:</strong> {estimate.reasons.join(", ")}. Use Back to change this.</p>}
+          <details className="rounded-xl border border-border p-4 text-sm">
+            <summary className="cursor-pointer font-semibold">Which income should I include?</summary>
+            <ul className="mt-2 list-disc space-y-2 pl-5">
+              <li>Include wages before withholding, net self-employment profit, Social Security retirement and SSDI, taxable pensions, unemployment and investment income. Use Not sure if calculating these amounts is difficult.</li>
+              <li>Leave out Supplemental Security Income (SSI) and child support. If a child or tax dependent has income and may not need to file taxes, ask the state whether to count it.</li>
+              <li>For recent job loss, explain when income stopped and tell the state about unemployment and other income coming in now.</li>
+            </ul>
+          </details>
+          {!answers.incomeNotSure && <Button type="button" variant="outline" className="scroll-mb-28" aria-expanded={answers.incomeItems !== null}
+            onClick={() => {
+              updateAnswer("income", null);
+              updateAnswer("incomePeriod", "");
+              updateAnswer("incomeItems", answers.incomeItems === null ? {} : null);
+            }}>
+            {answers.incomeItems === null ? "Enter income by source instead" : "Enter one total instead"}
+          </Button>}
+          {answers.incomeItems !== null && !answers.incomeNotSure && <fieldset className="grid gap-4 sm:grid-cols-2">
+            <legend className="mb-2 font-semibold">Monthly amounts by source</legend>
+            <p className="text-sm text-muted-foreground sm:col-span-2">Leave sources you do not receive blank. Enter 0 if you have no income. SSI may be entered for reference and will be left out of this estimate.</p>
+            {(Object.keys(magiIncomeSources) as Array<keyof typeof magiIncomeSources>).map((source) => (
+              <AmountField key={source} label={magiIncomeSources[source]} value={answers.incomeItems?.[source] ?? null}
+                onChange={(value) => {
+                  const next = { ...answers.incomeItems };
+                  if (value === null) delete next[source];
+                  else next[source] = value;
+                  updateAnswer("incomeItems", next);
+                }} />
+            ))}
+          </fieldset>}
+          {answers.incomeItems === null && <>
           <label className="block space-y-2">
             <span className="text-sm font-bold">Approximate gross household income</span>
             <div className="relative">
@@ -618,19 +738,21 @@ const StepContent = ({
           </label>
           <fieldset disabled={answers.incomeNotSure}>
             <legend className="mb-2 text-sm font-bold">Income period</legend>
-            <ChoiceGroup name="income-period" choices={INCOME_PERIODS} value={answers.incomePeriod} onChange={(value) => updateAnswer("incomePeriod", value)} compact />
+            <ChoiceGroup name="income-period" choices={answers.state === "VA" ? INCOME_PERIODS.filter(({ value }) => value === "monthly" || value === "annual") : INCOME_PERIODS} value={answers.incomePeriod} onChange={(value) => updateAnswer("incomePeriod", value)} compact />
           </fieldset>
+          </>}
           <label className="inline-flex cursor-pointer items-center gap-3 rounded-xl border border-border px-4 py-3 text-sm font-semibold">
             <input
               type="checkbox"
               checked={answers.incomeNotSure}
-              onChange={(event) => { updateAnswer("incomeNotSure", event.target.checked); if (event.target.checked) { updateAnswer("income", null); updateAnswer("incomePeriod", ""); } }}
+              onChange={(event) => { updateAnswer("incomeNotSure", event.target.checked); if (event.target.checked) { updateAnswer("income", null); updateAnswer("incomeItems", null); updateAnswer("incomePeriod", ""); } }}
               className="h-4 w-4 accent-primary"
             />
             Not sure
           </label>
         </div>
       );
+    }
     case "pregnancy":
       return <ChoiceGroup name="pregnancy" choices={YES_NO_NOT_SURE} value={answers.pregnancy} onChange={(value) => updateAnswer("pregnancy", value)} />;
     case "children":
@@ -647,6 +769,15 @@ const StepContent = ({
       return <Results result={result} onCopy={onCopy} onPrint={onPrint} copied={copied} />;
   }
 };
+
+const AmountField = ({ label, value, onChange }: { label: string; value: number | null; onChange: (value: number | null) => void }) => (
+  <label className="block space-y-2 text-sm font-bold">
+    {label} (optional, dollars)
+    <input type="number" min="0" step="0.01" inputMode="decimal" value={value ?? ""}
+      onChange={(event) => onChange(event.target.value === "" ? null : event.target.valueAsNumber)}
+      className="block w-full rounded-xl border border-border bg-background p-3 text-base" />
+  </label>
+);
 
 const ChoiceGroup = <T extends string>({
   name,
@@ -811,14 +942,14 @@ function IncomeComparisonView({ comparison }: { comparison: NonNullable<PathwayC
     <figcaption>Monthly estimate for a household of {comparison.householdSize}</figcaption>
     {[
       { name: "Your estimate", value: comparison.income, color: "bg-primary" },
-      { name: "Screening amount with disregard", value: comparison.limit, color: "bg-muted-foreground" },
+      { name: "Published screening amount", value: comparison.limit, color: "bg-muted-foreground" },
     ].map(({ name, value, color }) => <div key={name}>
       <div className="flex flex-wrap justify-between gap-x-3"><span>{name}</span><strong>{amountLabel.format(value)}</strong></div>
       <div className="mt-1 h-2 rounded-full bg-border" aria-hidden="true">
         <div className={`h-full rounded-full ${color}`} style={{ width: `${value / maximum * 100}%` }} />
       </div>
     </div>)}
-    <p className="text-muted-foreground">Published base amount {amountLabel.format(comparison.base)}. County DSS determines whether the disregard applies.</p>
+    {comparison.base !== comparison.limit && <p className="text-muted-foreground">The base amount is {amountLabel.format(comparison.base)}. The county decides whether the extra income allowance applies.</p>}
   </figure>;
 }
 

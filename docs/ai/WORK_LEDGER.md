@@ -517,3 +517,11 @@ This ledger records the outcome and reusable learning from material assignments.
 - Reassess after a complete 28-day measurement window and when CMS publishes new calendar-year Part A amounts.
 
 - 2026-12-04 Coverage Navigator initial release candidate. Reuses the existing eligibility URL, adds dated NC MAGI estimates and Medicare enrollment guidance, and excludes the route from interaction analytics. See docs/work-packets/2026-12-04-coverage-navigator.md. Recheck the federal MSP comparison by January 1 and NC MAGI by April 1.
+
+### CAF-W-2026-12-06 — Coverage Navigator guided eligibility interview
+
+- **Assignment:** Upgrade the existing Medicare and Medicaid screener with verified rules and safe agency handoffs.
+- **Starting evidence:** Production still asked readers to supply a calculated Medicaid family size. NC weekly pay followed a calendar average instead of the state conversion.
+- **Work and evidence:** [Coverage Navigator release evidence](../work-packets/2026-12-06-flagship-coverage-navigator.md).
+- **Reusable asset:** Household interview and dated policy comparison fixtures with mobile and desktop browser checks.
+- **Reassessment:** January 1 for federal and VA figures and April 1 for NC. Recheck earlier on an agency bulletin.

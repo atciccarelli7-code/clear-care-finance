@@ -15,7 +15,6 @@ const answers = (overrides: Partial<EligibilityAnswers> = {}): EligibilityAnswer
   alreadyMedicare: "no",
   ssdi: "no",
   condition: "neither",
-  householdSize: 1,
   income: 24000,
   incomePeriod: "annual",
   pregnancy: "no",
@@ -60,7 +59,7 @@ describe("Medicare and Medicaid eligibility decision table", () => {
   });
 
   it("identifies pregnancy and child-related paths", () => {
-    const result = evaluateMedicareMedicaidEligibility(answers({ pregnancy: "yes", childrenInHousehold: "yes", householdSize: 3 }));
+    const result = evaluateMedicareMedicaidEligibility(answers({ pregnancy: "yes", childrenInHousehold: "yes" }));
     expect(ids(result.medicaid)).toContain("medicaid-family");
   });
 
@@ -96,7 +95,6 @@ describe("Medicare and Medicaid eligibility decision table", () => {
       alreadyMedicare: "not-sure",
       ssdi: "not-sure",
       condition: "not-sure",
-      householdSizeNotSure: true,
       incomeNotSure: true,
       pregnancy: "not-sure",
       childrenInHousehold: "not-sure",

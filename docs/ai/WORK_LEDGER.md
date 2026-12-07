@@ -525,3 +525,9 @@ This ledger records the outcome and reusable learning from material assignments.
 - **Work and evidence:** [Coverage Navigator release evidence](../work-packets/2026-12-06-flagship-coverage-navigator.md).
 - **Reusable asset:** Household interview and dated policy comparison fixtures with mobile and desktop browser checks.
 - **Reassessment:** January 1 for federal and VA figures and April 1 for NC. Recheck earlier on an agency bulletin.
+
+### CAF-W-2026-12-07 — Clarify Coverage Navigator questions
+
+- Reader testing surfaced uncertainty about the tax questions and what to enter on the income screen. Updated the existing questions and put an income example and guidance beside the fields.
+- The Virginia comparison asks for a monthly total. North Carolina lets readers select a supported paycheck frequency. Both explain the option to enter each kind of income separately or continue without an estimate.
+- Release check covers the tax explanations, a supported North Carolina paycheck example, and a Virginia visit through the existing browser scenarios.

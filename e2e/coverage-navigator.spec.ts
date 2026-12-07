@@ -35,15 +35,17 @@ test("NC screening stays private, accessible and usable from entry to official h
   await choose("No");
   await choose("Neither");
   await choose("No");
-  await expect(panel.getByRole("heading", { name: /list the person on their federal tax return/i })).toBeFocused();
+  await expect(panel.getByRole("heading", { name: /claim this person as a dependent on their taxes/i })).toBeFocused();
   await choose("No one will claim the person");
+  await expect(panel.getByText(/send their own federal tax return/i)).toBeVisible();
   await choose("Yes");
   await choose("No, they are unmarried or live apart and file separately");
   await panel.getByLabel("Number of people").fill("0");
   await panel.getByRole("button", { name: "Continue" }).click();
   await expect(panel.getByText("We count 1:")).toBeVisible();
-  await panel.getByLabel("Approximate gross household income").fill("1835.50");
-  await panel.getByRole("radio", { name: "Monthly", exact: true }).check();
+  await expect(panel.getByText(/get a check every two weeks/i)).toBeVisible();
+  await panel.getByLabel("Income amount before taxes").fill("425");
+  await panel.getByRole("radio", { name: "Weekly", exact: true }).check();
   await panel.getByRole("button", { name: "Continue" }).click();
   await choose("No");
   await choose("No");
@@ -53,6 +55,7 @@ test("NC screening stays private, accessible and usable from entry to official h
   await expect(panel.getByRole("heading", { name: "Possible paths to verify" })).toBeFocused();
   await expect(results.getByRole("heading", { name: "NC adult Medicaid expansion" })).toBeVisible();
   await expect(results.getByText("Within the published income screen")).toBeVisible();
+  await expect(results.getByText("$1,827.50")).toBeVisible();
   await expect(results.getByRole("link", { name: /apply for nc medicaid/i })).toHaveAttribute("href", "https://medicaid.ncdhhs.gov/apply");
   await expect(results.getByRole("link", { name: /find your official health insurance marketplace/i })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://communityacquiredfinance.com${path}`);
@@ -104,7 +107,8 @@ test("Virginia child screening recounts the family after Back and excludes SSI",
   await panel.getByLabel("Number of people").fill("2");
   await next();
   await expect(panel.getByText("We count 4:")).toBeVisible();
-  await panel.getByRole("button", { name: "Enter income by source instead" }).click();
+  await expect(panel.getByLabel("Total income per month")).toBeVisible();
+  await panel.getByRole("button", { name: "Enter jobs, benefits, and other income separately" }).click();
   await panel.getByLabel(/wages or salary before tax withholding/i).fill("4300");
   await panel.getByLabel(/Supplemental Security Income/).fill("750");
   await next();

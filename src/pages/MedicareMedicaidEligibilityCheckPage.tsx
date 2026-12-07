@@ -262,7 +262,7 @@ const stepTitles: Record<StepId, string> = {
 };
 
 const questionHelp: Partial<Record<StepId, string>> = {
-  state: "If you’re helping someone else, answer for the person who needs coverage. Use their state of residence.",
+  state: "Checking for a parent or someone else? Do one check per person. Start with the state where that person lives.",
   coverage: "Losing job-based insurance can affect enrollment options. Choose the closest answer.",
   "turning-65": "Optional. Enter only the month and year the person turns 65. The day matters only if their birthday is on the first.",
   claimedBy: "For example, a parent might claim their child on their federal tax return. Living at the same address as someone does not make you their tax dependent.",

@@ -531,3 +531,8 @@ This ledger records the outcome and reusable learning from material assignments.
 - Reader testing surfaced uncertainty about the tax questions and what to enter on the income screen. Updated the existing questions and put an income example and guidance beside the fields.
 - The Virginia comparison asks for a monthly total. North Carolina lets readers select a supported paycheck frequency. Both explain the option to enter each kind of income separately or continue without an estimate.
 - Release check covers the tax explanations, a supported North Carolina paycheck example, and a Virginia visit through the existing browser scenarios.
+
+### CAF-W-2026-12-07 — Explain Medicaid benefits in screening results
+
+- Caregiver testing surfaced a gap between which eligibility pathway was shown and what the program might pay for. Added benefit explanations beside the relevant Medicaid, Medicare cost-help and long-term-care results, using official coverage sources.
+- The starting screen explains how to run one check per person when helping a parent or other family member.

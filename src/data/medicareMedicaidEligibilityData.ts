@@ -47,6 +47,20 @@ export const OFFICIAL_ELIGIBILITY_SOURCES = {
     effectiveDate: "Current federal and state framework",
     lastReviewed: ELIGIBILITY_LAST_REVIEWED,
   },
+  medicaidBenefits: {
+    id: "medicaid-benefits",
+    title: "Medicaid.gov: Benefits states cover",
+    url: "https://www.medicaid.gov/medicaid/benefits/mandatory-optional-medicaid-benefits",
+    effectiveDate: "Federal coverage framework",
+    lastReviewed: "2026-12-07",
+  },
+  ncExpansionBenefits: {
+    id: "nc-expansion-benefits",
+    title: "NC Medicaid: Expansion coverage and benefits",
+    url: "https://medicaid.ncdhhs.gov/north-carolina-expands-medicaid",
+    effectiveDate: "Current state guidance",
+    lastReviewed: "2026-12-07",
+  },
   medicaidStateContacts: {
     id: "medicaid-state-contacts",
     title: "Medicaid.gov: Official state Medicaid and CHIP contacts",

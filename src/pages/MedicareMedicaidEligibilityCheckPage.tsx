@@ -406,7 +406,7 @@ const MedicareMedicaidEligibilityCheckPage = () => {
                   <div className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
                     {currentStep === "results" ? "Screen complete" : `Question ${currentQuestionNumber} of ${questionCount}`}
                   </div>
-                  <CardDescription className="mt-1">Choose the closest answer or select Not sure. Your answers can change which questions appear.</CardDescription>
+                  <CardDescription className="mt-1">Answer for the person who needs coverage. Choose Not sure if you do not know.</CardDescription>
                 </div>
                 <Button type="button" variant="ghost" size="sm" onClick={startOver}>
                   <RotateCcw className="h-4 w-4" /> Start over
@@ -940,6 +940,10 @@ const ResultSection = ({ icon, title, cards }: { icon: ReactNode; title: string;
         <article key={card.id} className={`rounded-2xl border p-5 ${card.emphasis === "long-term-care" ? "border-violet-200 bg-violet-50/70 dark:border-violet-900/50 dark:bg-violet-950/20" : card.emphasis === "caution" ? "border-amber-200 bg-amber-50/70 dark:border-amber-900/50 dark:bg-amber-950/20" : "border-border bg-background"}`}>
           <div className="text-xs font-bold uppercase tracking-[0.14em] text-primary">{card.label}</div>
           <h4 className="mt-2 font-display text-lg font-bold">{card.title}</h4>
+          {card.benefit && <div className="mt-3 rounded-xl bg-muted/50 p-3 text-sm leading-relaxed">
+            <h5 className="font-semibold">What this could help pay for</h5>
+            <p className="mt-1 text-muted-foreground">{card.benefit}</p>
+          </div>}
           {card.comparison && <IncomeComparisonView comparison={card.comparison} />}
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <ResultMiniList title="Why it appeared" items={card.why} />

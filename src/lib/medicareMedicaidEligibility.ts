@@ -111,9 +111,21 @@ export type PathwayCard = {
   title: string;
   why: string[];
   verify: string[];
+  benefit?: string;
   sourceIds: string[];
   comparison?: Exclude<IncomeComparison, { status: "unknown" }>;
   emphasis?: "standard" | "caution" | "long-term-care";
+};
+
+const medicalCoverageBenefit = "Doctor visits, hospital care, lab tests and X-rays. Ask the state about prescriptions and other benefits for the program you qualify for.";
+const pregnancyCoverageBenefit = "Health care during pregnancy, including prenatal visits and delivery. Ask how long coverage continues after birth.";
+const childCoverageBenefit = "Checkups, vaccines, and care when the child is sick or injured. Ask about the child's dental and vision coverage.";
+const longTermCareBenefit = "Help with daily tasks such as bathing or dressing at home, or care in a nursing facility. The state checks care needs, and available services depend on the program.";
+
+const magiBenefit: Record<NcMagiPath, string> = {
+  expansion: "Doctor visits, hospital care, prescriptions and mental health care. Ask the plan for details about specific services.",
+  pregnancy: pregnancyCoverageBenefit,
+  child: childCoverageBenefit,
 };
 
 export type OfficialLink = {
@@ -360,6 +372,7 @@ export const evaluateMedicareMedicaidEligibility = (
         id: "medicaid-adult",
         label: "Official review recommended",
         title: nonExpansion ? "Ask about your state's adult coverage options" : "Ask about adult Medicaid expansion",
+        benefit: medicalCoverageBenefit,
         why: [nonExpansion
           ? state.name + " has not adopted the Affordable Care Act's full adult Medicaid expansion. It may offer other ways to qualify."
           : state.name + " has adopted adult Medicaid expansion. Its agency can check the current rules for you."],
@@ -377,6 +390,7 @@ export const evaluateMedicareMedicaidEligibility = (
         id: "medicaid-family",
         label: "A Medicaid or CHIP pathway is worth checking",
         title: answers.pregnancy === "yes" ? "Pregnancy-related coverage may apply" : "Child-related Medicaid or CHIP may apply",
+        benefit: answers.pregnancy === "yes" ? pregnancyCoverageBenefit : childCoverageBenefit,
         why: [
           answers.pregnancy === "yes" ? "Pregnancy can use a separate Medicaid eligibility category and income standard." : "Children can use Medicaid or CHIP rules that differ from adult rules.",
           answers.childrenInHousehold === "yes" || age !== null && age < 19 ? "Check coverage separately for each child who needs insurance." : "Pregnancy status was reported.",
@@ -401,6 +415,7 @@ export const evaluateMedicareMedicaidEligibility = (
         id: "medicaid-disability",
         label: "A Medicaid pathway is worth checking",
         title: "A disability-related Medicaid category may apply",
+        benefit: medicalCoverageBenefit,
         why: [
           answers.ssi === "yes" ? "SSI can open a Medicaid path. Some states require a separate application or use different rules. SSI by itself does not make someone eligible for Medicare."
             : "Disability-related Medicaid may use different income and savings rules from the adult coverage screen.",
@@ -415,6 +430,7 @@ export const evaluateMedicareMedicaidEligibility = (
         id: "medicaid-aged-medicare",
         label: "A Medicaid pathway is worth checking",
         title: "An aged, Medicare-related, or cost-sharing assistance category may apply",
+        benefit: "Full Medicaid can help pay for health care. A Medicare Savings Program can help with Medicare premiums and, in some cases, deductibles and copays.",
         why: ["Age 65 or current Medicare enrollment can lead to Medicaid and Medicare Savings Program screening that is separate from ordinary adult Medicaid."],
         verify: ["Ask the state to screen full Medicaid, Medicare Savings Programs, and any medically needy pathway.", "Confirm income and resource rules for the exact program."],
         sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicaidEligibility.id, OFFICIAL_ELIGIBILITY_SOURCES.medicareSavingsPrograms.id],
@@ -427,6 +443,7 @@ export const evaluateMedicareMedicaidEligibility = (
         id: "medicaid-long-term-care",
         label: "A long-term-care Medicaid path is worth checking",
         title: "Long-term-care Medicaid needs a separate review",
+        benefit: longTermCareBenefit,
         why: [
           answers.careSetting === "home" ? "You are looking for help at home. Ask about home- and community-based Medicaid services and local availability."
             : answers.careSetting === "facility" ? "You are looking for nursing-home care. Ask which facilities accept Medicaid and whether they have an opening."
@@ -488,6 +505,9 @@ export const evaluateMedicareMedicaidEligibility = (
         id: `${state.code.toLowerCase()}-${path}-income`,
         label: comparison.status === "within" ? "Within the published income screen" : comparison.status === "above" ? "Above this income screen" : "Official review recommended",
         title: program,
+        benefit: path === "expansion" && isNc
+          ? "Doctor visits, hospital care, prescriptions, mental health care and dental care. Ask the plan about specific services."
+          : magiBenefit[path],
         comparison: comparison.status === "unknown" ? undefined : comparison,
         why: [
           household ? `Estimated count: ${household.size}. We included ${household.reasons.join(", ")}. Use Back to change the answers.`
@@ -508,7 +528,7 @@ export const evaluateMedicareMedicaidEligibility = (
           ] : []),
           ...(path === "pregnancy" ? ["Tell the state how many babies the applicant is expecting so it can confirm the count."] : []),
         ],
-        sourceIds: isNc ? [OFFICIAL_ELIGIBILITY_SOURCES.ncMagi.id, OFFICIAL_ELIGIBILITY_SOURCES.ncMagiMethod.id, OFFICIAL_ELIGIBILITY_SOURCES.magiIncome.id, ...(path === "expansion" ? [OFFICIAL_ELIGIBILITY_SOURCES.ncWork.id] : [])]
+        sourceIds: isNc ? [OFFICIAL_ELIGIBILITY_SOURCES.ncMagi.id, OFFICIAL_ELIGIBILITY_SOURCES.ncMagiMethod.id, OFFICIAL_ELIGIBILITY_SOURCES.magiIncome.id, ...(path === "expansion" ? [OFFICIAL_ELIGIBILITY_SOURCES.ncWork.id, OFFICIAL_ELIGIBILITY_SOURCES.ncExpansionBenefits.id] : [])]
           : [OFFICIAL_ELIGIBILITY_SOURCES[path === "expansion" ? "vaAdult" : path === "child" ? "vaChild" : "vaPregnancy"].id, OFFICIAL_ELIGIBILITY_SOURCES.vaMagi.id, OFFICIAL_ELIGIBILITY_SOURCES.magiIncome.id],
       });
     }
@@ -551,10 +571,10 @@ export const evaluateMedicareMedicaidEligibility = (
           : "QI helps pay the Part B premium and requires a new application each year. People who qualify for other Medicaid benefits cannot receive QI.";
       dual.push({
         id: "dual-msp-federal-screen",
+        benefit,
         label: "Within a published income comparison",
         title: `Income is within the 2026 federal ${tierName} screening amount entered for this application unit`,
         why: [
-          benefit,
           `The estimated monthly income is about $${Math.round(mspScreen.monthlyIncome ?? 0).toLocaleString()}.`,
           `The 2026 federal ${tierName} monthly income screen used here is $${mspScreen.monthlyLimit?.toLocaleString()}. A state may use more generous rules.`,
           ...(isKnownAmount(answers.mspResources) ? [
@@ -601,8 +621,9 @@ export const evaluateMedicareMedicaidEligibility = (
       id: "medicare-extra-help",
       label: "Prescription cost assistance",
       title: "Check Medicare Part D Extra Help",
+      benefit: "Lower Medicare drug plan premiums, deductibles and prescription copays.",
       why: [
-        "Extra Help can lower Medicare drug plan premiums, deductibles and prescription copays. People with full Medicaid, a Medicare Savings Program that pays Part B premiums, or SSI may get it automatically.",
+        "People with full Medicaid, a Medicare Savings Program that pays Part B premiums, or SSI may get it automatically.",
         ...(extraHelp === "within" ? ["Both estimates are within the published 2026 income and savings amounts. Social Security makes the decision."]
           : extraHelp === "above" ? ["One or both estimates are above the published 2026 amounts. Exclusions and special rules can change what counts. You can still apply."] : []),
       ],
@@ -689,6 +710,8 @@ export const evaluateMedicareMedicaidEligibility = (
     ] : []),
     ...(state ? [{ label: state.agencyName, url: state.officialUrl, description: `Official ${state.name} Medicaid agency or program website.` }] : []),
   ];
+
+  if (medicaid.some((card) => card.benefit)) sourceIds.add(OFFICIAL_ELIGIBILITY_SOURCES.medicaidBenefits.id);
 
   for (const card of [...medicare, ...medicaid, ...dual, ...other]) {
     for (const source of card.sourceIds) sourceIds.add(source);

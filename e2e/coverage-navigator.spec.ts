@@ -26,6 +26,7 @@ test("NC screening stays private, accessible and usable from entry to official h
   await page.screenshot({ path: testInfo.outputPath("coverage-landing.png") });
   await page.getByRole("link", { name: "Start eligibility check", exact: true }).click();
   await expect(panel.getByRole("heading", { name: /what state/i })).toBeFocused();
+  await expect(panel.getByText(/do one check per person/i)).toBeVisible();
   await panel.getByLabel("State of residence").selectOption("NC");
   await panel.getByRole("button", { name: "Continue" }).click();
   await panel.getByLabel("Age in years").fill("25");
@@ -55,6 +56,9 @@ test("NC screening stays private, accessible and usable from entry to official h
   await expect(panel.getByRole("heading", { name: "Possible paths to verify" })).toBeFocused();
   await expect(results.getByRole("heading", { name: "NC adult Medicaid expansion" })).toBeVisible();
   await expect(results.getByText("Within the published income screen")).toBeVisible();
+  const adultResult = results.getByRole("heading", { name: "NC adult Medicaid expansion" }).locator("..");
+  await expect(adultResult.getByRole("heading", { name: "What this could help pay for" })).toBeVisible();
+  await expect(adultResult.getByText(/doctor visits, hospital care, prescriptions/i)).toBeVisible();
   await expect(results.getByText("$1,827.50")).toBeVisible();
   await expect(results.getByRole("link", { name: /apply for nc medicaid/i })).toHaveAttribute("href", "https://medicaid.ncdhhs.gov/apply");
   await expect(results.getByRole("link", { name: /find your official health insurance marketplace/i })).toBeVisible();
@@ -150,6 +154,8 @@ test("a Medicare beneficiary gets cost and care guidance without a MAGI intervie
   await next();
   const results = page.locator("#coverage-personalized-results");
   await expect(results.getByText(/QMB can help pay/)).toBeVisible();
+  await expect(results.getByText(/help with daily tasks such as bathing or dressing/i)).toBeVisible();
+  await expect(results.getByText(/lower Medicare drug plan premiums/i)).toBeVisible();
   await expect(results.getByText(/Both estimates are within the published 2026/)).toBeVisible();
   await expect(results.getByText(/waiver slot/)).toBeVisible();
   await expect(results.getByRole("link", { name: /Ask about NC home-based long-term care/ })).toBeVisible();

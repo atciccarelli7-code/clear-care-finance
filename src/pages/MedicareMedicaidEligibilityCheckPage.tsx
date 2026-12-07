@@ -90,7 +90,6 @@ const INCOME_PERIODS: Choice<IncomePeriod>[] = [
   { value: "biweekly", label: "Every two weeks" },
   { value: "semimonthly", label: "Twice a month" },
   { value: "monthly", label: "Monthly" },
-  { value: "annual", label: "Annual" },
 ];
 
 const COVERAGE_CHOICES: Choice<Exclude<EligibilityAnswers["coverage"], "">>[] = [
@@ -235,10 +234,10 @@ const stepTitles: Record<StepId, string> = {
   medicare: "Is the person already enrolled in Medicare?",
   coverage: "What other health coverage does the person have?",
   "turning-65": "When does the person turn 65?",
-  claimedBy: "Will anyone list the person on their federal tax return?",
-  parentException: "Does either of these situations apply?",
-  files: "Does the person expect to file a federal tax return this year?",
-  spouseCounts: "Does the person live or file taxes with a spouse?",
+  claimedBy: "Will someone else claim this person as a dependent on their taxes?",
+  parentException: "Is the person under 19 and in either situation below?",
+  files: "Will this person file a U.S. income tax return for this year?",
+  spouseCounts: "Does the person live with their spouse?",
   taxDependents: "How many other people are on that tax return?",
   childrenAtHome: "How many of the person's children under 19 live with them?",
   parentsAndSiblings: "How many parents and siblings live with this child?",
@@ -266,9 +265,9 @@ const questionHelp: Partial<Record<StepId, string>> = {
   state: "If you’re helping someone else, answer for the person who needs coverage. Use their state of residence.",
   coverage: "Losing job-based insurance can affect enrollment options. Choose the closest answer.",
   "turning-65": "Optional. Enter only the month and year the person turns 65. The day matters only if their birthday is on the first.",
-  claimedBy: "This means someone plans to claim the person as a dependent. A roommate or partner living at the same address does not count by itself.",
-  parentException: "Choose Yes if the applicant is under 19 and the parent who will claim them does not have custody, or if the applicant is under 19, lives with both parents, and the parents will not file one return together.",
-  files: "Medicaid uses different rules when a person does not expect to file taxes.",
+  claimedBy: "For example, a parent might claim their child on their federal tax return. Living at the same address as someone does not make you their tax dependent.",
+  parentException: "Check the two situations below. If neither applies, choose No.",
+  files: "Say Yes if they plan to send their own federal tax return to the IRS, even if someone prepares it for them or they file jointly with a spouse. Medicaid asks because the answer helps decide whose income to count.",
   childrenAtHome: "Count biological, adopted and stepchildren under 19 who live with the person. Enter 0 if none.",
   parentsAndSiblings: "Count parents, stepparents and siblings under 19 who live with the applicant. Include half siblings and step siblings. Enter 0 if none.",
   otherPregnancy: "In North Carolina, another pregnancy in this group can change the count. The state can check this with you.",
@@ -282,7 +281,7 @@ const questionHelp: Partial<Record<StepId, string>> = {
   ssdi: "Medicare based on disability generally uses SSDI entitlement timing, not disability status alone.",
   "ssdi-months": "Use the month count from Social Security if available. Mark Not sure rather than guessing.",
   condition: "ALS and ESRD use Medicare pathways that differ from the ordinary age or SSDI timing rules.",
-  income: "Use income that the group receives now. Select Not sure if pay varies, income recently changed, or you do not know whose income to include.",
+  income: "Use an estimate based on what those people receive now.",
   pregnancy: "Pregnancy-related Medicaid can use a separate category and income standard.",
   children: "Children may have Medicaid or CHIP pathways even when an adult does not.",
   disability: "Disability-related Medicaid can use different financial and non-financial rules.",
@@ -423,7 +422,9 @@ const MedicareMedicaidEligibilityCheckPage = () => {
 
             <CardContent className="p-5 md:p-8">
               <h2 ref={headingRef} tabIndex={-1} className="font-display text-2xl font-bold tracking-tight outline-none md:text-3xl">
-                {stepTitles[currentStep]}
+                {currentStep === "spouseCounts" && householdMethod(answers.household) === "tax"
+                  ? "Does the person live with their spouse or file taxes with them?"
+                  : stepTitles[currentStep]}
               </h2>
               {questionHelp[currentStep] && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">{questionHelp[currentStep]}</p>}
 
@@ -625,15 +626,28 @@ const StepContent = ({
         { value: "other", label: "Another person will claim them", helper: "For example, a grandparent or sibling." },
         { value: "not-sure", label: "Not sure" },
       ]} value={answers.household.claimedBy} onChange={(value) => setHousehold("claimedBy", value)} />;
-    case "parentException": case "files": case "otherPregnancy":
+    case "parentException":
+      return <div className="space-y-4">
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">
+          <li>The person is under 19 and the parent who will claim them does not have custody.</li>
+          <li>The person is under 19, lives with both parents, and the parents will file separate returns or will not file together.</li>
+        </ul>
+        <ChoiceGroup name={step} choices={YES_NO_NOT_SURE} value={answers.household[step]} onChange={(value) => setHousehold(step, value)} />
+      </div>;
+    case "files": case "otherPregnancy":
       return <ChoiceGroup name={step} choices={YES_NO_NOT_SURE} value={answers.household[step]} onChange={(value) => setHousehold(step, value)} />;
     case "spouseCounts": {
       const method = householdMethod(answers.household);
-      return <ChoiceGroup name={step} choices={[
+      return <div className="space-y-4">
+        <p className="text-sm leading-relaxed text-muted-foreground">{method === "tax"
+          ? "Count a spouse if they live together or plan to file one federal tax return together."
+          : "Count a spouse if they live together."}</p>
+        <ChoiceGroup name={step} choices={[
         { value: "yes", label: method === "tax" ? "Yes, they live together or will file one tax return together" : "Yes, they are married and live together" },
         { value: "no", label: method === "tax" ? "No, they are unmarried or live apart and file separately" : "No, they are unmarried or live apart" },
         { value: "not-sure", label: "Not sure" },
-      ]} value={answers.household.spouseCounts} onChange={(value) => setHousehold("spouseCounts", value)} />;
+      ]} value={answers.household.spouseCounts} onChange={(value) => setHousehold("spouseCounts", value)} />
+      </div>;
     }
     case "taxDependents": case "childrenAtHome": case "parentsAndSiblings": case "expectedBabies": {
       const value = answers.household[step];
@@ -687,28 +701,20 @@ const StepContent = ({
       return <ChoiceGroup name="condition" choices={MEDICARE_CONDITIONS} value={answers.condition} onChange={(value) => updateAnswer("condition", value)} />;
     case "income": {
       const estimate = estimateMagiHousehold(answers.household, answers.age, answers.pregnancy, answers.state);
+      const monthlyOnly = answers.state === "VA";
       return (
         <div className="max-w-2xl space-y-5">
           {estimate && <p className="rounded-xl bg-muted p-4 text-sm"><strong>We count {estimate.size}:</strong> {estimate.reasons.join(", ")}. Use Back to change this.</p>}
-          <details className="rounded-xl border border-border p-4 text-sm">
-            <summary className="cursor-pointer font-semibold">Which income should I include?</summary>
-            <ul className="mt-2 list-disc space-y-2 pl-5">
-              <li>Include wages before withholding, net self-employment profit, Social Security retirement and SSDI, taxable pensions, unemployment and investment income. Use Not sure if calculating these amounts is difficult.</li>
-              <li>Leave out Supplemental Security Income (SSI) and child support. If a child or tax dependent has income and may not need to file taxes, ask the state whether to count it.</li>
-              <li>For recent job loss, explain when income stopped and tell the state about unemployment and other income coming in now.</li>
-            </ul>
-          </details>
-          {!answers.incomeNotSure && <Button type="button" variant="outline" className="scroll-mb-28" aria-expanded={answers.incomeItems !== null}
-            onClick={() => {
-              updateAnswer("income", null);
-              updateAnswer("incomePeriod", "");
-              updateAnswer("incomeItems", answers.incomeItems === null ? {} : null);
-            }}>
-            {answers.incomeItems === null ? "Enter income by source instead" : "Enter one total instead"}
-          </Button>}
+          <div className="space-y-2 text-sm leading-relaxed">
+            <p><strong>Start with pay before taxes are taken out.</strong> A pay stub may list this as gross pay or federal taxable wages. If it lists federal taxable wages, use that figure.</p>
+            <p>Also include amounts such as Social Security retirement or disability (SSDI), a taxable pension, and unemployment. For self-employment, use earnings after business expenses. Leave out child support and Supplemental Security Income (SSI).</p>
+            <p>{monthlyOnly
+              ? "Enter a monthly total. If you only know your usual paycheck amount and are unsure of the monthly total, choose Not sure."
+              : "For example, if your only income is $800 per paycheck and you get a check every two weeks, enter $800 and choose Every two weeks."}</p>
+          </div>
           {answers.incomeItems !== null && !answers.incomeNotSure && <fieldset className="grid gap-4 sm:grid-cols-2">
-            <legend className="mb-2 font-semibold">Monthly amounts by source</legend>
-            <p className="text-sm text-muted-foreground sm:col-span-2">Leave sources you do not receive blank. Enter 0 if you have no income. SSI may be entered for reference and will be left out of this estimate.</p>
+            <legend className="mb-2 font-semibold">Enter monthly amounts for each kind of income</legend>
+            <p className="text-sm text-muted-foreground sm:col-span-2">Fill in only the kinds of income you get. Enter 0 if there is no income. The estimate leaves out any SSI you enter.</p>
             {(Object.keys(magiIncomeSources) as Array<keyof typeof magiIncomeSources>).map((source) => (
               <AmountField key={source} label={magiIncomeSources[source]} value={answers.incomeItems?.[source] ?? null}
                 onChange={(value) => {
@@ -721,7 +727,7 @@ const StepContent = ({
           </fieldset>}
           {answers.incomeItems === null && <>
           <label className="block space-y-2">
-            <span className="text-sm font-bold">Approximate gross household income</span>
+            <span className="text-sm font-bold">{monthlyOnly ? "Total income per month" : "Income amount before taxes"}</span>
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true">$</span>
               <input
@@ -731,16 +737,27 @@ const StepContent = ({
                 min={0}
                 value={answers.income ?? ""}
                 disabled={answers.incomeNotSure}
-                onChange={(event) => { updateAnswer("income", event.target.value === "" ? null : Number(event.target.value)); updateAnswer("incomeNotSure", false); }}
+                onChange={(event) => {
+                  updateAnswer("income", event.target.value === "" ? null : event.target.valueAsNumber);
+                  if (monthlyOnly) updateAnswer("incomePeriod", "monthly");
+                }}
                 className="h-12 w-full rounded-xl border border-border bg-background pl-8 pr-4 text-base text-foreground shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
               />
             </div>
           </label>
-          <fieldset disabled={answers.incomeNotSure}>
-            <legend className="mb-2 text-sm font-bold">Income period</legend>
-            <ChoiceGroup name="income-period" choices={answers.state === "VA" ? INCOME_PERIODS.filter(({ value }) => value === "monthly" || value === "annual") : INCOME_PERIODS} value={answers.incomePeriod} onChange={(value) => updateAnswer("incomePeriod", value)} compact />
-          </fieldset>
+          {!monthlyOnly && <fieldset disabled={answers.incomeNotSure}>
+            <legend className="mb-2 text-sm font-bold">How often does this amount come in?</legend>
+            <ChoiceGroup name="income-period" choices={INCOME_PERIODS} value={answers.incomePeriod} onChange={(value) => updateAnswer("incomePeriod", value)} compact />
+          </fieldset>}
           </>}
+          {!answers.incomeNotSure && <Button type="button" variant="outline" className="scroll-mb-28" aria-expanded={answers.incomeItems !== null}
+            onClick={() => {
+              updateAnswer("income", null);
+              updateAnswer("incomePeriod", "");
+              updateAnswer("incomeItems", answers.incomeItems === null ? {} : null);
+            }}>
+            {answers.incomeItems === null ? "Enter jobs, benefits, and other income separately" : "Enter one combined amount"}
+          </Button>}
           <label className="inline-flex cursor-pointer items-center gap-3 rounded-xl border border-border px-4 py-3 text-sm font-semibold">
             <input
               type="checkbox"
@@ -748,7 +765,7 @@ const StepContent = ({
               onChange={(event) => { updateAnswer("incomeNotSure", event.target.checked); if (event.target.checked) { updateAnswer("income", null); updateAnswer("incomeItems", null); updateAnswer("incomePeriod", ""); } }}
               className="h-4 w-4 accent-primary"
             />
-            Not sure
+            Not sure what amount to enter
           </label>
         </div>
       );

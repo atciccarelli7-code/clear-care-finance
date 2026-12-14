@@ -264,9 +264,9 @@ export const FOUNDER_HOSPITAL_ECONOMICS_ARTICLES: Article[] = [
     slug: "what-nonprofit-hospital-actually-means",
     title: "What a Nonprofit Hospital Actually Is (and Isn’t)",
     category: "Hospital Economics",
-    readTime: "9 min read",
+    readTime: "10 min read",
     promise: "Nonprofit describes a hospital’s ownership, tax, and public-purpose obligations—not a promise to avoid surpluses, bills, executive pay, or hard financial choices.",
-    description: "Understand what nonprofit hospital status means, why tax-exempt hospitals can earn surpluses, what Section 501(r) requires, and how to evaluate the claim.",
+    description: "See how nonprofit hospitals earn and use a surplus, how their operating margins compare with for-profit hospitals, and what the numbers mean for patients.",
     audience: "Patients, healthcare workers, community members, and journalists trying to understand how a hospital can be tax-exempt, earn a surplus, pay executives, send bills, and still call itself nonprofit.",
     summary: "A tax-exempt nonprofit hospital generally has no shareholders entitled to its net earnings and must operate for public rather than private interests. It can still charge for care, pay reasonable compensation, borrow money, build reserves, and finish a year with revenue above expenses. Federal law adds hospital-specific duties, including a community health needs assessment, written financial-assistance and emergency-care policies, limits on charges for eligible patients, billing-and-collection rules, and public Schedule H reporting. The label explains a legal structure and set of obligations; it does not, by itself, prove that every price, compensation decision, collection practice, or community-benefit claim is fair.",
     body: [
@@ -276,10 +276,10 @@ export const FOUNDER_HOSPITAL_ECONOMICS_ARTICLES: Article[] = [
       "The label is not a moral score. Readers should examine Form 990, Schedule H, audited financial statements, the community health needs assessment, and the financial-assistance policy.",
     ],
     publishedAt: PUBLISHED_AT,
-    lastReviewedAt: "2026-08-29",
+    lastReviewedAt: "2026-12-13",
     nextReviewAt: "2027-02-28",
-    reviewScope: "Federal 501(c)(3) hospital requirements, Section 501(r), Schedule H, use of surplus, compensation boundaries, and 2024 MedPAC hospital-margin context.",
-    updateNote: "November 2026 editorial update adds questions about what staffing and supply decisions save and where the work goes.",
+    reviewScope: "Federal tax-exempt hospital requirements, use of surplus, and MedPAC’s nonprofit and for-profit operating-margin comparison.",
+    updateNote: "December 2026 update explains operating margin, compares hospital ownership groups, and shows what a surplus can tell patients.",
     author: AUTHOR,
     systemMap: {
       title: "What happens when a nonprofit hospital earns more than it spends",
@@ -309,8 +309,21 @@ export const FOUNDER_HOSPITAL_ECONOMICS_ARTICLES: Article[] = [
         paragraphs: [
           "Hospitals have to meet payroll, replace imaging equipment, maintain buildings, buy medications and supplies, fund cybersecurity, absorb emergencies, comply with regulation, and borrow for long-lived projects. A hospital that exactly breaks even in a good year has little room for a bad payer mix, a cyberattack, a staffing shock, a major capital repair, or a sudden drop in volume.",
           "This does not mean every hospital needs the same margin or that growth should always outrank staffing and access. It means 'positive margin' and 'public purpose' are not opposites. Financial durability is one way an essential institution stays available.",
-          "MedPAC's March 2026 report illustrates why national hospital finance cannot be reduced to one number. In fiscal year 2024, the hospitals in its analysis had a 6.5 percent all-payer operating margin in aggregate, including coronavirus relief funds, while the aggregate margin on fee-for-service Medicare inpatient and outpatient services was negative 12.1 percent. The figures measure different things across a national group. The economics of any one hospital depend on its payers, services, operating costs, and community.",
         ],
+      },
+      {
+        title: "What a hospital’s profit margin actually tells you",
+        paragraphs: [
+          "Start with $100. If a hospital records $100 in operating revenue and $94 in operating expenses, it earns a $6 operating surplus. Divide $6 by $100 and you get a 6% operating margin. Revenue is the amount the hospital records for its operations. A line on a patient’s itemized bill measures a charge, which can differ from the amount the hospital ultimately earns for providing the care.",
+          "The operating margin answers one question. Did the hospital’s operations bring in more than they cost? The bottom line can also include investment gains or losses. A good year for investments can make the hospital’s overall financial results look much stronger. And an accounting surplus can differ from how much cash is available because the statements recognize some income and costs at different times from when money changes hands.",
+          "In fiscal year 2024, the Medicare Payment Advisory Commission (MedPAC) reported an all-payer operating margin of 5.9% for nonprofit hospitals and 14.5% for for-profit hospitals, including coronavirus relief funds. In the same report, the fiscal year 2023 figures were 4.4% and 13.5%, respectively. In 2024, that worked out to about $5.90 versus $14.50 in operating surplus per $100 of operating revenue across the two groups.",
+          "Those are national group results from hospital cost reports. MedPAC’s comparison excludes investment and donation income and treats government-owned hospitals separately from the two ownership groups. Size, location, services, payment rates and labor costs all matter. The gap tells you how the groups performed in those years. To understand why a particular hospital earns what it does, start with that hospital’s own finances.",
+          "The payer matters too. Across the hospitals in MedPAC’s analysis, the 2024 all-payer operating margin was 6.5%, including relief funds. The margin on inpatient and outpatient services for traditional fee-for-service Medicare was negative 12.1%. One measures operations across payers. The other measures how Medicare payments for those services compared with the cost of providing them. Both can be true in the same year.",
+        ],
+        callout: {
+          label: "Before comparing two margins",
+          body: "Check the year, which hospitals the figures cover, and which revenue and costs count. A single hospital, a whole health system and the services paid for by one insurer each tell a different financial story.",
+        },
       },
       {
         title: "What tax-exempt hospitals owe in return",
@@ -338,7 +351,7 @@ export const FOUNDER_HOSPITAL_ECONOMICS_ARTICLES: Article[] = [
         paragraphs: [
           "Start with the legal entity, because a health system can contain nonprofit, for-profit, foundation, joint-venture, and physician entities. Then read the latest Form 990 and Schedule H, audited financial statements, community health needs assessment, implementation strategy, and financial-assistance policy. Compare several years when possible; a single surplus or deficit can be driven by unusual events.",
           "Look separately at operating results, investment and donation income, debt, days cash on hand, capital spending, executive compensation, charity care, bad debt, reported community benefit, and the services the hospital subsidizes. Ask what changed. A large system can be financially strong overall while an individual hospital, service line, or rural facility is fragile.",
-          "Finally, connect the documents to the patient experience. A generous policy that is hard to find or hard to use is not the same as an effective assistance program. A strong margin does not prove overcharging, and a weak margin does not excuse poor billing practices.",
+          "If you’re looking at your own bill, start with the hospital’s written financial-assistance policy. Ask what income and household information it uses, which bills it covers, and whether a separate bill from an outside clinician follows a different policy. If you’re looking at the hospital as a member of the community, ask who actually received assistance and which services the hospital kept available. Those answers tell you more about what the nonprofit structure delivers locally than the margin alone.",
         ],
         keyPoints: [
           "Confirm which legal entity owns and operates the hospital.",
@@ -363,6 +376,8 @@ export const FOUNDER_HOSPITAL_ECONOMICS_ARTICLES: Article[] = [
       rows: [
         ["Who owns the residual value?", "No private shareholders are entitled to net earnings; assets are dedicated to exempt purposes.", "Owners or shareholders can receive economic returns, subject to law and corporate decisions."],
         ["Can it earn more than it spends?", "Yes. An annual surplus does not by itself defeat exemption.", "Yes. Profit is an explicit ownership return and capital objective."],
+        ["FY 2024 operating margin, all payers", "5.9%", "14.5%"],
+        ["FY 2023 operating margin, all payers", "4.4%", "13.5%"],
         ["Can it pay executives and clinicians?", "Yes, including reasonable compensation; private inurement and excess benefits are restricted.", "Yes, under ordinary corporate, compensation, and regulatory rules."],
         ["Hospital-specific federal charity obligations", "Section 501(r) adds CHNA, financial-assistance, charge-limitation, and collection requirements for applicable facilities.", "Not subject to Section 501(r) as a tax-exempt hospital, though other federal and state duties still apply."],
         ["Does the label prove fair prices or practices?", "No.", "No."],

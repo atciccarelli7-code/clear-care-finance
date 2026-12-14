@@ -24,6 +24,14 @@ This ledger records the outcome and reusable learning from material assignments.
 
 ## Completed work
 
+### 2026-12-13 - Nonprofit hospital operating margins
+
+- **Decision:** Expand the existing flagship in place. Use national ownership-group figures to compare reported results on the same basis without highlighting an employer or inferring facility practices.
+- **Implementation:** Explain the operating-margin calculation, the difference between operating results and cash, and why payer-specific and system-wide figures answer different questions. Add FY 2023–2024 MedPAC figures to the ownership comparison and refresh the article review date.
+- **Evidence:** MedPAC March 2026 Report to Congress, Chapter 3, Table 3–10, with relief funds included for both groups. The article retains the IRS sources for the tax-exemption and financial-assistance background.
+- **Review trigger:** Recheck the comparison when MedPAC publishes the next complete hospital cost-report analysis. Retain the original canonical URL and use a normal revert for rollback.
+
+
 
 ### CAF-W-009 — Patient cost-share Decision Outcome
 

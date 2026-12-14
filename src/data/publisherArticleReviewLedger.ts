@@ -65,7 +65,7 @@ export const PUBLISHER_ARTICLE_REVIEWS: PublisherArticleReview[] = [
   eligible("why-hospitals-become-the-systems-shock-absorber", "flagship", { reviewedAt: "2026-08-30", nextReviewAt: "2027-02-28" }),
   sensitive("home-with-family-is-not-a-free-care-plan", { reviewedAt: "2026-08-30", nextReviewAt: "2026-11-30" }),
   eligible("20-dollar-tylenol-hospital-prices", "flagship", { reviewedAt: "2026-08-29", nextReviewAt: "2027-02-28" }),
-  eligible("what-nonprofit-hospital-actually-means", "substantial", { reviewedAt: "2026-08-29", nextReviewAt: "2027-02-28" }),
+  eligible("what-nonprofit-hospital-actually-means", "substantial", { reviewedAt: "2026-12-13", nextReviewAt: "2027-02-28" }),
   sensitive("why-hospitals-care-about-length-of-stay", { reviewedAt: "2026-08-29", nextReviewAt: "2027-02-28" }),
   sensitive("why-just-send-them-to-rehab-is-not-simple", { reviewedAt: "2026-08-29", nextReviewAt: "2026-11-30" }),
   eligible("what-employer-benefit-changes-should-i-compare"),

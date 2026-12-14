@@ -37,7 +37,9 @@ describe("founder hospital-economics publication package", () => {
     for (const article of FOUNDER_HOSPITAL_ECONOMICS_ARTICLES) {
       expect(article.author).toBe("Andrew Ciccarelli, BSN, RN");
       expect(article.publishedAt).toBe("2026-08-29");
-      expect(article.lastReviewedAt).toBe("2026-08-29");
+      expect(article.lastReviewedAt).toBe(
+        article.slug === "what-nonprofit-hospital-actually-means" ? "2026-12-13" : "2026-08-29",
+      );
       expect(article.editorialSections?.length).toBeGreaterThanOrEqual(5);
       expect(article.systemMap?.steps).toHaveLength(4);
       expect(article.systemLens?.items).toHaveLength(5);

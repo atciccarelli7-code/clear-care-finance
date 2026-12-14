@@ -57,10 +57,10 @@ const ARTICLE_ROWS = [
   [
     "what-nonprofit-hospital-actually-means",
     "What a Nonprofit Hospital Actually Is (and Isn’t)",
-    "Understand what nonprofit hospital status means, why tax-exempt hospitals can earn surpluses, what Section 501(r) requires, and how to evaluate the claim.",
+    "See how nonprofit hospitals earn and use a surplus, how their operating margins compare with for-profit hospitals, and what the numbers mean for patients.",
     "Hospital Economics",
     "2026-08-29",
-    "2026-08-29"
+    "2026-12-13"
   ],
   [
     "why-hospitals-care-about-length-of-stay",

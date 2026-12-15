@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { adjudicateHospitalBill, dollarsToCents, formatBillMoney, presetInput } from "@/lib/hospitalBillEngine";
 import { trackSiteEvent } from "@/lib/analytics";
 
@@ -25,6 +25,8 @@ function Accumulator({ label, used, limit }: { label: string; used: number; limi
 }
 
 export function PatientCostExample() {
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => setInteractive(true), []);
   const [values, setValues] = useState(defaults);
   const [family, setFamily] = useState<"embedded" | "aggregate">("embedded");
   const recorded = useRef(false);
@@ -81,7 +83,7 @@ export function PatientCostExample() {
         </div>
       </div> : <p className="cfv-check">{error || "This combination is outside the example’s rules."}</p>}
     </div>
-    <details className="cfv-disclosure" onToggle={event => { if (event.currentTarget.open) recordInteraction(); }}>
+    {interactive && <details className="cfv-disclosure" onToggle={event => { if (event.currentTarget.open) recordInteraction(); }}>
       <summary>Change the example amounts</summary>
       <div className="cfv-controls" aria-describedby={helpId}>
         {fields.map(({ key, label, max }) => <label key={key}>
@@ -92,13 +94,13 @@ export function PatientCostExample() {
       </div>
       <p className="cfv-result-note" aria-live="polite" aria-atomic="true">{ledger ? <>Your share is <strong>{formatBillMoney(ledger.patientResponsibility)}</strong>. The plan pays {formatBillMoney(ledger.primaryPayment)}.</> : error}</p>
       <button type="button" className="cfv-reset" onClick={() => setValues(defaults)}>Reset the example</button>
-    </details>
+    </details>}
     <p>A plan might charge a $25 primary care copay and a $50 specialist copay. The rules for those visits can differ from the hospital claim. After you meet your deductible, copays or coinsurance may still apply.</p>
     <details className="cfv-disclosure" onToggle={event => { if (event.currentTarget.open) recordInteraction(); }}>
       <summary>How a family deductible works</summary>
       <p>Suppose one family member has $1,200 credited and other members have $1,300 credited. The family has $2,500 toward its $4,000 deductible.</p>
       <label className="cfv-select">Family deductible structure
-        <select value={family} onChange={event => setFamily(event.target.value === "aggregate" ? "aggregate" : "embedded")}>
+        <select disabled={!interactive} value={family} onChange={event => setFamily(event.target.value === "aggregate" ? "aggregate" : "embedded")}>
           <option value="embedded">Embedded individual deductible</option>
           <option value="aggregate">Aggregate family deductible</option>
         </select>

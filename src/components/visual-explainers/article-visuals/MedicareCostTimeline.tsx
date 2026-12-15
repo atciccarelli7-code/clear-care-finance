@@ -1,8 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatBillMoney, MEDICARE_RULES, type BillYear } from "@/lib/hospitalBillEngine";
 import { trackSiteEvent } from "@/lib/analytics";
 
 export function MedicareCostTimeline() {
+  // Prerendered controls must not accept changes before React can recalculate.
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => setInteractive(true), []);
   const [year, setYear] = useState<BillYear>(2026);
   const [days, setDays] = useState("30");
   const recorded = useRef(false);
@@ -17,7 +20,7 @@ export function MedicareCostTimeline() {
     <h3>When Original Medicare costs change</h3>
     <div className="cfv-cost-timeline">
       <label className="cfv-select">Calendar year
-        <select value={year} onChange={event => {
+        <select disabled={!interactive} value={year} onChange={event => {
           setYear(event.target.value === "2027" ? 2027 : 2026);
           recordInteraction();
         }}>
@@ -37,7 +40,7 @@ export function MedicareCostTimeline() {
         <div><dt>After coverage ends</dt><dd>Part A SNF coverage can end before day 100 if the eligibility conditions stop being met. Long-term custodial care needs its own payment plan.</dd></div>
       </dl>
       <label className="cfv-select">Example SNF stay (days)
-        <input type="number" min={0} max={120} step={1} inputMode="numeric" value={days} onChange={event => {
+        <input disabled={!interactive} type="number" min={0} max={120} step={1} inputMode="numeric" value={days} onChange={event => {
           setDays(event.target.value);
           recordInteraction();
         }} />

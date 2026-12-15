@@ -544,3 +544,10 @@ This ledger records the outcome and reusable learning from material assignments.
 
 - Caregiver testing surfaced a gap between which eligibility pathway was shown and what the program might pay for. Added benefit explanations beside the relevant Medicaid, Medicare cost-help and long-term-care results, using official coverage sources.
 - The starting screen explains how to run one check per person when helping a parent or other family member.
+
+### CAF-W-2026-12-14 - Publication desks and reader verification
+
+- Desk cards now open the article list they count. The filtered archive retains a link to the corresponding practical guide. Keep the canonical archive and six featured stories together.
+- Trace an up-front payment to its billing account, check the first night at home and consider the actual entrance to a home after rehab. These are illustrative scenarios.
+- The coverage navigator previously fetched external fonts even on a fresh visit. Both families now ship with the site. Verify the navigator with analytics consent enabled.
+- A year selection made before hydration could leave the Medicare timeline showing the prior rates. Test rapid interaction on a direct page load in both viewport sizes.

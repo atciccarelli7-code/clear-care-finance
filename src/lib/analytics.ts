@@ -7,6 +7,8 @@ type EventValue = string | number | boolean | null | undefined;
 export type EventProperties = Record<string, EventValue>;
 
 export type HomepageNavigationType =
+  | "editorial_desk"
+  | "supporting_utility"
   | "hero_action"
   | "starting_path"
   | "featured_topic"

@@ -53,6 +53,8 @@ export const EDITORIAL_AREAS: readonly EditorialArea[] = [
   },
 ] as const;
 
+export const deskPath = (id: EditorialAreaId) => `/articles?desk=${id}`;
+
 const CARE_TRANSITION_CATEGORIES = new Set([
   "Hospital Discharge",
   "Hospital Stay",
@@ -73,7 +75,7 @@ export const getEditorialAreaId = (article: Pick<Article, "category">): Editoria
   if (CARE_TRANSITION_CATEGORIES.has(article.category)) return "care-transitions";
   if (MEDICARE_CATEGORIES.has(article.category)) return "medicare-medicaid";
   if (WORKER_CATEGORIES.has(article.category)) return "healthcare-worker-money";
-  if (article.category === "Insurance" || article.category === "Hospital Bills") return "costs-bills-insurance";
+  if (article.category === "Insurance" || article.category === "Hospital Bills" || article.category === "Hospital Prices") return "costs-bills-insurance";
   return "hospital-economics";
 };
 

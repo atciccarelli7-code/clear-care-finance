@@ -115,21 +115,16 @@ const PUBLISHED_ARTICLE_OVERRIDES: Article[] = [
     audience: "Patients, caregivers, bedside clinicians, case managers, and families planning a hospital discharge.",
     summary: "Start with the care setting the team recommends. For a facility transfer, confirm the type of facility, who can accept the patient, and which coverage rules apply. For a discharge home, verify home health, equipment, medication access, and help with daily tasks separately. Hospital admission status is especially important when checking Original Medicare coverage for a skilled nursing facility.",
     body: [
-      "A hospital discharge can feel like the end of the emergency, but financially it is often the beginning of a new set of questions.",
-      "Families may hear words like skilled nursing, home health, durable medical equipment, observation, inpatient, custodial care, prior authorization, and discharge appeal while they are already tired and overwhelmed.",
       "This guide is educational. Medicare, Medicaid, Medicare Advantage plans, employer plans, and state programs can apply different rules. Always verify patient-specific details with the care team, insurer, Medicare resources, plan documents, and the billing office."
     ],
     sections: [
       {
-        title: "Discharge planning",
-        definition: "The process of deciding where the patient goes after the hospital and what support is needed next.",
+        title: "Who is covering the first night at home?",
+        definition: "A referral is a request for care. Ask when the agency has actually agreed to start.",
         keyPoints: [
-          "Discharge planning should start before the patient is ready to leave.",
-          "The medical question is what the patient needs.",
-          "The coverage question is what the payer will approve and pay for.",
-          "Those two answers do not always match."
+          "Before leaving, draw up the first evening at home. Suppose a home health nurse is scheduled for tomorrow morning, but your father needs help getting out of bed tonight. Who will be there, and who will pay if the family has to hire someone? Medicare covers qualifying intermittent home health services. It does not provide round-the-clock care at home.",
+          "Write down each task, the person or agency that accepted it, the first confirmed visit and any out-of-pocket cost. If a family member cannot do a transfer safely or the agency has yet to accept the referral, tell the discharge team exactly which hours or tasks are uncovered. Ask what can be arranged before transportation arrives.",
         ],
-        watchOut: "A discharge plan can be medically reasonable and still not fully covered by Medicare, Medicaid, or a private plan."
       },
       {
         title: "Skilled care",
@@ -235,7 +230,7 @@ const PUBLISHED_ARTICLE_OVERRIDES: Article[] = [
       {
         title: "Make the plan for when rehab ends",
         paragraphs: [
-          "Ask when the facility will reassess the patient and what help may still be needed at home. If covered care could end before a workable home plan is in place, ask who will coordinate the next setting, what it could cost and which payer or program would need to make a decision.",
+          "At the first care meeting, ask what the patient must be able to do to get home. For example, walking along a flat hallway with help leaves a separate question for someone with four steps at the front door. Ask whether the team can assess those steps, who can help at home and when the team will reassess. If covered care could end before a workable home plan is in place, ask who will coordinate the next setting, what it could cost and which payer or program would need to make a decision.",
         ],
       },
     ],

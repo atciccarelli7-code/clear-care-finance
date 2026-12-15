@@ -1,12 +1,13 @@
 import { VisualExplainerIndex } from "@/components/visual-explainers/article-visuals/VisualExplainer";
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, Search } from "lucide-react";
 import { ALL_ARTICLES } from "@/data/allArticles";
 import {
   DE_EMPHASIZED_ARTICLE_SLUGS,
   EDITORIAL_AREAS,
+  deskPath,
   type EditorialAreaId,
   getEditorialAreaId,
 } from "@/data/editorialLibrary";
@@ -33,7 +34,12 @@ const Articles = () => {
   });
 
   const [q, setQ] = useState("");
-  const [area, setArea] = useState<EditorialAreaId | "All">("All");
+  const [params, setParams] = useSearchParams();
+  // Every desk shares the statically rendered archive on first load.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const desk = mounted ? EDITORIAL_AREAS.find(({ id }) => id === params.get("desk")) : undefined;
+  const area = desk?.id ?? "All";
   const published = useMemo(() => publishedArticles(ALL_ARTICLES), []);
   const featuredArticles = useMemo(
     () => featuredArticleSlugs
@@ -69,7 +75,11 @@ const Articles = () => {
       const areaArticles = searchableArticles.filter(
         (article) => area === "All" || getEditorialAreaId(article) === area,
       );
-      if (!normalizedQuery) return areaArticles;
+      if (!normalizedQuery) {
+        if (area === "All") return areaArticles;
+        const lead = featuredArticles.filter((article) => getEditorialAreaId(article) === area);
+        return [...lead, ...areaArticles.filter((article) => !lead.includes(article))];
+      }
 
       return areaArticles
         .map((article) => {
@@ -83,7 +93,7 @@ const Articles = () => {
         .sort((a, b) => b.match - a.match)
         .map(({ article }) => article);
     },
-    [area, primaryLibrary, published, q],
+    [area, featuredArticles, primaryLibrary, published, q],
   );
 
   const browsingAll = !q.trim() && area === "All";
@@ -92,8 +102,8 @@ const Articles = () => {
     <>
       <PageHero
         compact
-        title="CAF Article Library"
-        description="RN-led reporting and practical guides on healthcare costs, coverage, and care transitions."
+        title={desk?.label ?? "CAF Article Library"}
+        description={desk?.description ?? "RN-led reporting and practical guides on healthcare costs, coverage, and care transitions."}
       />
 
       <section className="container py-6 md:py-10">
@@ -121,7 +131,12 @@ const Articles = () => {
               key={editorialArea.id}
               type="button"
               aria-pressed={area === editorialArea.id}
-              onClick={() => setArea(editorialArea.id)}
+              onClick={() => setParams((current) => {
+                const next = new URLSearchParams(current);
+                if (editorialArea.id === "All") next.delete("desk");
+                else next.set("desk", editorialArea.id);
+                return next;
+              }, { preventScrollReset: true })}
               className={cn(
                 "px-4 py-2 rounded-full text-sm font-semibold transition-smooth border",
                 area === editorialArea.id
@@ -136,7 +151,7 @@ const Articles = () => {
 
         {browsingAll && (
           <>
-            <VisualExplainerIndex />
+
             <div className="mb-12">
               <div className="max-w-3xl">
                 <div className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Featured now</div>
@@ -150,6 +165,7 @@ const Articles = () => {
               </div>
             </div>
 
+            <VisualExplainerIndex />
             <nav aria-label="CAF editorial subjects" className="mb-12">
               <div className="mb-5 max-w-3xl">
                 <div className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Five editorial desks</div>
@@ -162,7 +178,7 @@ const Articles = () => {
                 {EDITORIAL_AREAS.map((editorialArea) => (
                   <Link
                     key={editorialArea.id}
-                    to={editorialArea.href}
+                    to={deskPath(editorialArea.id)}
                     className="group rounded-2xl border border-border bg-card/55 p-5 shadow-sm transition-smooth hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-card"
                   >
                     <div className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-secondary">
@@ -181,6 +197,16 @@ const Articles = () => {
           </>
         )}
 
+        {desk && (
+          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3 border-b pb-4">
+            <h2 className="font-display text-2xl font-bold" aria-live="polite">
+              {filtered.length} {filtered.length === 1 ? "article" : "articles"} in {desk.label}
+            </h2>
+            <Link to={desk.href} className="text-sm font-bold text-primary underline underline-offset-4">
+              {desk.question}
+            </Link>
+          </div>
+        )}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((a) => (
             <ArticleCard key={a.slug} article={a} />

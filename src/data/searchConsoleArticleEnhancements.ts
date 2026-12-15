@@ -73,8 +73,8 @@ const enhanceArticle = (article: Article): Article => {
       return {
         ...article,
         ...reviewMetadata("Facility fees, professional fees, hospital outpatient billing, EOB matching, network status, and duplicate-bill review."),
-        lastReviewedAt: "2026-11-27",
-        updateNote: "Added a fictional CT billing example and clarified when to call the insurer, hospital, or clinician billing office.",
+        lastReviewedAt: "2026-12-14",
+        updateNote: "Added a check for payments made at registration and how to trace them to the correct bill.",
         title: "Facility Fee vs. Professional Fee: How to Check Both Bills",
         promise: "See why one visit can produce two bills, then match each balance to the insurer’s records before paying.",
         description: "One hospital visit can produce a facility fee and a professional fee. Follow a worked example to match both bills to insurance and see whom to call about a mismatch.",
@@ -112,6 +112,7 @@ const enhanceArticle = (article: Article): Article => {
           "Find the latest processed EOB for each claim. Match the service date and billing entity. If the claim number is missing from the bill, ask the insurer or billing office to identify the matching claim.",
           "Compare what the EOB says you may owe with the current provider balance. Check for past payments, credits, or other dates of service on the same statement.",
           "In the CT example, the hospital’s $100 bill matches its EOB. The radiology bill asks for $55, while its EOB shows $20. Confirm with the insurer that $20 is the latest patient share, then ask the radiology billing office what accounts for the extra $35.",
+          "What if you paid $60 at check-in? Change just that assumption in the example. If the hospital posted the $60 to this scan, its $100 patient share leaves $40 to pay. The radiologist still has a separate $20 patient share. Ask registration for the receipt and hospital billing for the account number it was credited to. Subtracting the payment from the wrong bill can leave one account overdue.",
           "If you need time to resolve a discrepancy, ask the billing office about the due date and whether it can pause collection while reviewing the balance. Keep the claim number, call reference and promised follow-up date.",
         ],
         questionsHeading: "Who to call about each bill",
@@ -124,8 +125,8 @@ const enhanceArticle = (article: Article): Article => {
         sources: [
           ...article.sources,
           {
-            title: "How to read a health insurance explanation of benefits",
-            publisher: "Centers for Medicare & Medicaid Services",
+            pageTitle: "How to read a health insurance explanation of benefits",
+            name: "Centers for Medicare & Medicaid Services",
             url: "https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/guides-resources/read-explanation-benefits",
             note: "Shows what to compare on a provider bill and an explanation of benefits, including patient responsibility.",
           },

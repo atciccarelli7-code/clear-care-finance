@@ -18,38 +18,22 @@ import { FEATURED_PUBLISHER_ARTICLES } from "@/data/featuredPublisherArticles";
 import { trackHomepageNavigation } from "@/lib/analytics";
 import { trackGrowthEvent } from "@/lib/growthAnalytics";
 
-const editorialDesks = [
-  {
-    icon: Receipt,
-    title: "Healthcare costs and medical bills",
-    href: "/insurance",
-    description: "Charges, allowed amounts, EOBs, facility fees, financial assistance, and the prices patients actually encounter.",
-  },
-  {
-    icon: Building2,
-    title: "Hospitals, insurance, and incentives",
-    href: "/topics/hospital-economics",
-    description: "Margins, nonprofit status, reimbursement, staffed capacity, length of stay, patient flow, and why the system behaves the way it does.",
-  },
-  {
-    icon: HeartPulse,
-    title: "Discharge, rehab, and caregiving",
-    href: "/patients-families",
-    description: "Post-hospital care, coverage barriers, rehabilitation, equipment, medications, family work, and safer transitions.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Medicare and Medicaid",
-    href: "/medicare-care-costs",
-    description: "Coverage structure, plan rules, cost exposure, skilled versus custodial care, and official verification paths.",
-  },
-  {
-    icon: Wallet,
-    title: "Healthcare-worker money",
-    href: "/healthcare-workers",
-    description: "Pay, benefits, retirement plans, job offers, open enrollment, burnout, and the economics of working inside healthcare.",
-  },
-] as const;
+import { EDITORIAL_AREAS, deskPath } from "@/data/editorialLibrary";
+
+const deskIcons = {
+  "hospital-economics": Building2,
+  "costs-bills-insurance": Receipt,
+  "care-transitions": HeartPulse,
+  "medicare-medicaid": ShieldCheck,
+  "healthcare-worker-money": Wallet,
+};
+
+const editorialDesks = EDITORIAL_AREAS.map(({ id, label, description }) => ({
+  icon: deskIcons[id],
+  title: label,
+  description,
+  href: deskPath(id),
+}));
 
 const supportingUtilities = [
   {
@@ -83,9 +67,9 @@ const Index = () => (
     <header className="publication-intro container py-8 md:py-12">
       <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">RN-led reporting · Community Acquired Finance</p>
       <h1 className="mt-4 max-w-4xl text-4xl leading-[1.08] md:text-6xl">Understand the money and machinery behind American healthcare.</h1>
-      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">An RN’s view of hospital bills, insurance rules, and what it takes to get care.</p>
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground"><Link to="/about" className="font-semibold text-primary underline underline-offset-4">Andrew Ciccarelli, RN, BSN</Link> draws on bedside nursing and case management to explain why a discharge stalls, how one visit turns into several bills, and who pays for care at home.</p>
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
-        <Link to="/articles" className="text-primary underline underline-offset-4" onClick={() => { trackGrowthEvent("home_primary_cta_clicked", { entry_surface: "home", action_id: "article_library" }); trackHomepageNavigation("hero_action", "article_library", "/articles"); }}>Read the publication</Link>
+        <Link to="/articles" className="text-primary underline underline-offset-4" onClick={() => { trackGrowthEvent("home_primary_cta_clicked", { entry_surface: "home", action_id: "article_library" }); trackHomepageNavigation("hero_action", "article_library", "/articles"); }}>Browse all five desks</Link>
         <Link to="/tools" className="text-primary underline underline-offset-4" onClick={() => { trackGrowthEvent("home_secondary_cta_clicked", { entry_surface: "home", action_id: "supporting_tools" }); trackHomepageNavigation("hero_action", "supporting_tools", "/tools"); }}>Use a guide or tool</Link>
       </div>
     </header>

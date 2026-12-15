@@ -14,7 +14,19 @@ import {
   recordServiceNavigationOpened,
   recordServiceNavigationSelection,
 } from "@/lib/firstPartyEvidence";
+import { EDITORIAL_AREAS, deskPath } from "@/data/editorialLibrary";
 import "./mobileNavigation.css";
+
+const DeskLinks = ({ close }: { close: () => void }) => (
+  <div className="mb-4 flex flex-wrap gap-x-5 gap-y-2 border-b pb-3">
+    {EDITORIAL_AREAS.map(({ id, label }) => (
+      <Link key={id} to={deskPath(id)} onClick={close}
+        className="py-1 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+        {label.replace("&", "and")} articles
+      </Link>
+    ))}
+  </div>
+);
 
 const routePath = (route: string) => route.split("#")[0] || "/";
 
@@ -197,9 +209,10 @@ export const Header = () => {
               <div className="px-2 pb-3 pt-1">
                 <h2 className="text-sm font-bold text-foreground">Explore all of CAF</h2>
                 <p className="mt-1 max-w-2xl text-xs font-normal leading-relaxed text-muted-foreground">
-                  Browse the publication, subject hubs, patient and worker guides, and practical tools. Every destination remains educational and source-backed.
+                  Read by subject
                 </p>
               </div>
+              <DeskLinks close={() => setDesktopOpen(false)} />
               <div className="grid grid-cols-2 gap-2 2xl:grid-cols-4">
                 {SERVICE_NAVIGATION_GROUPS.map((group) => (
                   <section key={group.id} aria-labelledby={`desktop-service-group-${group.id}`} className="min-w-0 rounded-xl bg-card/45 p-2">
@@ -276,7 +289,8 @@ export const Header = () => {
               })}
             </div>
 
-            <div className="my-4 border-t border-border" aria-hidden="true" />
+            <h2 className="mb-2 mt-4 text-sm font-bold">Read by subject</h2>
+            <DeskLinks close={() => setMobileOpen(false)} />
             <div className="px-1 pb-2">
               <div className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">Explore CAF</div>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Open a group to read, learn, or find a practical next step.</p>

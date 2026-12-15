@@ -460,7 +460,7 @@ const ARTICLE_ROWS = [
     "One hospital visit can produce a facility fee and a professional fee. Follow a worked example to match both bills to insurance and see whom to call about a mismatch.",
     "Hospital Bills",
     null,
-    "2026-11-27"
+    "2026-12-14"
   ],
   [
     "observation-vs-inpatient-status",

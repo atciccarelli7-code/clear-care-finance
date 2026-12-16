@@ -357,3 +357,7 @@ Use this structure when a material fact requires ongoing governance:
 
 - CMS August 2026 expansion statuses and January 2026 HHS federal poverty/dual-eligible standards; KFF/Georgetown survey of state officials (January 2026); Georgia and Wisconsin state program guidance; Medicare 2026 regional Extra Help amounts. Exact source URLs and review limitations appear in the rule registry, result cards and work packet.
 - Survey is not a December 2026 state-by-state legal audit; current agency rules control. Review by January 1, 2027, earlier on material state policy notices.
+
+### 2026-12-16 - State ABD eligibility schedules
+
+- Verified NC MA-2252 and Basic Eligibility chart, SC Healthy Connections program limits, VA CoverVA ABD schedule/flyer and Virginia DMAS eligibility manual; source links and exact limitations in [state policy evidence](../work-packets/2026-12-16-state-medicaid-policy-layer.md). Do not use inconsistent or stale values for spousal protection or NC MSP resources.

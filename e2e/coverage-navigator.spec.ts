@@ -193,3 +193,36 @@ test("California adult uses the nationwide monthly estimate and official handoff
   const report = await new AxeBuilder({ page }).include("#eligibility-check").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(report.violations.map(v => v.id)).toEqual([]);
 });
+
+test("South Carolina senior receives the separate state ABD comparison without a denial", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-16T18:00:00Z"));
+  await page.goto(path, { waitUntil: "networkidle" });
+  const panel = page.locator("#eligibility-check");
+  const next = async () => panel.getByRole("button", { name: /continue|see possible paths/i }).click();
+  const choose = async (label: string) => {
+    await panel.getByRole("radio", { name: label, exact: true }).check();
+    await next();
+  };
+  await panel.getByLabel("State of residence").selectOption("SC");
+  await next();
+  await panel.getByLabel("Age in years").fill("70");
+  await next();
+  for (const label of ["Yes", "No", "No", "No"]) await choose(label);
+  await expect(panel.getByRole("heading", { name: /income and savings for aged or disability Medicaid/i })).toBeVisible();
+  await panel.getByRole("radio", { name: "No, they are single or their spouse lives elsewhere", exact: true }).check();
+  await panel.getByLabel("Total monthly income before deductions").fill("1300");
+  await panel.getByLabel("Estimated countable savings and property").fill("9000");
+  await next();
+  await choose("No, they are single or their spouse lives elsewhere");
+  await next();
+  const results = page.locator("#coverage-personalized-results");
+  await expect(results.getByRole("heading", { name: "South Carolina aged, blind or disabled Medicaid" })).toBeVisible();
+  await expect(results.getByText("Both estimates are within the standard limits")).toBeVisible();
+  await expect(results.getByText(/countable resource standard: \$9,950/)).toBeVisible();
+  await expect(results.getByText(/Apply even if your estimates exceed/)).toBeVisible();
+  const report = await new AxeBuilder({ page }).include("#eligibility-check").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(report.violations.map(v => v.id)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  await page.getByRole("button", { name: "Copy checklist and links" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain("9000");
+});

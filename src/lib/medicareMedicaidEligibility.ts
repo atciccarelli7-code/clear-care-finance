@@ -1,5 +1,6 @@
 import { adultScreenPercent, caretakerFamilyOfThree, nationalMagiWindow, povertyGuideline2026 } from "@/data/nationwideMagiRules";
 import { screenNationalMagiIncome } from "@/lib/nationwideMagiScreen";
+import { getAbdRule, screenStateAbd, type AbdUnit } from "@/data/stateAbdRules";
 import { ncMagiRules } from "@/data/northCarolinaCoverageRules";
 import { emptyHousehold, estimateMagiHousehold, type HouseholdAnswers } from "@/lib/coverageHousehold";
 import {
@@ -42,6 +43,9 @@ export function sumMagiIncome(items: NonNullable<EligibilityAnswers["incomeItems
 }
 
 export type EligibilityAnswers = {
+  abdUnit: AbdUnit;
+  abdMonthlyIncome: number | null;
+  abdResources: number | null;
   state: StateCode | "";
   coverage: "uninsured" | "job-loss" | "active-work" | "other" | "not-sure" | "";
   turning65Month: string;
@@ -75,6 +79,9 @@ export type EligibilityAnswers = {
 };
 
 export const EMPTY_ELIGIBILITY_ANSWERS: EligibilityAnswers = {
+  abdUnit: "",
+  abdMonthlyIncome: null,
+  abdResources: null,
   state: "",
   coverage: "",
   turning65Month: "",
@@ -193,6 +200,12 @@ export const screenMedicareSavingsProgramIncome = (
 
   return { tier: "above-federal-screen", monthlyIncome, monthlyLimit: limits.qiMonthlyIncome, applicationUnit };
 };
+
+export function canCompareStateAbd(answers: EligibilityAnswers) {
+  return Boolean(getAbdRule(answers.state)) && !answers.ageNotSure && answers.age !== null && answers.age >= 19 &&
+    (answers.age >= 65 || answers.disability === "yes" || answers.ssdi === "yes") &&
+    answers.longTermCare === "no" && answers.ssi !== "yes";
+}
 
 export function canCompareMagi(answers: EligibilityAnswers) {
   const { age, alreadyMedicare, pregnancy, state } = answers;
@@ -546,7 +559,7 @@ export const evaluateMedicareMedicaidEligibility = (
           : ["nationalPoverty", path === "expansion" ? "nationalAdults" : path === "child" ? "nationalChildren" : "nationalPregnancy", "magiIncome", ...(path === "expansion" ? ["stateExpansion", "communityEngagement"] : []), ...(state.code === "GA" ? ["georgiaPathways"] : []), ...(state.code === "WI" ? ["wisconsinBadgerCare"] : []), ...(["DC", "MN", "NY", "OR"].includes(state.code) ? ["basicHealth"] : [])],
       });
     }
-  } else if (state && state.code !== "NC") {
+  } else if (state && state.code !== "NC" && !canCompareStateAbd(answers)) {
     medicaid.unshift({
       id: "state-referral-only",
       label: "Official review recommended",
@@ -566,11 +579,43 @@ export const evaluateMedicareMedicaidEligibility = (
       title: state.name + " parent or caretaker Medicaid",
       label: "Ask about a family caregiver pathway",
       benefit: medicalCoverageBenefit,
-      why: [current ? `For context only, the January 2026 survey reported a family-of-three benchmark of about ${percent}% of the poverty guideline (roughly $${Math.round(povertyGuideline2026(state.code, 3) * percent / 1200).toLocaleString()} per month). This is not a personalized cutoff.`
+      why: [current && state.code === "SC" ? "SC's March 2026 state schedule lists monthly base amounts of $1,118.06 for two, $1,411.53 for three and $1,705 for four. The state checks the household and applicable income allowance." : current ? `For context only, the January 2026 survey reported a family-of-three benchmark of about ${percent}% of the poverty guideline (roughly $${Math.round(povertyGuideline2026(state.code, 3) * percent / 1200).toLocaleString()} per month). This is not a personalized cutoff.`
         : "A parent or caretaker may qualify under a separate category."],
-      verify: ["Ask the state whether the applicant is a qualifying parent or caretaker relative and which dollar income standard applies to their household. The survey benchmark cannot be extrapolated to different household sizes."],
-      sourceIds: ["nationalAdults", "nationalPoverty", "medicaidStateContacts"],
+      verify: [state.code === "SC" ? "Ask the state whether the applicant is a qualifying parent or caretaker relative of a dependent child in the home and how it applies household and income rules." : "Ask the state whether the applicant is a qualifying parent or caretaker relative and which dollar income standard applies to their household. The survey benchmark cannot be extrapolated to different household sizes."],
+      sourceIds: state.code === "SC" ? ["scEligibility", "medicaidStateContacts"] : ["nationalAdults", "nationalPoverty", "medicaidStateContacts"],
     });
+  }
+
+  if (state && canCompareStateAbd(answers)) {
+    const rule = getAbdRule(state.code)!;
+    const current = asOf >= rule.effectiveFrom && asOf < rule.reviewBefore;
+    const comparison = screenStateAbd(state.code, answers.abdUnit, answers.abdMonthlyIncome, answers.abdResources, asOf);
+    const dollars = (amount: number) => `$${amount.toLocaleString("en-US")}`;
+    medicaid.unshift({
+      id: `${state.code.toLowerCase()}-abd-policy`,
+      title: `${state.name} aged, blind or disabled Medicaid`,
+      label: comparison?.incomeStatus === "within" && comparison.resourceStatus === "within" ? "Both estimates are within the standard limits" : "State financial review recommended",
+      benefit: medicalCoverageBenefit,
+      why: [rule.context,
+        ...(current ? [comparison ? `Published monthly income standard: ${dollars(comparison.monthlyLimit)}; countable resource standard: ${dollars(comparison.resourceLimit)}.` : `Published monthly income standards: ${dollars(rule.monthly[0])} for one, ${dollars(rule.monthly[1])} for a couple; countable resource standards: ${dollars(rule.resources[0])} and ${dollars(rule.resources[1])}.`,
+          ...(comparison ? [`Income estimate: ${comparison.incomeStatus === "within" ? "within the published standard" : comparison.incomeStatus === "above" ? "above the standard before all exclusions are assessed" : "not provided"}. Resource estimate: ${comparison.resourceStatus === "within" ? "within the published standard" : comparison.resourceStatus === "above" ? "above the standard before exemptions are assessed" : "not provided"}.`] : [])] : ["The dated state schedule needs review. We have withheld comparisons."]),
+        "The state must determine which income, assets, spouse or living-arrangement rules, and disability criteria apply. This is a basic comparison, not a decision."],
+      verify: [rule.alternative, "Ask the state to check income exclusions and resource exemptions. Apply even if your estimates exceed these amounts."],
+      sourceIds: [...rule.sourceIds],
+    });
+  }
+
+  if (state?.code === "NC" && answers.ssi === "yes") {
+    medicaid.push({ id: "nc-ssi-policy", title: "North Carolina SSI-linked Medicaid", label: "Check existing coverage", benefit: medicalCoverageBenefit,
+      why: ["North Carolina's state eligibility guidance links SSI receipt to Medicaid. SSI is different from SSDI."],
+      verify: ["Ask county DSS whether coverage is active and how to confirm the effective date. Nursing-facility coverage still requires its own review."], sourceIds: ["ncAbdPolicy"] });
+  }
+  if (state && answers.longTermCare === "yes" && (state.code === "NC" || state.code === "SC" || state.code === "VA")) {
+    const current = asOf >= "2026-04-01" && asOf < "2027-01-01";
+    medicaid.push({ id: `${state.code.toLowerCase()}-ltss-policy`, title: `${state.name} long-term-care policy`, label: "Separate financial and care assessment",
+      why: state.code === "NC" ? ["NC nursing-facility Medicaid generally does not require a community medically needy deductible. The resident may owe part of their income toward care, after allowed deductions.", ...(current ? ["The state chart lists a $70 monthly personal-needs allowance for nursing-facility residents; individual exceptions and other deductions may apply."] : [])] : state.code === "SC" ? ["Healthy Connections checks nursing-facility level of care, the required period of care, and separate financial rules for nursing facilities and qualifying home/community waivers.", ...(current ? ["The published 2026 individual income standard is $2,982 per month; this is not an automatic approval or denial."] : [])] : ["Virginia DMAS uses a distinct long-term-care policy in Chapter M14, separate from ordinary aged or disabled Medicaid."],
+      verify: ["Ask about the applicable income and resource methodology, spousal protection, home-equity rules, transfer review, care-level determination, available services and any patient liability. Do not give away assets based on an estimate."],
+      sourceIds: state.code === "NC" ? ["ncAbdPolicy"] : state.code === "SC" ? ["scEligibility"] : ["vaEligibilityManual"], emphasis: "long-term-care" });
   }
 
   if (state) {

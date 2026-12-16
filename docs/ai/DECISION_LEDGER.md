@@ -335,3 +335,8 @@ This ledger records material strategic, product, technical, editorial, commercia
 
 - Use state-specific official schedules where verified, otherwise dated state-official survey benchmarks with HHS poverty guidelines as approximate comparisons. Keep eligibility category and Medicaid-versus-CHIP distinction explicit; never deny based on estimated income.
 - Never extrapolate parent/caretaker fixed-dollar limits, or apply MAGI to aged, disabled or long-term-care programs. Revisit with authoritative state-specific evidence and at annual review expiration.
+
+### 2026-12-16 - Distinguish state policy modules from survey estimates
+
+- Build state-specific dated rule layers on authoritative agency policy, one category at a time. Keep unavailable/uncertain categories referral-only; estimates never deny an application. Funding, waiver and institutional determinations require separate reviews. No claim of complete state law coverage.
+- See [first regional increment](../work-packets/2026-12-16-state-medicaid-policy-layer.md). Reassess before 2027 rollover or earlier state bulletin.

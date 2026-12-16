@@ -10,56 +10,108 @@ export const FROM_BEDSIDE_ARTICLES: FromBedsideArticle[] = [
     title: "Why Is My Prescription So Expensive If I Have Medicare?",
     category: "Medicare",
     specialTag: "From the Bedside",
-    readTime: "5 min read",
-    promise: "A bedside Medicare drug-cost story showing why a covered prescription can still create a painful pharmacy bill — and what to ask before giving up on it.",
+    readTime: "6 min read",
+    lastReviewedAt: "2026-12-16",
+    rulesEffectiveAt: "2027-01-01",
+    nextReviewAt: "2027-10-01",
+    timeSensitive: true,
+    reviewScope: "CMS final 2027 Part D deductible and out-of-pocket threshold; covered drug stages, examples, and Medicare Prescription Payment Plan.",
+    updateNote: "Updated December 2026 with the finalized 2027 limits, the 2026 comparison, and examples of reaching the annual drug cap early.",
+    promise: "Understand Medicare Part D’s 2027 deductible and $2,400 drug spending cap, and why one or two expensive fills could mean $0 for covered prescriptions later in the year.",
     audience: "Patients, caregivers, and healthcare workers helping someone understand Medicare drug costs.",
-    summary:
-      "A high pharmacy bill does not always mean the pharmacy made a mistake or that Medicare is useless. Sometimes the medication is covered, but the plan uses coinsurance, a deductible, or a high-cost formulary tier. In 2026, Medicare Part D out-of-pocket spending on covered Part D drugs reaches catastrophic coverage after $2,100 in qualifying out-of-pocket costs. The Medicare Prescription Payment Plan can spread covered drug costs across the calendar year, but it does not lower the total drug cost.",
+    summary: "Beginning January 1, 2027, Medicare Part D’s maximum annual deductible is $700 and its annual out-of-pocket limit for covered Part D drugs is $2,400, up from $615 and $2,100 in 2026. Once qualifying drug expenses reach that limit, you owe no additional copays or coinsurance for covered Part D prescriptions through December 31. A person taking expensive medication could reach the limit in just one or two pharmacy visits.",
     body: [
       "A patient was ready to leave the hospital, but the discharge conversation kept coming back to one medication: Xifaxan, also known by its generic name, rifaximin.",
       "The medical plan made sense clinically, but the patient and their significant other were focused on the pharmacy counter. The prescription had been costing hundreds of dollars per fill even though the patient had Medicare drug coverage through a managed Medicare plan.",
       "That is the part patients struggle with. They hear \"covered,\" but then they see a bill that still feels impossible. From the bedside, that gap between \"covered\" and \"affordable today\" is where a lot of fear, frustration, and medication nonadherence begins.",
       "Medicare drug coverage can still leave someone with a large pharmacy bill when the drug is expensive and the plan uses coinsurance instead of a flat copay. A copay is a fixed amount. Coinsurance is a percentage. If a medication has a high plan cost and the patient owes a percentage of that cost, the patient responsibility can land in the hundreds of dollars.",
       "That does not automatically mean the bill is wrong. It also does not mean the patient has no options. It means the patient needs to understand whether the drug is actually covered by the plan, whether it is subject to a deductible, copay, or coinsurance, how much has already counted toward the Part D out-of-pocket limit, and whether lower-cost alternatives, assistance programs, exceptions, or payment options are available.",
-      "For 2026, Medicare.gov explains that Medicare drug plans have three general stages: deductible, initial coverage, and catastrophic coverage. In the initial coverage stage, a person generally pays coinsurance for covered drugs until out-of-pocket spending on covered Part D drugs reaches $2,100 in 2026. After that, catastrophic coverage applies and covered Part D drugs cost $0 out of pocket for the rest of the calendar year.",
-      "That can change how a scary prescription bill should be understood. A $500–$700 fill can still be painful, but it may also be moving the patient toward the annual covered Part D drug cap. The key is making sure the drug is being processed through the plan and that the spending counts toward the Part D out-of-pocket limit.",
+      "Beginning January 1, 2027, the most a Medicare Part D plan can require as an annual drug deductible is $700, compared with $615 in 2026. A plan may have a smaller deductible or none at all. The annual covered-drug out-of-pocket cap increases from $2,100 in 2026 to $2,400 in 2027. The deductible is included in that cap; it is not an additional $700 on top of it.",
+      "Think of the drug benefit in three stages. First, you satisfy any deductible that applies to the medication. Next, under the standard benefit, you pay 25% of the covered drug’s negotiated cost; individual plans may instead use different copays or coinsurance. Finally, once qualifying expenses accumulate to $2,400 in 2027, you enter catastrophic coverage. No additional cost sharing is due on covered Part D drugs during the rest of that calendar year. Certain payments on your behalf, such as Extra Help, may also count.",
+      "The distinction between the price of a medication and the portion you actually owe is important. A $4,000 prescription does not automatically meet a $2,400 out-of-pocket maximum. It is the qualifying patient cost sharing (and certain other qualifying payments), not the full price your pharmacy charges the plan, that determines when you reach the limit.",
+      "Consider a hypothetical patient with a $700 deductible, 25% coinsurance after the deductible, no prior drug spending, and a covered specialty medication with a negotiated cost of $4,000 per monthly fill. In January they owe $700 plus 25% of the remaining $3,300, or $825, for a total of $1,525. By February they have only $875 left before hitting the annual cap. Although normal coinsurance would be $1,000, they owe only $875 on that refill. From then through December, their cost sharing for every covered Part D prescription is $0.",
+      "In fact, under the same assumptions, a single covered prescription priced at $7,500 could reach the entire annual limit: $700 plus 25% of $6,800 equals $2,400. These are illustrations, not quotes for any specific drug or plan. Insulin, certain adult vaccines, assistance programs, and actual plan benefits may follow different cost-sharing rules.",
+      "What matters is the total cost over the year, not just the first pharmacy receipt. A steep bill in January may be followed by months of much lower or zero medication cost sharing. That matters when a family is deciding whether it can afford a necessary prescription at discharge. It does not make the initial bill affordable, and it is not a reason to buy more medication than prescribed. The deductible and spending accumulator generally reset each January 1.",
+      "The limit covers eligible Part D prescription costs only. It does not include monthly plan premiums, drugs that are not covered by Part D, or Part A and Part B medical expenses, including drugs billed under Part B. A cash purchase or discount-card transaction outside your Medicare drug benefit generally does not count automatically; confirm with the plan before deciding how to pay. The Medicare Advantage medical out-of-pocket maximum is separate from the Part D drug cap.",
       "The Medicare Prescription Payment Plan is a payment option available through Medicare drug plans and Medicare Advantage plans with drug coverage. It lets eligible out-of-pocket costs for covered drugs be spread across the calendar year instead of being paid all at once at the pharmacy.",
       "This is important, but it needs to be explained carefully: the Medicare Prescription Payment Plan does not make the drug cheaper. It helps manage timing. That can still matter when the problem is not the total annual amount, but the immediate shock of paying hundreds of dollars at once.",
-      "Before stopping or skipping a medication because of price, ask the pharmacist whether the claim was processed through the Medicare drug plan, ask the drug plan what tier and cost-sharing apply, ask the prescriber about alternatives or exceptions, and ask whether Extra Help or the Medicare Prescription Payment Plan may apply. Medication decisions belong with the patient, prescriber, pharmacist, and drug plan — not with panic at the pharmacy counter."
+      "For someone who expects to reach the 2027 cap in January, the Prescription Payment Plan could distribute that $2,400 liability into roughly $200 per month over the full year, assuming enrollment is active before the first fill and the entire cap is reached in January. The pharmacy would collect no cost sharing at pickup while the plan sends monthly bills. This is not forgiveness: payments already owed remain due even after catastrophic coverage begins. Actual monthly bills depend on enrollment timing and prescription claims.",
+      "Before stopping or skipping a medication because of price, ask the pharmacist whether the claim was processed through the Medicare drug plan. Ask the plan how much qualifying spending has accumulated, whether a coverage exception or lower-cost alternative could help, and whether you qualify for Extra Help. Check your monthly prescription Explanation of Benefits to see the amount counted toward the cap. Medication decisions belong with the patient, prescriber, pharmacist, and drug plan — not with panic at the pharmacy counter."
     ],
+    comparisonTable: {
+      headers: [
+        "Part D cost",
+        "2026",
+        "2027 (from Jan. 1)"
+      ],
+      rows: [
+        [
+          "Maximum annual deductible",
+          "$615",
+          "$700"
+        ],
+        [
+          "Annual covered-drug out-of-pocket cap",
+          "$2,100",
+          "$2,400"
+        ],
+        [
+          "Covered Part D cost sharing after cap",
+          "$0 through Dec. 31, 2026",
+          "$0 through Dec. 31, 2027"
+        ]
+      ]
+    },
     example: {
-      title: "A $600 prescription shock",
-      body:
-        "Say a covered medication has a plan cost around $2,400 and the patient owes 25% coinsurance after any deductible rules are handled. That could create a pharmacy cost around $600 for one fill. The next questions are whether the drug was processed through the Medicare drug plan, how much counts toward the 2026 Part D out-of-pocket limit, whether the Medicare Prescription Payment Plan can spread the cost, and whether the prescriber or plan can identify a lower-cost alternative or exception path."
+      title: "Two expensive fills, then $0 for covered prescriptions",
+      body: "In the hypothetical $4,000-per-fill example, the patient pays $1,525 in January and $875 in February. Total qualifying spending: $2,400. March through December: $0 for covered Part D drugs (premiums still apply). This is why it matters to check your year-to-date spending, rather than multiplying January’s bill by 12."
     },
     commonMistakes: [
       "Assuming covered means cheap.",
-      "Assuming a high pharmacy bill is automatically a pharmacy error.",
-      "Assuming every Medicare plan handles the same drug the same way.",
-      "Paying cash or using a discount card without asking whether that spending will count toward the Medicare drug plan's deductible or out-of-pocket maximum.",
-      "Stopping or skipping a medication without talking to the prescriber.",
-      "Forgetting to review Part D or Medicare Advantage drug coverage during enrollment season when medications are expensive."
+      "Assuming the deductible is in addition to the annual drug cap.",
+      "Confusing the drug’s full price with the portion that counts toward your out-of-pocket maximum.",
+      "Assuming Part D’s limit also covers hospital bills, doctor visits, or noncovered prescriptions.",
+      "Paying cash or using a discount card without asking whether that spending counts toward your Medicare drug plan.",
+      "Stopping or skipping a medication without talking to the prescriber."
     ],
-    takeaway:
-      "A covered Medicare prescription can still be expensive when the medication is high-cost and the plan uses coinsurance. Ask how the drug was processed, whether the cost counts toward the 2026 Part D out-of-pocket limit, whether the Medicare Prescription Payment Plan can spread the cost, and whether lower-cost or assistance options exist before silently skipping the medication.",
+    questionsHeading: "Questions to ask before paying for an expensive prescription",
+    questionsToAsk: [
+      "Is this medication covered by my Part D plan, and was the claim processed through that plan?",
+      "How much have I accumulated toward my annual drug out-of-pocket cap?",
+      "Does my deductible apply to this drug, and what copay or coinsurance do I owe?",
+      "Could Extra Help, a coverage exception, a clinically appropriate alternative, or the Medicare Prescription Payment Plan help?"
+    ],
+    takeaway: "In 2027, the maximum Part D deductible is $700, included within the $2,400 annual covered-drug spending cap. Reaching the cap early can eliminate additional cost sharing for covered prescriptions through December. If the first fill is unaffordable, ask your plan about payment arrangements or assistance before skipping medication.",
     sources: [
+      {
+        name: "Centers for Medicare & Medicaid Services",
+        pageTitle: "Final CY 2027 Medicare Advantage and Part D Rate Announcement, Attachment V, Tables V-2 and V-6",
+        url: "https://www.cms.gov/files/document/2027-announcement.pdf",
+        note: "Final 2026 and 2027 Part D standard benefit amounts and standard 25% initial coverage cost sharing."
+      },
       {
         name: "Medicare.gov",
         pageTitle: "How much does Medicare drug coverage cost?",
         url: "https://www.medicare.gov/health-drug-plans/part-d/basics/costs",
-        note: "Official Medicare explanation of Part D premiums, deductibles, copays, coinsurance, coverage stages, the 2026 $2,100 out-of-pocket threshold, and EOBs."
+        note: "Official explanation of 2026 and 2027 deductibles, drug caps, covered-drug stages, premiums, and explanation of benefits."
       },
       {
         name: "Medicare.gov",
-        pageTitle: "What's the Medicare Prescription Payment Plan?",
+        pageTitle: "Medicare & You 2027, Section 6",
+        url: "https://www.medicare.gov/publications/10050-medicare-and-you.pdf",
+        note: "2027 covered drug costs, Part D annual cap, and prescription payment plan."
+      },
+      {
+        name: "Medicare.gov",
+        pageTitle: "What’s the Medicare Prescription Payment Plan?",
         url: "https://www.medicare.gov/prescription-payment-plan",
-        note: "Official Medicare explanation that the payment plan spreads covered drug out-of-pocket costs across the calendar year but does not lower total drug costs."
+        note: "Optional monthly billing arrangement for covered drug costs, not a cost reduction."
       },
       {
         name: "Medicare.gov",
         pageTitle: "Help with drug costs",
         url: "https://www.medicare.gov/basics/costs/help/drug-costs",
-        note: "Official Medicare guidance on Extra Help, other ways to lower prescription costs, and questions to ask when drug costs seem wrong."
+        note: "Extra Help and other assistance options."
       }
     ]
   },

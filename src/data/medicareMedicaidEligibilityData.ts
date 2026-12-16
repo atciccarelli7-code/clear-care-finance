@@ -83,6 +83,12 @@ export const OFFICIAL_ELIGIBILITY_SOURCES = {
     effectiveDate: "Current federal and state framework",
     lastReviewed: ELIGIBILITY_LAST_REVIEWED,
   },
+  ncAbdLimits: { id: "ncAbdLimits", title: "NC Medicaid: MA-2252 non-MAGI income and resource limits", url: "https://policies.ncdhhs.gov/wp-content/uploads/MA-2252-Non-MAGI-Income.pdf", effectiveDate: "April 1, 2026", lastReviewed: "2026-12-16" },
+  ncAbdPolicy: { id: "ncAbdPolicy", title: "NC Medicaid: Basic eligibility requirements", url: "https://policies.ncdhhs.gov/document/2026-basic-medicaid-eligibility-requirements/", effectiveDate: "April 2026", lastReviewed: "2026-12-16" },
+  scEligibility: { id: "scEligibility", title: "SC Healthy Connections: Program eligibility and income limits", url: "https://scdhhs.gov/members/program-eligibility-and-income-limits", effectiveDate: "2026 program schedules", lastReviewed: "2026-12-16" },
+  vaAbd: { id: "vaAbd", title: "CoverVA: Aged, blind or disabled Medicaid", url: "https://coverva.dmas.virginia.gov/learn/coverage-for-adults/medicaid-for-persons-who-are-aged-blind-or-disabled-abd/", effectiveDate: "January 13, 2026", lastReviewed: "2026-12-16" },
+  vaAbdFlyer: { id: "vaAbdFlyer", title: "CoverVA: 2026 ABD income and resource flyer", url: "https://coverva.dmas.virginia.gov/media/u0ueqohz/abd-flyer-2026-en-final.pdf", effectiveDate: "2026 schedule", lastReviewed: "2026-12-16" },
+  vaEligibilityManual: { id: "vaEligibilityManual", title: "Virginia DMAS eligibility manual (M08, M11, M13, M14)", url: "https://dmas.virginia.gov/for-applicants/eligibility-guidance/eligibility-manual/", effectiveDate: "Current policy manual", lastReviewed: "2026-12-16" },
   ncMagi: {
     id: "ncMagi",
     title: "NC Medicaid: MA-3321 income limits",

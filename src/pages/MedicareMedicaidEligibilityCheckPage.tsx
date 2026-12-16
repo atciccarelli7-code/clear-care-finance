@@ -35,6 +35,7 @@ import {
   type EligibilityAnswers,
   type EligibilityScreeningResult,
   canCompareMagi,
+  canCompareStateAbd,
   magiIncomeSources,
   sumMagiIncome,
   type IncomePeriod,
@@ -64,6 +65,7 @@ type StepId =
   | "dual"
   | "msp-unit"
   | "msp-income"
+  | "abd-finances"
   | "results";
 
 type Choice<T extends string> = {
@@ -168,6 +170,7 @@ export const buildEligibilitySteps = (answers: EligibilityAnswers): StepId[] => 
   if (answers.disability === "yes" && answers.alreadyMedicare !== "yes") steps.push("qdwi");
   steps.push("long-term-care");
   if (answers.longTermCare === "yes") steps.push("careSetting");
+  if (canCompareStateAbd(answers)) steps.push("abd-finances");
   if (hasPossibleMedicareSignal(answers)) {
     if (answers.alreadyMedicare !== "yes") steps.push("dual");
     if (answers.alreadyMedicare === "yes" || answers.dualHelp === "yes" || answers.dualHelp === "not-sure") {
@@ -194,6 +197,8 @@ const isStepComplete = (step: StepId, answers: EligibilityAnswers) => {
     case "msp-income":
       return [answers.monthlyMspIncome, answers.mspResources, answers.extraHelpAnnualIncome, answers.extraHelpResources]
         .every((value) => value === null || Number.isFinite(value) && value >= 0);
+    case "abd-finances":
+      return [answers.abdMonthlyIncome, answers.abdResources].every((value) => value === null || Number.isFinite(value) && value >= 0);
     case "workRecord": case "ssi": case "qdwi": case "careSetting":
       return Boolean(answers[step]);
     case "claimedBy": case "parentException": case "files": case "spouseCounts": case "otherPregnancy":
@@ -243,6 +248,7 @@ const stepTitles: Record<StepId, string> = {
   expectedBabies: "How many babies is the person expecting?",
   otherPregnancy: "Is anyone else in the group expecting a baby?",
   "msp-income": "What income or savings can you estimate?",
+  "abd-finances": "Can you estimate income and savings for aged or disability Medicaid?",
   workRecord: "Did the person or their spouse pay Medicare taxes for about 10 years?",
   ssi: "Does the person receive Supplemental Security Income (SSI)?",
   qdwi: "Did the person lose disability benefits and free Medicare Part A after going back to work?",
@@ -271,6 +277,7 @@ const questionHelp: Partial<Record<StepId, string>> = {
   parentsAndSiblings: "Count parents, stepparents and siblings under 19 who live with the applicant. Include half siblings and step siblings. Enter 0 if none.",
   otherPregnancy: "Another pregnancy in this group can change the household count depending on the state. If yes or not sure, we will refer you to the state for an accurate count.",
   "msp-income": "Use amounts for the person or couple you selected. Every field is optional. A state or Social Security may count income and savings differently.",
+  "abd-finances": "This is a separate state Medicaid category. Each field is optional. Leave anything uncertain blank rather than guessing.",
   workRecord: "This can help tell whether hospital insurance (Part A) comes with a monthly bill. Social Security checks the actual work record.",
   ssi: "SSI helps people who have little income and live with a disability, are blind, or are at least 65. It is a different payment from Social Security Disability Insurance (SSDI).",
   qdwi: "Some people who return to work can get help paying for hospital insurance (Part A).",
@@ -680,6 +687,21 @@ const StepContent = ({
           <AmountField label="Yearly income for prescription cost help" value={answers.extraHelpAnnualIncome} onChange={(value) => updateAnswer("extraHelpAnnualIncome", value)} />
           <AmountField label="Savings and investments for prescription cost help" value={answers.extraHelpResources} onChange={(value) => updateAnswer("extraHelpResources", value)} />
         </details>
+      </div>;
+    case "abd-finances":
+      return <div className="max-w-xl space-y-4">
+        <p className="text-sm font-semibold">Does the person live with their spouse?</p>
+        <ChoiceGroup name="abd-unit" choices={[
+          {value: "individual", label: "No, they are single or their spouse lives elsewhere"},
+          {value: "couple", label: "Yes, they live with their spouse"},
+          {value: "not-sure", label: "Not sure"},
+        ]} value={answers.abdUnit} onChange={(value) => { updateAnswer("abdUnit", value); updateAnswer("abdMonthlyIncome", null); updateAnswer("abdResources", null); }} />
+        {(answers.abdUnit === "individual" || answers.abdUnit === "couple") && <>
+          <p className="text-sm text-muted-foreground">Include both spouses' amounts if they live together. Start with monthly income before deductions, including Social Security, pensions and wages. The state may exclude some income.</p>
+          <AmountField label="Total monthly income before deductions" value={answers.abdMonthlyIncome} onChange={(value) => updateAnswer("abdMonthlyIncome", value)} />
+          <AmountField label="Estimated countable savings and property" value={answers.abdResources} onChange={(value) => updateAnswer("abdResources", value)} />
+          <p className="text-sm text-muted-foreground">Consider bank accounts, investments and other property. Some assets, such as a home or vehicle, may be exempt. Leave this blank if you are unsure which assets count.</p>
+        </>}
       </div>;
     case "ssdi":
       return <ChoiceGroup name="ssdi" choices={YES_NO_NOT_SURE} value={answers.ssdi} onChange={(value) => updateAnswer("ssdi", value)} />;

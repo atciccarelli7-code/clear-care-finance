@@ -557,3 +557,8 @@ This ledger records the outcome and reusable learning from material assignments.
 - Expanded the existing client-only route from NC/VA numerical screening to 51 child/pregnancy jurisdictions and 43 adult coverage jurisdictions; eight non-expansion states retain category referral and contextual caregiver benchmarks.
 - Central 2026 state survey registry, federal poverty guidelines and regional Medicare cost-help thresholds now have source references and a January 1, 2027 review gate. Complex non-MAGI and LTSS determination remains an official handoff.
 - Source and release record: [Nationwide Medicaid work packet](../work-packets/2026-12-16-nationwide-medicaid.md). Reassess at policy annual rollover or state rule change, not by adding unsupported exact comparisons.
+
+### 2026-12-16 - Primary state Medicaid policy layer (first increment)
+
+- Added NC, SC and VA ordinary community ABD income/resource standards with optional private estimates, state-specific LTSS guidance, NC SSI referral and SC caretaker policy examples.
+- [Evidence, gaps and next-state protocol](../work-packets/2026-12-16-state-medicaid-policy-layer.md). High-risk; no full legal eligibility decision. Recheck January 1, 2027.

@@ -1,3 +1,4 @@
+import { nationalScreenSources } from "./nationwideMagiRules";
 import { vaMagiRules } from "@/lib/coverageNavigatorRules";
 import { ncApplicationUrl, ncHomeCareUrl, ncMagiRules, ncWorkPolicyUrl } from "./northCarolinaCoverageRules";
 
@@ -196,6 +197,15 @@ export const OFFICIAL_ELIGIBILITY_SOURCES = {
     effectiveDate: "Current federal guidance",
     lastReviewed: "2026-12-04",
   },
+  nationalPoverty: { id: "nationalPoverty", title: "CMS: 2026 federal poverty guidelines and Medicare Savings Program standards", url: nationalScreenSources.poverty, effectiveDate: "2026", lastReviewed: "2026-12-16" },
+  nationalChildren: { id: "nationalChildren", title: "KFF and Georgetown CCF: state officials’ child Medicaid and CHIP survey", url: nationalScreenSources.children, effectiveDate: "January 2026 survey", lastReviewed: "2026-12-16" },
+  nationalPregnancy: { id: "nationalPregnancy", title: "KFF and Georgetown CCF: state officials’ pregnancy Medicaid and CHIP survey", url: nationalScreenSources.pregnancy, effectiveDate: "January 2026 survey", lastReviewed: "2026-12-16" },
+  nationalAdults: { id: "nationalAdults", title: "KFF and Georgetown CCF: state officials’ adult Medicaid survey", url: nationalScreenSources.adults, effectiveDate: "January 2026 survey", lastReviewed: "2026-12-16" },
+  georgiaPathways: { id: "georgiaPathways", title: "Georgia: Pathways eligibility FAQ", url: nationalScreenSources.georgia, effectiveDate: "2026", lastReviewed: "2026-12-16" },
+  wisconsinBadgerCare: { id: "wisconsinBadgerCare", title: "Wisconsin: BadgerCare Plus income guidelines", url: nationalScreenSources.wisconsin, effectiveDate: "February 2026", lastReviewed: "2026-12-16" },
+  communityEngagement: { id: "communityEngagement", title: "CMS: Community engagement rules", url: nationalScreenSources.communityEngagement, effectiveDate: "2027 transition", lastReviewed: "2026-12-16" },
+  basicHealth: { id: "basicHealth", title: "CMS: Basic Health Program", url: nationalScreenSources.basicHealth, effectiveDate: "Current federal guidance", lastReviewed: "2026-12-16" },
+  regionalExtraHelp: { id: "regionalExtraHelp", title: "Medicare: 2026 regional Extra Help amounts", url: nationalScreenSources.extraHelp, effectiveDate: "2026", lastReviewed: "2026-12-16" },
 } satisfies Record<string, OfficialSource>;
 
 export const FEDERAL_ELIGIBILITY_RULES = {
@@ -289,7 +299,7 @@ export const STATE_MEDICAID_LINKS: StateMedicaidLink[] = [
   { code: "NV", name: "Nevada", agencyName: "Nevada Medicaid", officialUrl: "https://www.dss.nv.gov/programs/Medicaid/apply-for-assistance/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: "2026-12-06" },
   { code: "NH", name: "New Hampshire", agencyName: "New Hampshire Medicaid", officialUrl: "https://www.dhhs.nh.gov/programs-services/medicaid", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "NJ", name: "New Jersey", agencyName: "NJ FamilyCare", officialUrl: "https://www.njfamilycare.org/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
-  { code: "NM", name: "New Mexico", agencyName: "New Mexico Medicaid", officialUrl: "https://www.hsd.state.nm.us/lookingforassistance/apply-for-benefits/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: "2026-12-06" },
+  { code: "NM", name: "New Mexico", agencyName: "New Mexico Health Care Authority", officialUrl: "https://yes.nm.gov/nmhr/s/yesnm-how-to-apply?language=en_US", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: "2026-12-16" },
   { code: "NY", name: "New York", agencyName: "New York State Medicaid", officialUrl: "https://www.health.ny.gov/health_care/medicaid/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "NC", name: "North Carolina", agencyName: "NC Medicaid", officialUrl: "https://medicaid.ncdhhs.gov/", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },
   { code: "ND", name: "North Dakota", agencyName: "North Dakota Medicaid", officialUrl: "https://www.hhs.nd.gov/healthcare/medicaid", directorySourceUrl: STATE_DIRECTORY_SOURCE, lastReviewed: ELIGIBILITY_LAST_REVIEWED },

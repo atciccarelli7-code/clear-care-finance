@@ -157,7 +157,7 @@ export const buildEligibilitySteps = (answers: EligibilityAnswers): StepId[] => 
         }
         if (answers.pregnancy === "yes") steps.push("expectedBabies");
         const known = estimateMagiHousehold(household, answers.age, answers.pregnancy, answers.state, false);
-        if (known && answers.state === "NC" && known.people > 1) steps.push("otherPregnancy");
+        if (known && answers.state !== "VA" && known.people > 1) steps.push("otherPregnancy");
         if (estimateMagiHousehold(household, answers.age, answers.pregnancy, answers.state)) steps.push("income");
       }
     }
@@ -170,8 +170,7 @@ export const buildEligibilitySteps = (answers: EligibilityAnswers): StepId[] => 
   if (answers.longTermCare === "yes") steps.push("careSetting");
   if (hasPossibleMedicareSignal(answers)) {
     if (answers.alreadyMedicare !== "yes") steps.push("dual");
-    if ((answers.alreadyMedicare === "yes" || answers.dualHelp === "yes" || answers.dualHelp === "not-sure") &&
-      answers.state !== "AK" && answers.state !== "HI") {
+    if (answers.alreadyMedicare === "yes" || answers.dualHelp === "yes" || answers.dualHelp === "not-sure") {
       steps.push("msp-unit");
       if (answers.mspApplicationUnit === "individual" || answers.mspApplicationUnit === "married-couple") steps.push("msp-income");
     }
@@ -270,7 +269,7 @@ const questionHelp: Partial<Record<StepId, string>> = {
   files: "Say Yes if they plan to send their own federal tax return to the IRS, even if someone prepares it for them or they file jointly with a spouse. Medicaid asks because the answer helps decide whose income to count.",
   childrenAtHome: "Count biological, adopted and stepchildren under 19 who live with the person. Enter 0 if none.",
   parentsAndSiblings: "Count parents, stepparents and siblings under 19 who live with the applicant. Include half siblings and step siblings. Enter 0 if none.",
-  otherPregnancy: "In North Carolina, another pregnancy in this group can change the count. The state can check this with you.",
+  otherPregnancy: "Another pregnancy in this group can change the household count depending on the state. If yes or not sure, we will refer you to the state for an accurate count.",
   "msp-income": "Use amounts for the person or couple you selected. Every field is optional. A state or Social Security may count income and savings differently.",
   workRecord: "This can help tell whether hospital insurance (Part A) comes with a monthly bill. Social Security checks the actual work record.",
   ssi: "SSI helps people who have little income and live with a disability, are blind, or are at least 65. It is a different payment from Social Security Disability Insurance (SSDI).",
@@ -306,7 +305,7 @@ const MedicareMedicaidEligibilityCheckPage = () => {
 
   useSeo({
     title: "Coverage Navigator | Medicare and Medicaid Eligibility Check",
-    description: "Check Medicare, Medicaid, and help paying Medicare costs. Get a private income estimate for selected North Carolina or Virginia pathways and find where to apply.",
+    description: "Check Medicare, Medicaid, and help paying Medicare costs. Get a private Medicaid income estimate for common coverage pathways nationwide and find where to apply.",
     canonicalPath: "/tools/medicare-medicaid-eligibility-check",
   });
 
@@ -391,7 +390,7 @@ const MedicareMedicaidEligibilityCheckPage = () => {
             Medicare, Social Security, and state agencies make official decisions. Apply if you want a determination, even if an estimate comes in above a screening amount.
           </SafetyNote>
           <SafetyNote icon={<Info className="h-5 w-5" />} title="Rules change">
-            Medicare pathways cover all 50 states and DC. Adult, child, and pregnancy pathways in North Carolina and Virginia include an income comparison. All states have an official Medicaid contact in the results.
+            All 50 states and DC are supported. Get 2026 income estimates for common adult, child, and pregnancy coverage pathways where applicable, plus your official state contact. These are approximate screens, not eligibility determinations. Some categories require state review. When a scheduled review is overdue, numerical estimates are withheld until the rules are updated.
           </SafetyNote>
           <SafetyNote icon={<FileText className="h-5 w-5" />} title="Answers stay on this device">
             Answers stay in this tab and clear when you restart or reload. No account is required. You can choose whether to print a personalized result.
@@ -533,8 +532,8 @@ const MedicareMedicaidEligibilityCheckPage = () => {
           <div className="flex items-start gap-3">
             <ShieldCheck className="mt-1 h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
             <div>
-              <h2 id="sources-title" className="font-display text-2xl font-bold">Primary sources and review dates</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Eligibility logic uses only Medicare.gov, SSA.gov, Medicaid.gov, CMS/HHS, and official state agencies.</p>
+              <h2 id="sources-title" className="font-display text-2xl font-bold">Sources and review dates</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Estimates use Medicare.gov, SSA.gov, CMS/HHS, state agencies, and the January 2026 KFF/Georgetown survey of state Medicaid and CHIP officials. The state determines actual eligibility.</p>
             </div>
           </div>
           <div className="mt-6 grid gap-3 md:grid-cols-2">
@@ -701,7 +700,7 @@ const StepContent = ({
       return <ChoiceGroup name="condition" choices={MEDICARE_CONDITIONS} value={answers.condition} onChange={(value) => updateAnswer("condition", value)} />;
     case "income": {
       const estimate = estimateMagiHousehold(answers.household, answers.age, answers.pregnancy, answers.state);
-      const monthlyOnly = answers.state === "VA";
+      const monthlyOnly = answers.state !== "NC";
       return (
         <div className="max-w-2xl space-y-5">
           {estimate && <p className="rounded-xl bg-muted p-4 text-sm"><strong>We count {estimate.size}:</strong> {estimate.reasons.join(", ")}. Use Back to change this.</p>}
@@ -963,7 +962,7 @@ function IncomeComparisonView({ comparison }: { comparison: NonNullable<PathwayC
     <figcaption>Monthly estimate for a household of {comparison.householdSize}</figcaption>
     {[
       { name: "Your estimate", value: comparison.income, color: "bg-primary" },
-      { name: "Published screening amount", value: comparison.limit, color: "bg-muted-foreground" },
+      { name: comparison.estimated ? "Estimated screening amount" : "Published screening amount", value: comparison.limit, color: "bg-muted-foreground" },
     ].map(({ name, value, color }) => <div key={name}>
       <div className="flex flex-wrap justify-between gap-x-3"><span>{name}</span><strong>{amountLabel.format(value)}</strong></div>
       <div className="mt-1 h-2 rounded-full bg-border" aria-hidden="true">

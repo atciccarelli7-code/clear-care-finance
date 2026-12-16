@@ -551,3 +551,9 @@ This ledger records the outcome and reusable learning from material assignments.
 - Trace an up-front payment to its billing account, check the first night at home and consider the actual entrance to a home after rehab. These are illustrative scenarios.
 - The coverage navigator previously fetched external fonts even on a fresh visit. Both families now ship with the site. Verify the navigator with analytics consent enabled.
 - A year selection made before hydration could leave the Medicare timeline showing the prior rates. Test rapid interaction on a direct page load in both viewport sizes.
+
+### 2026-12-16 — Nationwide Coverage Navigator expansion
+
+- Expanded the existing client-only route from NC/VA numerical screening to 51 child/pregnancy jurisdictions and 43 adult coverage jurisdictions; eight non-expansion states retain category referral and contextual caregiver benchmarks.
+- Central 2026 state survey registry, federal poverty guidelines and regional Medicare cost-help thresholds now have source references and a January 1, 2027 review gate. Complex non-MAGI and LTSS determination remains an official handoff.
+- Source and release record: [Nationwide Medicaid work packet](../work-packets/2026-12-16-nationwide-medicaid.md). Reassess at policy annual rollover or state rule change, not by adding unsupported exact comparisons.

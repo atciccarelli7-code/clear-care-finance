@@ -1,3 +1,5 @@
+import { adultScreenPercent, caretakerFamilyOfThree, nationalMagiWindow, povertyGuideline2026 } from "@/data/nationwideMagiRules";
+import { screenNationalMagiIncome } from "@/lib/nationwideMagiScreen";
 import { ncMagiRules } from "@/data/northCarolinaCoverageRules";
 import { emptyHousehold, estimateMagiHousehold, type HouseholdAnswers } from "@/lib/coverageHousehold";
 import {
@@ -167,15 +169,17 @@ export const screenMedicareSavingsProgramIncome = (
   monthlyIncome: number | null,
   applicationUnit: MspApplicationUnit | "",
   asOf = localPolicyDate(),
+  state?: StateCode,
 ): MspIncomeScreen => {
   if (asOf < federalMspWindow.from || asOf >= federalMspWindow.reviewBefore ||
       monthlyIncome === null || !Number.isFinite(monthlyIncome) || monthlyIncome < 0 || applicationUnit === "" || applicationUnit === "not-sure") {
     return { tier: "not-screened", monthlyIncome, monthlyLimit: null, applicationUnit: null };
   }
 
-  const limits = applicationUnit === "individual"
-    ? FEDERAL_ELIGIBILITY_RULES.medicareSavingsPrograms2026.individual
-    : FEDERAL_ELIGIBILITY_RULES.medicareSavingsPrograms2026.marriedCouple;
+  const individual = applicationUnit === "individual";
+  const limits = state === "AK" ? { qmbMonthlyIncome: individual ? 1683 : 2275, slmbMonthlyIncome: individual ? 2015 : 2725, qiMonthlyIncome: individual ? 2265 : 3064 }
+    : state === "HI" ? { qmbMonthlyIncome: individual ? 1550 : 2095, slmbMonthlyIncome: individual ? 1856 : 2509, qiMonthlyIncome: individual ? 2086 : 2821 }
+    : individual ? FEDERAL_ELIGIBILITY_RULES.medicareSavingsPrograms2026.individual : FEDERAL_ELIGIBILITY_RULES.medicareSavingsPrograms2026.marriedCouple;
 
   if (monthlyIncome <= limits.qmbMonthlyIncome) {
     return { tier: "qmb", monthlyIncome, monthlyLimit: limits.qmbMonthlyIncome, applicationUnit };
@@ -193,7 +197,7 @@ export const screenMedicareSavingsProgramIncome = (
 export function canCompareMagi(answers: EligibilityAnswers) {
   const { age, alreadyMedicare, pregnancy, state } = answers;
   const adult = age !== null && age >= 19 && age < 65 && alreadyMedicare === "no" && pregnancy !== "yes";
-  return (state === "NC" || state === "VA") && (pregnancy === "yes" || adult || (age !== null && age < 19));
+  return Boolean(state) && !answers.ageNotSure && (pregnancy === "yes" || (adult && state !== "" && adultScreenPercent(state) !== null) || (age !== null && age < 19));
 }
 
 function magiMonthlyIncome(answers: EligibilityAnswers) {
@@ -211,11 +215,13 @@ function isKnownAmount(value: number | null): value is number {
 
 export function screenExtraHelp(answers: EligibilityAnswers, asOf: string) {
   const rule = FEDERAL_ELIGIBILITY_RULES.extraHelp2026;
-  if (!answers.state || ["AK", "HI"].includes(answers.state) || asOf < rule.effectiveFrom || asOf >= rule.reviewBefore ||
+  if (!answers.state || asOf < rule.effectiveFrom || asOf >= rule.reviewBefore ||
     (answers.mspApplicationUnit !== "individual" && answers.mspApplicationUnit !== "married-couple") ||
     !isKnownAmount(answers.extraHelpAnnualIncome) || !isKnownAmount(answers.extraHelpResources)) return "unknown";
   const limits = answers.mspApplicationUnit === "married-couple" ? rule.marriedCouple : rule.individual;
-  return answers.extraHelpAnnualIncome <= limits.income && answers.extraHelpResources <= limits.resources ? "within" : "above";
+  const incomeLimit = answers.state === "AK" ? (answers.mspApplicationUnit === "married-couple" ? 40575 : 29925)
+    : answers.state === "HI" ? (answers.mspApplicationUnit === "married-couple" ? 37335 : 27540) : limits.income;
+  return answers.extraHelpAnnualIncome <= incomeLimit && answers.extraHelpResources <= limits.resources ? "within" : "above";
 }
 
 const medicarePathIsCurrentOrPotential = (card: PathwayCard) =>
@@ -489,21 +495,23 @@ export const evaluateMedicareMedicaidEligibility = (
     const household = estimateMagiHousehold(answers.household, age, answers.pregnancy, state.code);
     const amount = magiMonthlyIncome(answers);
     const isNc = state.code === "NC";
-    const place = isNc ? "NC" : "Virginia";
+    const isVa = state.code === "VA";
+    const place = isNc ? "NC" : state.name;
     const paths: [NcMagiPath, string, boolean][] = [
-      ["expansion", place + " adult Medicaid expansion", age !== null && age >= 19 && age < 65 && answers.alreadyMedicare === "no" && answers.pregnancy !== "yes"],
-      ["pregnancy", isNc ? "NC pregnancy Medicaid" : "Virginia pregnancy Medicaid or FAMIS", answers.pregnancy === "yes"],
-      ["child", isNc ? "NC child Medicaid or CHIP" : "Virginia child Medicaid or FAMIS", age !== null && age < 19],
+      ["expansion", state.code === "WI" ? "Wisconsin BadgerCare Plus adult coverage" : state.code === "GA" ? "Georgia Pathways to Coverage" : place + " adult Medicaid expansion", age !== null && age >= 19 && age < 65 && answers.alreadyMedicare === "no" && answers.pregnancy !== "yes" && adultScreenPercent(state.code) !== null],
+      ["pregnancy", isNc ? "NC pregnancy Medicaid" : isVa ? "Virginia pregnancy Medicaid or FAMIS" : place + " pregnancy Medicaid or CHIP", answers.pregnancy === "yes"],
+      ["child", isNc ? "NC child Medicaid or CHIP" : isVa ? "Virginia child Medicaid or FAMIS" : place + " child Medicaid or CHIP", age !== null && age < 19],
     ];
 
     for (const [path, program, applies] of paths) {
       if (!applies) continue;
       const comparison = isNc
         ? screenNcMagiIncome(path, household?.size ?? null, amount, asOf)
-        : screenVaMagiIncome(path, household?.size ?? null, amount, asOf);
+        : isVa ? screenVaMagiIncome(path, household?.size ?? null, amount, asOf)
+        : screenNationalMagiIncome(state.code, path, age, household?.size ?? null, amount, asOf);
       medicaid.unshift({
         id: `${state.code.toLowerCase()}-${path}-income`,
-        label: comparison.status === "within" ? "Within the published income screen" : comparison.status === "above" ? "Above this income screen" : "Official review recommended",
+        label: comparison.status === "within" ? (isNc || isVa ? "Within the published income screen" : "Within the estimated income guideline") : comparison.status === "above" ? "Above this income screen" : "Official review recommended",
         title: program,
         benefit: path === "expansion" && isNc
           ? "Doctor visits, hospital care, prescriptions, mental health care and dental care. Ask the plan about specific services."
@@ -513,23 +521,29 @@ export const evaluateMedicareMedicaidEligibility = (
           household ? `Estimated count: ${household.size}. We included ${household.reasons.join(", ")}. Use Back to change the answers.`
             : "We could not reliably work out who the state would count from these answers.",
           comparison.status === "unknown"
-            ? "This comparison needs a current rule, a supported family size, and a usable current-month income estimate."
+            ? "We cannot use an outdated schedule, uncertain household count or missing income. Ask the state for its current rules."
             : isNc ? "The comparison uses the state manual's monthly standard and conditional five-percentage-point income allowance."
-              : "The comparison uses CoverVA's published monthly amounts, which already include the five-percentage-point income allowance.",
+              : isVa ? "The comparison uses CoverVA's published monthly amounts, which already include the five-percentage-point income allowance."
+              : "This is an approximate monthly guideline using 2026 federal poverty levels and the January 2026 state Medicaid/CHIP survey. It includes any applicable five-point income allowance; state rounding and later policy changes may differ.",
         ],
         verify: [
           "Ask the state to confirm who counts, what income counts, residency and other requirements. Apply for a decision even if your estimate is above this amount.",
           ...(path === "expansion" ? ["For 2027 coverage, ask about the state’s work or community activity rules, exemptions, and start date. This income comparison does not check those rules."] : []),
           ...(path === "child" && isNc ? ["The comparison uses the upper child coverage amount. The state may use a lower Medicaid limit for the child's age and check CHIP separately."] : []),
-          ...(!isNc && path !== "expansion" && comparison.status !== "unknown" ? [
+          ...(isVa && path !== "expansion" && comparison.status !== "unknown" ? [
             comparison.income <= vaMagiRules.childAndPregnancyMedicaid[comparison.householdSize - 1]
               ? "The estimate is also within the lower Medicaid income amount."
               : "The estimate is above the lower Medicaid amount. Ask CoverVA about FAMIS, which has a separate, higher amount and its own requirements.",
           ] : []),
-          ...(path === "pregnancy" ? ["Tell the state how many babies the applicant is expecting so it can confirm the count."] : []),
+          ...(path === "pregnancy" ? ["Tell the state how many babies the applicant is expecting so it can confirm the count. Ask about other pregnancy and postpartum coverage, including state-specific CHIP pregnancy options."] : []),
+          ...(!isNc && !isVa && path === "child" ? ["This is the upper guideline for the child’s age across Medicaid and CHIP. CHIP-funded coverage can require the child to be uninsured; the state checks which program applies."] : []),
+          ...(state.code === "GA" && path === "expansion" ? ["Georgia has not adopted full ACA expansion. Pathways has additional conditions, including qualifying activities. Ask about current rules and other Medicaid categories."] : []),
+          ...(state.code === "WI" && path === "expansion" ? ["BadgerCare Plus is Wisconsin’s adult coverage pathway; Wisconsin has not adopted full ACA expansion."] : []),
+          ...(["DC", "MN", "NY", "OR"].includes(state.code) && path === "expansion" ? ["Ask the state about its Basic Health Program if you are above the Medicaid income guideline."] : []),
         ],
         sourceIds: isNc ? [OFFICIAL_ELIGIBILITY_SOURCES.ncMagi.id, OFFICIAL_ELIGIBILITY_SOURCES.ncMagiMethod.id, OFFICIAL_ELIGIBILITY_SOURCES.magiIncome.id, ...(path === "expansion" ? [OFFICIAL_ELIGIBILITY_SOURCES.ncWork.id, OFFICIAL_ELIGIBILITY_SOURCES.ncExpansionBenefits.id] : [])]
-          : [OFFICIAL_ELIGIBILITY_SOURCES[path === "expansion" ? "vaAdult" : path === "child" ? "vaChild" : "vaPregnancy"].id, OFFICIAL_ELIGIBILITY_SOURCES.vaMagi.id, OFFICIAL_ELIGIBILITY_SOURCES.magiIncome.id],
+          : isVa ? [OFFICIAL_ELIGIBILITY_SOURCES[path === "expansion" ? "vaAdult" : path === "child" ? "vaChild" : "vaPregnancy"].id, OFFICIAL_ELIGIBILITY_SOURCES.vaMagi.id, OFFICIAL_ELIGIBILITY_SOURCES.magiIncome.id]
+          : ["nationalPoverty", path === "expansion" ? "nationalAdults" : path === "child" ? "nationalChildren" : "nationalPregnancy", "magiIncome", ...(path === "expansion" ? ["stateExpansion", "communityEngagement"] : []), ...(state.code === "GA" ? ["georgiaPathways"] : []), ...(state.code === "WI" ? ["wisconsinBadgerCare"] : []), ...(["DC", "MN", "NY", "OR"].includes(state.code) ? ["basicHealth"] : [])],
       });
     }
   } else if (state && state.code !== "NC") {
@@ -537,9 +551,25 @@ export const evaluateMedicareMedicaidEligibility = (
       id: "state-referral-only",
       label: "Official review recommended",
       title: `${state.name} Medicaid rules need state review`,
-      why: ["This tool has no verified income comparison for your state and coverage category."],
+      why: ["This tool has no numerical income comparison for this coverage category. Other Medicaid pathways may still apply."],
       verify: ["Ask the official state agency about every category that applies, including children's coverage and disability-related Medicaid."],
       sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id],
+    });
+  }
+
+  if (state && age !== null && age >= 19 && age < 65 && answers.alreadyMedicare === "no" &&
+      answers.childrenInHousehold === "yes" && state.code in caretakerFamilyOfThree) {
+    const percent = caretakerFamilyOfThree[state.code as keyof typeof caretakerFamilyOfThree];
+    const current = asOf >= nationalMagiWindow.from && asOf < nationalMagiWindow.reviewBefore;
+    medicaid.push({
+      id: "state-parent-caretaker",
+      title: state.name + " parent or caretaker Medicaid",
+      label: "Ask about a family caregiver pathway",
+      benefit: medicalCoverageBenefit,
+      why: [current ? `For context only, the January 2026 survey reported a family-of-three benchmark of about ${percent}% of the poverty guideline (roughly $${Math.round(povertyGuideline2026(state.code, 3) * percent / 1200).toLocaleString()} per month). This is not a personalized cutoff.`
+        : "A parent or caretaker may qualify under a separate category."],
+      verify: ["Ask the state whether the applicant is a qualifying parent or caretaker relative and which dollar income standard applies to their household. The survey benchmark cannot be extrapolated to different household sizes."],
+      sourceIds: ["nationalAdults", "nationalPoverty", "medicaidStateContacts"],
     });
   }
 
@@ -558,8 +588,7 @@ export const evaluateMedicareMedicaidEligibility = (
   const dualRequested = answers.dualHelp === "yes" || answers.dualHelp === "not-sure";
 
   if (state && (hasMedicareSignal || (dualRequested && answers.alreadyMedicare === "not-sure")) && (dualRequested || answers.alreadyMedicare === "yes")) {
-    const mspIncome = ["AK", "HI"].includes(state.code) ? null : answers.monthlyMspIncome;
-    const mspScreen = screenMedicareSavingsProgramIncome(mspIncome, answers.mspApplicationUnit, asOf);
+    const mspScreen = screenMedicareSavingsProgramIncome(answers.monthlyMspIncome, answers.mspApplicationUnit, asOf, state.code);
     sourceIds.add(OFFICIAL_ELIGIBILITY_SOURCES.medicareSavingsPrograms.id);
 
     if (["qmb", "slmb", "qi"].includes(mspScreen.tier)) {
@@ -584,7 +613,7 @@ export const evaluateMedicareMedicaidEligibility = (
           ] : []),
         ],
         verify: ["Apply through the state; the state decides the program and must also review resources and other rules.", "Ask about full Medicaid, QMB, SLMB, QI, Extra Help, and dual-eligible coverage options."],
-        sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicareSavingsPrograms.id, OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id],
+        sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicareSavingsPrograms.id, OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id, "nationalPoverty"],
       });
     } else {
       dual.push({
@@ -598,7 +627,7 @@ export const evaluateMedicareMedicaidEligibility = (
           "Full Medicaid may cover added services. A Medicare Savings Program can help with Medicare costs even without full Medicaid.",
         ],
         verify: ["Ask the state to screen QMB, SLMB, QI, full Medicaid, and any state-specific medically needy pathway. If Part A ended after returning to work while disabled, also ask about QDWI.", "Confirm resource limits and which income exclusions apply."],
-        sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicareSavingsPrograms.id, OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id],
+        sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.medicareSavingsPrograms.id, OFFICIAL_ELIGIBILITY_SOURCES.medicaidStateContacts.id, "nationalPoverty"],
         emphasis: "caution",
       });
     }
@@ -628,7 +657,7 @@ export const evaluateMedicareMedicaidEligibility = (
           : extraHelp === "above" ? ["One or both estimates are above the published 2026 amounts. Exclusions and special rules can change what counts. You can still apply."] : []),
       ],
       verify: ["Use Social Securityâ€™s Extra Help application if you do not receive it automatically. Social Security applies its own income and resource rules."],
-      sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.extraHelp.id],
+      sourceIds: [OFFICIAL_ELIGIBILITY_SOURCES.extraHelp.id, "regionalExtraHelp"],
     });
   }
 

@@ -62,10 +62,10 @@ const ROUTE_FRESHNESS: Record<string, ContentFreshnessProps> = {
     reviewScope: "2026 IRS retirement and HSA limits plus plan-document verification boundaries.",
   },
   "/tools/medicare-medicaid-eligibility-check": {
-    lastReviewedAt: "2026-12-06",
+    lastReviewedAt: "2026-12-16",
     nextReviewAt: "2027-01-01",
     timeSensitive: true,
-    reviewScope: "Medicare sign-up, help with Medicare costs, and selected Medicaid income comparisons in North Carolina and Virginia.",
+    reviewScope: "Medicare sign-up, help with Medicare costs, and selected Medicaid income comparisons nationwide.",
   },
   "/tools/prior-authorization-next-step-guide": {
     lastReviewedAt: "2026-07-12",

@@ -352,3 +352,8 @@ Use this structure when a material fact requires ongoing governance:
 
 - The November 18 Search Console snapshot provides the six-page historical baseline. It does not establish current engagement.
 - CMS Part A releases govern the 2026 and 2027 tiers. HealthCare.gov definitions, the CMS EOB guide, and CMS QMB documentation govern the explanatory copy. The commercial model and EOB amounts are fictional. See the [source and validation record](../work-packets/2026-12-01-patient-cost-visuals.md).
+
+### 2026-12-16 — Nationwide eligibility source snapshot
+
+- CMS August 2026 expansion statuses and January 2026 HHS federal poverty/dual-eligible standards; KFF/Georgetown survey of state officials (January 2026); Georgia and Wisconsin state program guidance; Medicare 2026 regional Extra Help amounts. Exact source URLs and review limitations appear in the rule registry, result cards and work packet.
+- Survey is not a December 2026 state-by-state legal audit; current agency rules control. Review by January 1, 2027, earlier on material state policy notices.

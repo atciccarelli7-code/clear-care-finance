@@ -117,7 +117,7 @@ describe("Medicare follow-ups", () => {
   it.each([[18090, "within"], [18090.01, "above"], [null, "unknown"]] as const)("compares Extra Help with $%s in assets", (resources, expected) => {
     const inputs = { ...profile, mspApplicationUnit: "individual", extraHelpAnnualIncome: 23940, extraHelpResources: resources } as const;
     expect(screenExtraHelp(inputs, asOf)).toBe(expected);
-    expect(screenExtraHelp({ ...inputs, state: "AK" }, asOf)).toBe("unknown");
+    expect(screenExtraHelp({ ...inputs, state: "AK" }, asOf)).toBe(expected);
     expect(screenExtraHelp(inputs, "2027-01-01")).toBe("unknown");
   });
   it("shows QDWI as a referral when disability benefits and Part A were lost after return to work", () => {

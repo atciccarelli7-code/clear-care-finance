@@ -1,3 +1,4 @@
+import { nationalScreenSources } from "./nationwideMagiRules";
 import { vaMagiRules } from "@/lib/coverageNavigatorRules";
 import { ncApplicationUrl, ncHomeCareUrl, ncMagiRules, ncWorkPolicyUrl } from "./northCarolinaCoverageRules";
 
@@ -196,6 +197,15 @@ export const OFFICIAL_ELIGIBILITY_SOURCES = {
     effectiveDate: "Current federal guidance",
     lastReviewed: "2026-12-04",
   },
+  nationalPoverty: { id: "nationalPoverty", title: "CMS: 2026 federal poverty guidelines and Medicare Savings Program standards", url: nationalScreenSources.poverty, effectiveDate: "2026", lastReviewed: "2026-12-16" },
+  nationalChildren: { id: "nationalChildren", title: "KFF and Georgetown CCF: state officials’ child Medicaid and CHIP survey", url: nationalScreenSources.children, effectiveDate: "January 2026 survey", lastReviewed: "2026-12-16" },
+  nationalPregnancy: { id: "nationalPregnancy", title: "KFF and Georgetown CCF: state officials’ pregnancy Medicaid and CHIP survey", url: nationalScreenSources.pregnancy, effectiveDate: "January 2026 survey", lastReviewed: "2026-12-16" },
+  nationalAdults: { id: "nationalAdults", title: "KFF and Georgetown CCF: state officials’ adult Medicaid survey", url: nationalScreenSources.adults, effectiveDate: "January 2026 survey", lastReviewed: "2026-12-16" },
+  georgiaPathways: { id: "georgiaPathways", title: "Georgia: Pathways eligibility FAQ", url: nationalScreenSources.georgia, effectiveDate: "2026", lastReviewed: "2026-12-16" },
+  wisconsinBadgerCare: { id: "wisconsinBadgerCare", title: "Wisconsin: BadgerCare Plus income guidelines", url: nationalScreenSources.wisconsin, effectiveDate: "February 2026", lastReviewed: "2026-12-16" },
+  communityEngagement: { id: "communityEngagement", title: "CMS: Community engagement rules", url: nationalScreenSources.communityEngagement, effectiveDate: "2027 transition", lastReviewed: "2026-12-16" },
+  basicHealth: { id: "basicHealth", title: "CMS: Basic Health Program", url: nationalScreenSources.basicHealth, effectiveDate: "Current federal guidance", lastReviewed: "2026-12-16" },
+  regionalExtraHelp: { id: "regionalExtraHelp", title: "Medicare: 2026 regional Extra Help amounts", url: nationalScreenSources.extraHelp, effectiveDate: "2026", lastReviewed: "2026-12-16" },
 } satisfies Record<string, OfficialSource>;
 
 export const FEDERAL_ELIGIBILITY_RULES = {

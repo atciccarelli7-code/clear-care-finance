@@ -41,7 +41,7 @@ export function estimateMagiHousehold(
   const spouse = answers.spouseCounts === "yes" ? 1 : 0;
   const filer = method === "parent" ? 1 : 0;
   const people = 1 + spouse + filer + groupCount + homeRelatives;
-  if (checkOtherPregnancy && state === "NC" && people > 1 && answers.otherPregnancy !== "no") return null;
+  if (checkOtherPregnancy && state !== "VA" && people > 1 && answers.otherPregnancy !== "no") return null;
   const reasons = [
     "the person applying",
     ...(filer ? ["the parent who claims them"] : []),

@@ -330,3 +330,8 @@ This ledger records material strategic, product, technical, editorial, commercia
 
 - Extend the canonical article figures for short educational tasks. Keep the hospital bill anatomy and visit calculator as the more complete next steps. Use the same exact-cent engine for the covered claim example.
 - Review expansion only after testing whether readers understand the bill split, EOB match, or next rehab handoff. Date Medicare rates and recheck them at the next CMS release.
+
+### 2026-12-16 — Nationwide screening methodology
+
+- Use state-specific official schedules where verified, otherwise dated state-official survey benchmarks with HHS poverty guidelines as approximate comparisons. Keep eligibility category and Medicaid-versus-CHIP distinction explicit; never deny based on estimated income.
+- Never extrapolate parent/caretaker fixed-dollar limits, or apply MAGI to aged, disabled or long-term-care programs. Revisit with authoritative state-specific evidence and at annual review expiration.

@@ -18,7 +18,7 @@ export const vaMagiRules = {
 } as const;
 
 export type NcMagiPath = keyof typeof ncMagiRules.rows;
-export type IncomeComparison = { status: "within" | "above"; income: number; limit: number; base: number; householdSize: number } | { status: "unknown" };
+export type IncomeComparison = { status: "within" | "above"; income: number; limit: number; base: number; householdSize: number; estimated?: boolean } | { status: "unknown" };
 
 export function screenNcMagiIncome(path: NcMagiPath, householdSize: number | null, monthlyIncome: number | null, asOf: string): IncomeComparison {
   if (asOf < ncMagiRules.effectiveFrom || asOf >= ncMagiRules.reviewBefore ||

@@ -160,3 +160,36 @@ test("a Medicare beneficiary gets cost and care guidance without a MAGI intervie
   await expect(results.getByText(/waiver slot/)).toBeVisible();
   await expect(results.getByRole("link", { name: /Ask about NC home-based long-term care/ })).toBeVisible();
 });
+
+test("California adult uses the nationwide monthly estimate and official handoff", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-16T18:00:00Z"));
+  await page.goto(path, { waitUntil: "networkidle" });
+  const panel = page.locator("#eligibility-check");
+  const next = async () => panel.getByRole("button", { name: /continue|see possible paths/i }).click();
+  const choose = async (label: string) => {
+    await panel.getByRole("radio", { name: label, exact: true }).check();
+    await next();
+  };
+  await panel.getByLabel("State of residence").selectOption("CA");
+  await next();
+  await panel.getByLabel("Age in years").fill("30");
+  await next();
+  await choose("No"); await choose("No coverage"); await choose("No");
+  await choose("Neither"); await choose("No");
+  await choose("No one will claim the person"); await choose("Yes");
+  await choose("No, they are unmarried or live apart and file separately");
+  await panel.getByLabel("Number of people").fill("0");
+  await next();
+  await expect(panel.getByLabel("Total income per month")).toBeVisible();
+  await panel.getByLabel("Total income per month").fill("1500");
+  await next();
+  await choose("No"); await choose("No"); await choose("No");
+  const results = page.locator("#coverage-personalized-results");
+  await expect(results.getByRole("heading", { name: "California adult Medicaid expansion" })).toBeVisible();
+  await expect(results.getByText("Within the estimated income guideline")).toBeVisible();
+  await expect(results.getByText("$1,835.40")).toBeVisible();
+  await expect(results.getByRole("link", { name: "California Department of Health Care Services" })).toHaveAttribute("href", "https://www.dhcs.ca.gov/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  const report = await new AxeBuilder({ page }).include("#eligibility-check").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(report.violations.map(v => v.id)).toEqual([]);
+});

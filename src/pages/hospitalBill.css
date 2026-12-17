@@ -1,5 +1,5 @@
 .bill-anatomy { --bill-ink: hsl(var(--foreground)); max-width: 1200px; margin: auto; padding: 3rem 1.25rem 5rem; }
-.bill-anatomy h1, .bill-anatomy h2, .bill-anatomy h3 { font-family: Georgia, 'Times New Roman', serif; letter-spacing: -.025em; }
+.bill-anatomy h1, .bill-anatomy h2, .bill-anatomy h3 { font-family: system-ui, "Segoe UI", sans-serif; letter-spacing: -.025em; }
 .bill-anatomy h1 { font-size: clamp(2.7rem, 6vw, 5rem); line-height: 1.04; max-width: 850px; }
 .bill-anatomy h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.15; margin: .45rem 0 1rem; }
 .bill-anatomy h3 { font-size: 1.35rem; line-height: 1.3; margin-bottom: .75rem; }
@@ -26,7 +26,7 @@
 .bill-anatomy :is(button, input, select, summary, a):focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 4px; }
 .bill-scenarios { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .65rem; margin: 1.3rem 0; }
 .bill-scenarios button { text-align: left; display: block; padding: 1rem; }
-.bill-scenarios strong { display:block; font-family: Georgia,serif; font-size:1.1rem; margin-bottom:.35rem; }
+.bill-scenarios strong { display:block; font-family: system-ui, "Segoe UI", sans-serif; font-size:1.1rem; margin-bottom:.35rem; }
 .bill-scenarios span { font-size:.8rem; font-weight:400; }
 .bill-note { border-left: 3px solid hsl(var(--primary)); background: hsl(var(--primary-soft)); padding: 1rem 1.25rem; margin: 1rem 0; }
 .bill-warning { border-color: hsl(var(--caution)); background: hsl(var(--caution-soft)); }

@@ -18,6 +18,7 @@ import { publishedArticles } from "@/lib/article-status";
 import { useSeo } from "@/lib/seo";
 
 const featuredArticleSlugs = [
+  "what-happens-while-hospital-is-waiting-on-insurance",
   "why-hospitals-become-the-systems-shock-absorber",
   "home-with-family-is-not-a-free-care-plan",
   "20-dollar-tylenol-hospital-prices",
@@ -121,11 +122,11 @@ const Articles = () => {
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search articles..."
             aria-label="Search the CAF article library"
-            className="h-12 rounded-full pl-11"
+            className="h-12 rounded-xl pl-11"
           />
         </div>
 
-        <div className="mb-12 flex flex-wrap gap-2" aria-label="Filter the core article library">
+        <div className="mb-7 flex flex-wrap gap-2" aria-label="Filter the core article library">
           {[{ id: "All" as const, label: "All core articles" }, ...EDITORIAL_AREAS].map((editorialArea) => (
             <button
               key={editorialArea.id}
@@ -138,7 +139,7 @@ const Articles = () => {
                 return next;
               }, { preventScrollReset: true })}
               className={cn(
-                "px-4 py-2 rounded-full text-sm font-semibold transition-smooth border",
+                "px-3 py-2 rounded-lg text-sm font-semibold transition-smooth border",
                 area === editorialArea.id
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-primary/40",
@@ -152,41 +153,47 @@ const Articles = () => {
         {browsingAll && (
           <>
 
-            <div className="mb-12">
+            <div className="mb-8">
               <div className="max-w-3xl">
-                <div className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Featured now</div>
                 <h2 className="mt-2 font-display text-2xl font-bold tracking-tight md:text-3xl">Inside hospitals: prices, capacity, classification, and the work after discharge</h2>
                 <p className="mt-3 leading-relaxed text-muted-foreground">
                   These pieces begin with Andrew's nursing and care-transition observations, then add the payment rules, primary evidence, and practical implications that are usually missing from the conversation.
                 </p>
               </div>
-              <div className="mt-7 grid gap-5 md:grid-cols-2">
-                {featuredArticles.map((article) => <ArticleCard key={article.slug} article={article} />)}
+              <div className="mt-5 grid gap-5 md:grid-cols-2">
+                {featuredArticles.slice(0, 2).map((article) => <ArticleCard key={article.slug} article={article} />)}
               </div>
+              <ul className="mt-3 grid gap-x-6 sm:grid-cols-2">
+                {featuredArticles.slice(2).map(article => (
+                  <li key={article.slug} className="border-b border-border">
+                    <Link to={`/articles/${article.slug}`} className="flex min-h-11 items-center justify-between gap-3 py-3 text-sm font-semibold hover:text-primary hover:underline">
+                      {article.title}<ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             <VisualExplainerIndex />
-            <nav aria-label="CAF editorial subjects" className="mb-12">
+            <nav aria-label="CAF editorial subjects" className="mb-8">
               <div className="mb-5 max-w-3xl">
-                <div className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Five editorial desks</div>
                 <h2 className="mt-2 font-display text-2xl font-bold tracking-tight md:text-3xl">The questions CAF helps you understand</h2>
                 <p className="mt-2 leading-relaxed text-muted-foreground">
                   Start with the part of the healthcare system shaping the decision in front of you.
                 </p>
               </div>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {EDITORIAL_AREAS.map((editorialArea) => (
                   <Link
                     key={editorialArea.id}
                     to={deskPath(editorialArea.id)}
-                    className="group rounded-2xl border border-border bg-card/55 p-5 shadow-sm transition-smooth hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-card"
+                    className="group rounded-xl border border-border bg-card p-4 transition-smooth hover:border-primary/40"
                   >
                     <div className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-secondary">
                       {editorialArea.label} · {areaCounts[editorialArea.id]} articles
                     </div>
                     <h3 className="mt-2 font-display text-lg font-bold leading-tight text-foreground">{editorialArea.question}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{editorialArea.description}</p>
-                    <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-primary">
+                    <div className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-primary">
                       Explore this subject <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </div>
                   </Link>

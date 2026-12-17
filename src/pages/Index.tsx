@@ -79,17 +79,17 @@ const additionalStories = [
 
 const Index = () => (
   <>
-    <header className="publication-intro container py-8 md:py-12">
+    <header className="publication-intro container py-7 md:py-10">
       <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">RN-led reporting · Community Acquired Finance</p>
-      <h1 className="mt-4 max-w-4xl text-4xl leading-[1.08] md:text-6xl">Understand the money and machinery behind American healthcare.</h1>
-      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground"><Link to="/about" className="font-semibold text-primary underline underline-offset-4">Andrew Ciccarelli, RN, BSN</Link> draws on bedside nursing and case management to explain why a discharge stalls, how one visit turns into several bills, and who pays for care at home.</p>
-      <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
+      <h1 className="mt-3 max-w-4xl text-3xl leading-[1.12] sm:text-4xl md:text-5xl">Understand the money and machinery behind American healthcare.</h1>
+      <p className="mt-4 max-w-2xl text-base md:text-lg leading-relaxed text-muted-foreground"><Link to="/about" className="font-semibold text-primary underline underline-offset-4">Andrew Ciccarelli, RN, BSN</Link> draws on bedside nursing and case management to explain why a discharge stalls, how one visit turns into several bills, and who pays for care at home.</p>
+      <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
         <Link to="/articles" className="text-primary underline underline-offset-4" onClick={() => { trackGrowthEvent("home_primary_cta_clicked", { entry_surface: "home", action_id: "article_library" }); trackHomepageNavigation("hero_action", "article_library", "/articles"); }}>Read the publication</Link>
         <Link to="/tools" className="text-primary underline underline-offset-4" onClick={() => { trackGrowthEvent("home_secondary_cta_clicked", { entry_surface: "home", action_id: "supporting_tools" }); trackHomepageNavigation("hero_action", "supporting_tools", "/tools"); }}>Explore free tools</Link>
       </div>
     </header>
     <section className="container pb-9" aria-labelledby="flagship-tools-heading">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 border-t-2 border-foreground pt-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-border pt-4">
         <h2 id="flagship-tools-heading" className="font-display text-2xl font-bold">Free tools for important healthcare decisions</h2>
         <Link to="/tools" className="text-sm font-semibold text-primary underline underline-offset-4">Browse every free tool</Link>
       </div>
@@ -99,7 +99,7 @@ const Index = () => (
             key={href}
             to={href}
             onClick={index === 0 ? undefined : () => trackHomepageNavigation("supporting_utility", title, href)}
-            className={`group flex min-w-0 items-start gap-3 rounded-xl border p-4 transition-smooth hover:border-primary/60 hover:shadow-hover ${index === 0 ? "border-primary/40 bg-primary-soft/20" : "border-border bg-card"}`}
+            className={`group flex min-w-0 items-start gap-3 rounded-xl border p-4 transition-smooth hover:border-primary/60 hover:shadow-hover ${index === 0 ? "border-primary/40 bg-primary-soft" : "border-border bg-card"}`}
           >
             <Icon className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0 flex-1">
@@ -112,7 +112,7 @@ const Index = () => (
       </div>
     </section>
     <section className="container publication-featured pb-9" aria-labelledby="featured-stories-heading">
-      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3 border-t-2 border-foreground pt-4">
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3 border-t border-border pt-4">
         <h2 id="featured-stories-heading" className="font-display text-2xl font-bold">Featured reporting and explainers</h2>
         <Link to="/articles" className="text-sm font-semibold text-primary underline underline-offset-4">Browse all articles</Link>
       </div>

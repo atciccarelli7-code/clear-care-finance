@@ -1,0 +1,10 @@
+# CAF interface refinement — December 17, 2026
+
+## Reader and performance problems
+Founder approved the focused homepage layout but identified a dull, old-newspaper visual style. Warm canvas and hard-coded cream editorial backgrounds plus Georgia serif headings produced this effect. The previous homepage PR also exposed a stale copy assertion (920/921 tests passed) and route performance budget failures. The measured 48,368-byte Inter and 27,348-byte Plus Jakarta font files are plausible shared overhead; the prior logs show six affected routes, five byte failures and one two-request excess. Do not relax performance limits.
+
+## Scope
+Use a subdued slate-blue neutral design, deep navy ink, muted blue-teal actions, native system type, and existing semantic caution/success/danger colors. Remove cream backgrounds and hard-coded serif titles, including visual explainers and bill anatomy headings. Retain article artwork and logo. Use shorter homepage introduction so the first tool appears sooner on mobile. Tool directory prioritizes eligibility and cost estimates, puts search first, uses compact paths and cards, and keeps all category filters, legacy anchors, and the free benefits workflow. Article library foregrounds the highest-clicked waiting-on-insurance story and founder lead, compresses other featured links and desk cards, retains all articles and visual-explainer navigation. No changes to screening, financial logic, medical claims, analytics, ads, or canonical URLs.
+
+## Validation
+Update regression assertions to verify current visible headings and real destinations, without weakening tool, privacy, accessibility, or performance contracts. Earlier PR validation (before this change) had one outdated literal assertion; the revised assertion checks the new free-tools heading and benefits destination. Local disk is full (0 free bytes), preventing a fresh local build, so require remote CI and Vercel preview before production. Native system fonts should remove two downloads, but no performance improvement is claimed until checked. Roll back if route navigation, contrast, or readability regress.

@@ -19,6 +19,8 @@ test("the facility-fee guide matches two claims and directs the reader to the ri
 test("the tool directory routes readers by the decision they face", async ({ page }) => {
   await page.goto("/tools");
   const paths = page.getByRole("region", { name: "Start with what you need to resolve" });
+  await expect(paths.getByRole("link", { name: "Check Medicare and Medicaid eligibility" })).toHaveAttribute("href", "/tools/medicare-medicaid-eligibility-check");
+  await expect(paths.getByRole("link", { name: "Calculate your share of the bill" })).toHaveAttribute("href", "/tools/health-insurance-visit-cost-calculator");
   await expect(paths.getByRole("link", { name: "Look up hospital financial assistance" })).toHaveAttribute("href", "/medical-bills/financial-assistance");
   await expect(paths.getByRole("link", { name: "Work through the discharge coverage guide" })).toHaveAttribute("href", "/insurance/hospital-discharge-coverage");
   await paths.getByRole("link", { name: "Compare your bill with your EOB" }).click();

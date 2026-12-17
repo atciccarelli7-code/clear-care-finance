@@ -13,8 +13,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['"Inter"', "system-ui", "sans-serif"],
-        display: ['"Plus Jakarta Sans"', '"Inter"', "system-ui", "sans-serif"],
+        sans: ["system-ui", '"Segoe UI"', "sans-serif"],
+        display: ["system-ui", '"Segoe UI"', "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",

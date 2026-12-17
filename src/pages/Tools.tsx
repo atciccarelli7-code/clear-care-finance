@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import {
   ArrowRight,
   Calculator,
-  Check,
   ClipboardCheck,
   Coffee,
   Compass,
@@ -11,7 +10,6 @@ import {
   HeartPulse,
   Landmark,
   Layers3,
-  ListFilter,
   PiggyBank,
   Receipt,
   Search,
@@ -43,6 +41,18 @@ const iconByKey: Record<ToolIconKey, typeof Calculator> = {
 const allTools = [...tools, ...roadmapTools];
 
 const firstSteps = [
+  {
+    situation: "I need to find out what health coverage or cost assistance I may qualify for.",
+    action: "Check Medicare and Medicaid eligibility",
+    href: "/tools/medicare-medicaid-eligibility-check",
+    detail: "Explore possible coverage and assistance before contacting the official agency.",
+  },
+  {
+    situation: "I want to estimate what my healthcare visit will cost.",
+    action: "Calculate your share of the bill",
+    href: "/tools/health-insurance-visit-cost-calculator",
+    detail: "Estimate your responsibility after insurance, using your plan's terms.",
+  },
   {
     situation: "The hospital bill and insurance statement show different balances.",
     action: "Compare your bill with your EOB",
@@ -149,36 +159,20 @@ const Tools = () => {
   return (
     <>
       <PageHero
-        eyebrow="Free calculators and decision tools"
-        title="Find the right tool for a bill, a discharge, or a benefits decision."
-        description="Start with the question you need to answer. Check a bill against your insurer's records, work through a discharge plan, or compare the benefits your employer offers."
+        compact
+        title="Free healthcare decision tools"
+        description="Find coverage, estimate costs, review a bill, plan a discharge, or compare workplace benefits."
       >
         <Button asChild variant="hero" size="lg"><a href="#tool-search-heading">Search free tools</a></Button>
         <Button asChild variant="outline" size="lg"><Link to="/start-here">Not sure? Start Here</Link></Button>
       </PageHero>
 
-      <section className="container max-w-5xl pt-10" aria-labelledby="tool-start-heading">
-        <h2 id="tool-start-heading" className="font-display text-2xl font-bold">Start with what you need to resolve</h2>
-        <dl className="mt-4 divide-y divide-border border-y border-border">
-          {firstSteps.map(({ situation, action, href, detail }) => (
-            <div key={href} className="grid gap-2 py-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-6">
-              <dt className="font-semibold">{situation}</dt>
-              <dd>
-                <Link to={href} className="font-semibold text-primary underline underline-offset-4">{action}</Link>
-                <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="container max-w-4xl min-w-0 pt-10 md:pt-12" aria-labelledby="tool-search-heading">
-        <div className="border-y border-border py-5">
+      <section className="container min-w-0 pt-6" aria-labelledby="tool-search-heading">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div className="grid gap-4 md:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] md:items-center">
             <div>
-              <div className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">Know what you need?</div>
-              <h2 id="tool-search-heading" className="mt-1 font-display text-xl font-bold">Search by the real-world question.</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Examples: medical bill, 403(b) match, compare health plans, Medicare, student loan.</p>
+              <h2 id="tool-search-heading" className="mt-1 font-display text-xl font-bold">Search free tools</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Find a calculator, guide or checklist by name or topic.</p>
             </div>
             <label className="relative block">
               <span className="sr-only">Search all CAF tools</span>
@@ -195,15 +189,31 @@ const Tools = () => {
         </div>
       </section>
 
-      <section id="all-tools" className="container min-w-0 scroll-mt-24 py-12 md:py-16" aria-labelledby="all-tools-heading">
-        <div className="rounded-2xl border border-border bg-card/70 p-5 md:p-7">
+      {!normalizedQuery && (
+      <section className="container pt-7 md:pt-9" aria-labelledby="tool-start-heading">
+        <h2 id="tool-start-heading" className="font-display text-2xl font-bold">Start with what you need to resolve</h2>
+        <dl className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {firstSteps.map(({ situation, action, href, detail }) => (
+            <div key={href} className={`min-w-0 rounded-xl border p-4 ${href === "/tools/medicare-medicaid-eligibility-check" || href === "/tools/health-insurance-visit-cost-calculator" ? "border-primary/35 bg-primary-soft" : "border-border bg-card"}`}>
+              <dt className="text-xs leading-relaxed text-muted-foreground">{situation}</dt>
+              <dd className="mt-2">
+                <Link to={href} className="font-semibold text-primary underline underline-offset-4">{action}</Link>
+                <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      )}
+
+      <section id="all-tools" className="container min-w-0 scroll-mt-24 py-8 md:py-10" aria-labelledby="all-tools-heading">
+        <div className="rounded-xl border border-border bg-card p-4 md:p-6">
           <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground"><ListFilter className="h-4 w-4" aria-hidden="true" /> Browse by topic</div>
             <h2 id="all-tools-heading" className="mt-2 font-display text-2xl font-bold tracking-tight md:text-3xl">All free tools</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Choose a topic, then open the calculator, checklist, comparison, or guide responsible for the answer.</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Filter by topic or open a tool directly.</p>
           </div>
 
-          <div id="all-tools-directory" className="mt-7 border-t border-border pt-7">
+          <div id="all-tools-directory" className="mt-4 border-t border-border pt-4">
             <div className="flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Filter tools by the job you need to complete">
               {TOOL_JOBS.map((item) => (
                 <button
@@ -227,7 +237,7 @@ const Tools = () => {
             </p>
 
             {filteredTools.length > 0 ? (
-              <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {filteredTools.map((tool) => {
                   const Icon = iconByKey[tool.icon];
                   const highlighted = legacySelection === tool.slug;
@@ -236,7 +246,7 @@ const Tools = () => {
                     <article
                       id={`tool-${tool.slug}`}
                       key={tool.slug}
-                      className={`scroll-mt-28 rounded-xl border bg-background/65 p-5 transition-smooth ${
+                      className={`scroll-mt-28 rounded-xl border bg-background p-4 transition-smooth ${
                         highlighted ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-primary/25"
                       }`}
                     >
@@ -250,15 +260,14 @@ const Tools = () => {
                         </div>
                       </div>
                       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{tool.description}</p>
-                      <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-muted-foreground">
-                        <span>{tool.audience}</span><span aria-hidden="true">·</span><span>{tool.estimatedUseTime}</span><span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1"><Check className="h-3.5 w-3.5" aria-hidden="true" /> Free educational tool</span>
+                      <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                        <span>{tool.audience}</span><span aria-hidden="true">·</span><span>{tool.estimatedUseTime}</span>
                       </div>
-                      <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                         <Link
                           to={getToolHref(tool)}
                           onClick={() => trackOpen(tool.slug, displayName)}
-                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-smooth hover:bg-primary/90"
+                          className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary underline-offset-4 transition-smooth hover:underline"
                         >
                           Open {displayName} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </Link>

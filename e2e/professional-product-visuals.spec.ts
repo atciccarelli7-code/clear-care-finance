@@ -26,14 +26,14 @@ test("captures the publisher-first homepage", async ({ page }, testInfo) => {
   await preparePage(page, "/");
   await expect(page.getByRole("heading", { level: 1, name: /Understand the money and machinery behind American healthcare/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /Read the publication/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Use a guide or tool/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Explore free tools/i })).toBeVisible();
   await expect(page.getByText(/Checkout off|prelaunch|planned early-access|not available for purchase yet/i)).toHaveCount(0);
   await capture(page, testInfo, "homepage-publisher-first");
 });
 
 test("captures the free searchable Tools directory", async ({ page }, testInfo) => {
   await preparePage(page, "/tools");
-  await expect(page.getByRole("heading", { level: 1, name: /Find the right tool for a bill, a discharge, or a benefits decision/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Free healthcare decision tools/i })).toBeVisible();
   const directoryStatus = page.getByText(/Showing .* tools for all decisions/i);
   await expect(directoryStatus).toBeVisible();
   await expect(page.getByText(/Preview only|checkout off|not available for purchase yet/i)).toHaveCount(0);

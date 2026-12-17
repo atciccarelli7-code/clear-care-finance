@@ -237,7 +237,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("caf-privacy-consent-v1", "necessary"));
 });
 
-test("makes the publication the public front door while keeping tools subordinate and reachable", async ({ page }, testInfo) => {
+test("makes the publication and flagship decision tools easy to reach", async ({ page }, testInfo) => {
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];
   page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
@@ -248,8 +248,17 @@ test("makes the publication the public front door while keeping tools subordinat
   await expect(page.getByRole("heading", { level: 1, name: "Understand the money and machinery behind American healthcare." })).toBeVisible();
   await expect(page.getByRole("link", { name: /Read the publication/i })).toHaveAttribute("href", "/articles");
   await expect(page.getByRole("heading", { name: "Featured reporting and explainers", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "The same event looks different from every seat." })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "When the explanation needs a next step." })).toBeVisible();
+  const tools = page.getByRole("region", { name: "Free tools for important healthcare decisions" });
+  await expect(tools).toBeVisible();
+  const links = tools.locator('a[href]:not([href="/tools"])');
+  await expect(links).toHaveCount(6);
+  await expect(links.nth(0)).toHaveAttribute("href", "/tools/medicare-medicaid-eligibility-check");
+  await expect(links.nth(1)).toHaveAttribute("href", "/tools/health-insurance-visit-cost-calculator");
+  for (const href of ["/medical-bills/financial-assistance", "/insurance/medical-bill-review-toolkit", "/insurance/hospital-discharge-coverage", "/products/healthcare-worker-benefits-decision-system"]) {
+    await expect(tools.locator(`a[href="${href}"]`)).toBeVisible();
+  }
+  await expect(page.getByRole("heading", { name: "Explore by subject" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Visual explainers", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Written from nursing and care-transition experience/i })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://communityacquiredfinance.com/");
 

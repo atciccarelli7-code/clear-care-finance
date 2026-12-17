@@ -189,6 +189,7 @@ const Tools = () => {
         </div>
       </section>
 
+      {!normalizedQuery && (
       <section className="container pt-7 md:pt-9" aria-labelledby="tool-start-heading">
         <h2 id="tool-start-heading" className="font-display text-2xl font-bold">Start with what you need to resolve</h2>
         <dl className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -203,6 +204,7 @@ const Tools = () => {
           ))}
         </dl>
       </section>
+      )}
 
       <section id="all-tools" className="container min-w-0 scroll-mt-24 py-8 md:py-10" aria-labelledby="all-tools-heading">
         <div className="rounded-xl border border-border bg-card p-4 md:p-6">

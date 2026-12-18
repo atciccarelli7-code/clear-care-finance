@@ -154,7 +154,7 @@ const Articles = () => {
               </div>
             </div>
 
-            <div id="visual-explainers"><VisualExplainerIndex /></div>
+            <VisualExplainerIndex />
           </>
         )}
 

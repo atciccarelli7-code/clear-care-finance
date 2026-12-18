@@ -126,6 +126,11 @@
     --danger-foreground: 0 35% 9%;
     --danger-soft: 0 30% 16%;
 
+    /* Redeclare aliases in this scope rather than inheriting the root's
+       resolved light red, which is unreadable on a dark warning surface. */
+    --destructive: var(--danger);
+    --destructive-foreground: var(--danger-foreground);
+
     --neutral: 214 18% 70%;
     --neutral-foreground: 215 28% 9%;
     --neutral-soft: 215 15% 15%;

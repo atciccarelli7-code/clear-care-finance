@@ -1,0 +1,17 @@
+# CAF commissioning plan · December 18, 2026
+
+The founder owns the quarterly review. Aim for about 40% Healthcare Business and Healthcare Economics combined, 30% Investing & Markets, 20% Innovation & Technology and 10% Personal Finance & Resources. Count a crossover story once by its lead question. Keep urgent corrections and tool maintenance outside these targets. Review return readership, article-to-source clicks where measured, newsletter signups and tool discovery against the prior quarter, noting small samples and consent gaps.
+
+## Research queue
+
+These are questions for reporting. Verify the latest available filing or dataset at publication and preserve historical comparison periods.
+
+1. **Industry Financial Comparisons** — Where does each $100 of operating revenue go? Start with [CMS hospital cost reports](https://data.cms.gov/provider-compliance/cost-reports/hospital-provider-cost-report). Match a nonprofit and a peer on ownership context, size, market and fiscal year. Reconcile expenses to audited statements at the same entity level. Chart labor, supplies, other expenses and the signed operating residual. Never mix facility expenses with system revenue. Extend the existing nonprofit explainer.
+2. **Company Deep Dives** — Who pays whom inside UnitedHealth? Trace [the 2025 annual filing](https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm) through [segment eliminations](https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/R24.htm). Bridge external revenue to consolidated results. Distinguish internal transactions from new sales.
+3. **Long-Term Investment Research** — What would weaken Intuitive Surgical’s competitive advantage? Use [its 2025 annual filing](https://www.sec.gov/Archives/edgar/data/1035267/000103526726000010/isrg-20251231.htm) to compare procedure growth, installed systems, instruments and service revenue. Stress-test lower utilization and higher capital requirements. Seek independent clinical evidence before inferring patient benefit.
+4. **Earnings Analysis** — Revisit either issuer after its next release. Reconcile the release to the quarterly filing, bridge price, volume and mix where disclosed, and compare cash generation with earnings. Flag missing inputs.
+5. **Executive Leadership Profiles** — Compare a CEO’s capital allocation promises with subsequent acquisitions, dilution and returns. Check the proxy, compensation targets and filings over a complete incentive cycle. Invite comment before criticism.
+6. **The Economics Behind Healthcare** — Do RN wages explain hospital labor cost growth? Compare [BLS wage data](https://www.bls.gov/ooh/healthcare/registered-nurses.htm) with hospital hours, staffing mix, benefits and contract labor. Separate nominal from real changes and national from local samples.
+7. **Healthcare Business Explained** — Reconstruct a Cost Plus Drugs order from a [published price breakdown](https://www.costplusdrugs.com/medications/minoxidil-10mg-tablet-loniten/index.html). Match strength, quantity, fees and shipping on one date. A posted markup cannot establish net profitability. Publish a separate household guide only if it adds to existing drug-cost coverage.
+
+Before commissioning, check the article archive for overlap. Before release, record the author’s conflicts, evidence links, data vintage, reproducible calculations, counterargument, review scope and next update trigger. Apply the public editorial policy. Unverified claims stay out of publication.

@@ -13,7 +13,7 @@ const About = () => {
   useSeo({
     title: "About Andrew Ciccarelli, RN, BSN",
     description:
-      "Community Acquired Finance is an RN-led publication by Andrew Ciccarelli, RN, BSN, explaining healthcare costs, hospital economics, insurance, care transitions, and healthcare-worker finances.",
+      "Andrew Ciccarelli, RN, BSN, founded Community Acquired Finance to explain the business, money, and economics of American healthcare.",
     canonicalPath: "/about",
     jsonLd: [{
       "@context": "https://schema.org",
@@ -37,11 +37,11 @@ const About = () => {
     <>
       <PageHero
         eyebrow="About"
-        title="Healthcare money and systems explained from inside the work."
-        description="Community Acquired Finance is an independent, RN-led publication built by Andrew Ciccarelli, RN, BSN. It helps patients, caregivers, and healthcare workers understand the money, rules, and operational machinery behind care."
+        title="The business of American healthcare"
+        description="Community Acquired Finance is an independent financial publication founded by Andrew Ciccarelli, RN, BSN. We follow money from hospital floors to corporate balance sheets and public budgets."
       >
-        <Button asChild variant="hero" size="lg"><Link to="/start-here">Help me find where to start</Link></Button>
-        <Button asChild variant="outline" size="lg"><Link to="/methodology">Sources and methodology</Link></Button>
+        <Button asChild variant="hero" size="lg"><Link to="/articles">Read our coverage</Link></Button>
+        <Button asChild variant="outline" size="lg"><Link to="/editorial-policy">Editorial standards</Link></Button>
       </PageHero>
 
       <section className="container max-w-5xl space-y-12 py-12 md:py-16">
@@ -53,18 +53,18 @@ const About = () => {
             <div className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-trust">Founder</div>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight">Andrew Ciccarelli, RN, BSN</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Registered nurse with verified bedside, charge, admissions-discharge-transfer, and care-transition experience. Founder and primary author of Community Acquired Finance.
+              Andrew is a registered nurse and case manager with experience in acute care, charge nursing, patient flow and discharge planning. He writes independently. His employer does not speak through CAF.
             </p>
           </aside>
 
           <article aria-labelledby="origin-heading">
-            <div className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Why CAF exists</div>
-            <h2 id="origin-heading" className="mt-2 font-display text-3xl font-bold tracking-tight">The information existed. The usable explanation often did not.</h2>
+            <div className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Our approach</div>
+            <h2 id="origin-heading" className="mt-2 font-display text-3xl font-bold tracking-tight">What does one more day in a hospital bed cost?</h2>
             <div className="mt-6 divide-y divide-border border-y border-border">
               {[
-                ["What I repeatedly observed", "Patients, families, and healthcare workers were expected to understand medication access, discharge logistics, insurance rules, bills, benefits, retirement accounts, and total compensation while already under time pressure."],
-                ["Why people remained confused", "Responsibility was distributed across clinicians, pharmacies, case managers, insurers, employers, suppliers, agencies, and official documents. Each party could explain one part without giving the person a coherent next action."],
-                ["Why I built CAF", "I wanted a publication that explains why the system behaves this way, then gives people a calm way to recognize the real question, ask the right person, and verify the answer before a problem becomes urgent."],
+                ["Hospital operations", "Start with a patient ready to leave who still needs home equipment. What holds up delivery? Which costs continue while the patient waits? How would the answer change if another patient needed that bed?"],
+                ["Economics", "Follow the payment agreement. Would another day bring the hospital more revenue? If care moves home, how much of the work falls to family members?"],
+                ["Business and investing", "Look at the equipment supplier. Who buys the device, who pays for service and how easy is it to switch vendors? Those questions guide our analysis of competition, innovation and long-term returns on capital."],
                 ["What CAF can and cannot do", "CAF can provide source-backed education, fixed-choice tools, calculations, checklists, and action plans. It cannot diagnose, make coverage or eligibility determinations, provide individualized financial or legal advice, or replace controlling documents and qualified professionals."],
               ].map(([title, body]) => (
                 <section key={title} className="grid gap-2 py-5 sm:grid-cols-[0.55fr_1.45fr] sm:gap-6">
@@ -73,6 +73,7 @@ const About = () => {
                 </section>
               ))}
             </div>
+            <p className="mt-5 leading-relaxed">Read <Link className="text-primary underline" to="/articles/why-hospitals-care-about-length-of-stay">Why Hospitals Care So Much About Length of Stay</Link> and <Link className="text-primary underline" to="/articles/home-with-family-is-not-a-free-care-plan">“Home With Family” Is Not a Free Care Plan</Link>.</p>
           </article>
         </div>
 
@@ -126,10 +127,10 @@ const About = () => {
 
           <div className="surface-success rounded-3xl p-6 md:p-8">
             <HandHeart className="h-6 w-6 text-success" aria-hidden="true" />
-            <div className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-success">Product standard</div>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight">A calm second brain for stressful healthcare money decisions.</h2>
+            <div className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-success">Reader resources</div>
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight">When the question affects your family</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              The goal is not to replace a professional, plan document, benefits office, Medicare.gov, or billing department. The goal is to help people understand enough to ask better questions, avoid obvious mistakes, and feel less lost before they act.
+              Our <Link className="underline" to="/tools">tools and calculators</Link> help readers prepare questions for a benefits office, agency or billing department. Confirm coverage and eligibility with the organization responsible for the decision.
             </p>
           </div>
         </div>

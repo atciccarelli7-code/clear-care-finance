@@ -1,10 +1,10 @@
 .cfv {
   color-scheme: light;
-  --cfv-paper: #fbfaf6;
+  --cfv-paper: #f4f6f9;
   --cfv-white: #fff;
-  --cfv-ink: #182820;
-  --cfv-muted: #465850;
-  --cfv-rule: #cdd7cf;
+  --cfv-ink: #243348;
+  --cfv-muted: #47566a;
+  --cfv-rule: #ccd4dd;
   --cfv-green: #126456;
   --cfv-blue: #194d93;
   --cfv-pale: #ecf5ef;
@@ -30,7 +30,7 @@
 .cfv ul, .cfv ol { margin: 0; padding: 0; list-style: none; }
 .cfv figcaption h1, .cfv figcaption h2, .cfv figcaption h3 {
   margin-block: .45rem .65rem;
-  font: 600 clamp(1.65rem, 4.5cqi, 2.6rem)/1.1 Georgia, serif;
+  font: 600 clamp(1.65rem, 4.5cqi, 2.6rem)/1.1 system-ui, "Segoe UI", sans-serif;
   letter-spacing: -.028em;
   text-wrap: balance;
 }

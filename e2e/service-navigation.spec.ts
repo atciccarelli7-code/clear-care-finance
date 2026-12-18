@@ -82,7 +82,7 @@ test("desktop and intermediate-width visitors can discover the publication, free
   const primary = page.getByRole("navigation", { name: "Primary navigation", exact: true });
   await expect(primary).toBeVisible();
   await expect(primary.getByRole("link", { name: "Articles", exact: true })).toBeVisible();
-  await expect(primary.getByRole("link", { name: "Hospitals & Insurance", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Editorial sections" }).getByRole("link", { name: "Healthcare Business", exact: true })).toBeVisible();
   await expect(primary.getByRole("link", { name: "Guides & Tools", exact: true })).toBeVisible();
 
   const trigger = page.getByRole("button", { name: "Open the complete CAF navigation" });

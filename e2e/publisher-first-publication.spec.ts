@@ -201,14 +201,11 @@ const founderArticles = [
 ] as const;
 
 const homepageFeaturedArticles = [
-  ...founderArticles.filter(({ slug }) => [
-    "patient-in-the-bed-and-patient-in-the-chart",
-    "what-happens-while-hospital-is-waiting-on-insurance",
-    "why-hospitals-become-the-systems-shock-absorber",
-    "home-with-family-is-not-a-free-care-plan",
-  ].includes(slug)),
+  { slug: "what-nonprofit-hospital-actually-means", title: "How much does a nonprofit hospital" },
+  { slug: "why-hospitals-care-about-length-of-stay", title: "Why Hospitals Care So Much About Length of Stay" },
+  { slug: "why-just-send-them-to-rehab-is-not-simple", title: "Why “Just Send Them to Rehab” Is Not That Simple" },
   { slug: "20-dollar-tylenol-hospital-prices", title: "The $20 Tylenol Isn’t Really About the Tylenol" },
-  { slug: "home-health-after-discharge", title: "Home Health After Discharge" },
+  ...founderArticles.filter(({slug}) => ["why-hospitals-become-the-systems-shock-absorber","home-with-family-is-not-a-free-care-plan"].includes(slug)),
 ];
  
 const assertHealthyPage = async (page: Page) => {
@@ -245,12 +242,12 @@ test("makes the publication the public front door while keeping tools subordinat
 
   await page.goto("/", { waitUntil: "networkidle" });
 
-  await expect(page.getByRole("heading", { level: 1, name: "Understand the money and machinery behind American healthcare." })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Read the publication/i })).toHaveAttribute("href", "/articles");
-  await expect(page.getByRole("heading", { name: "Featured reporting and explainers", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "The same event looks different from every seat." })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "When the explanation needs a next step." })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Written from nursing and care-transition experience/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /How much does a nonprofit hospital/ })).toBeVisible();
+  await expect(page.locator('main a[href="/articles"]').first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Company research" })).toBeVisible();
+  await expect(page.locator('main a[href="/sections/investing-markets"]')).toBeVisible();
+  await expect(page.locator('main a[href="/sections/innovation-technology"]')).toBeVisible();
+  await expect(page.locator('main a[href="/tools/medicare-medicaid-eligibility-check"]')).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://communityacquiredfinance.com/");
 
   expect(homepageFeaturedArticles).toHaveLength(6);
@@ -282,11 +279,11 @@ test("makes the article library discoverable and searchable", async ({ page }) =
   await expect(
     page.getByRole("heading", { name: /Inside hospitals: prices, capacity, classification, and the work after discharge/i }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "The questions CAF helps you understand" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Explore the core library" })).toBeVisible();
+  await expect(page.locator("#visual-explainers")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Search by topic" })).toBeVisible();
   await expect(page.getByText(/Questions Google is already testing CAF against/i)).toHaveCount(0);
   await expect(page.getByText(/Google users are already asking/i)).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Hospital economics & operations · \d+ articles/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hospital economics & operations" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Care transitions & discharge" })).toHaveAttribute("aria-pressed", "false");
 
   await page.getByRole("button", { name: "Care transitions & discharge" }).click();

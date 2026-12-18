@@ -100,7 +100,7 @@ test("homepage sends readers to the publication and preserves browser history", 
   await visit(page, "/");
   await expect(page.getByText(/Decision Concierge/i)).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Continue saved work/i })).toHaveCount(0);
-  await page.getByRole("link", { name: /Read the publication/i }).click();
+  await page.getByRole("link", { name: /All articles/i }).click();
   await expect(page).toHaveURL(/\/articles$/);
   await expect(page.getByRole("heading", { level: 1, name: "CAF Article Library" })).toBeVisible();
   await page.goBack();
@@ -404,7 +404,7 @@ test("Hospital and Patient Guide mode routes to blood thinner and oxygen safety 
 test("About page presents publisher identity without retired sales inventory", async ({ page }) => {
   const watch = installHealthWatch(page);
   await visit(page, "/about");
-  await expect(page.getByRole("heading", { level: 1, name: /Healthcare money and systems explained from inside the work/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /The business of American healthcare/i })).toBeVisible();
   await expect(page.getByText(/Institutional patient-education sales are paused/i)).toHaveCount(0);
   await certifyPage(page, watch);
 });

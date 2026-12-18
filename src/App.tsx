@@ -46,6 +46,7 @@ const loadPriorAuthorizationNextStepGuidePage = () => import("./pages/PriorAutho
 const loadHealthcareWorkerTotalCompensationPage = () => import("./pages/HealthcareWorkerTotalCompensationPage.tsx");
 const loadHospitalFinancialAssistancePages = () => import("./pages/HospitalFinancialAssistancePages.tsx");
 const loadStudentLoans = () => import("./pages/StudentLoans.tsx");
+const loadSection = () => import("./pages/Section.tsx");
 const loadArticles = () => import("./pages/Articles.tsx");
 const loadArticlePage = () => import("./pages/CoreArticlePage.tsx");
 const loadFounderArticlePage = () => import("./pages/FounderArticlePage.tsx");
@@ -116,6 +117,7 @@ const HospitalFinancialAssistanceHubPage = lazy(() => loadHospitalFinancialAssis
 const NorthCarolinaFinancialAssistancePage = lazy(() => loadHospitalFinancialAssistancePages().then((module) => ({ default: module.NorthCarolinaFinancialAssistancePage })));
 const HospitalFinancialAssistancePolicyPage = lazy(() => loadHospitalFinancialAssistancePages().then((module) => ({ default: module.HospitalFinancialAssistancePolicyPage })));
 const StudentLoans = lazy(loadStudentLoans);
+const EditorialSection = lazy(loadSection);
 const Articles = lazy(loadArticles);
 const ArticlePage = lazy(loadArticlePage);
 const Topics = lazy(loadTopics);
@@ -198,6 +200,7 @@ const routeLoader = (pathname: string) => {
   if (pathname === "/medical-bills/financial-assistance" || pathname === "/hospital-financial-assistance/north-carolina" || pathname.startsWith("/hospital-financial-assistance/")) return loadHospitalFinancialAssistancePages;
   if (pathname === "/tools/medicare-advantage-plan-helper") return loadInsuranceDecisionToolsBundle;
   if (pathname.startsWith("/tools/")) return loadToolPage;
+  if (pathname.startsWith("/sections/")) return loadSection;
   if (pathname === "/articles") return loadArticles;
   if (FOUNDER_ARTICLE_PATHS.some((path) => path === pathname)) return loadFounderArticlePage;
   if (pathname.startsWith("/articles/")) return loadArticlePage;
@@ -335,6 +338,7 @@ export const AppContent = ({ includeRuntimeTelemetry = true }: { includeRuntimeT
             <Route path="/medical-bills/financial-assistance" element={<HospitalFinancialAssistanceHubPage />} />
             <Route path="/hospital-financial-assistance/north-carolina" element={<NorthCarolinaFinancialAssistancePage />} />
             <Route path="/hospital-financial-assistance/:hospitalSlug" element={<HospitalFinancialAssistancePolicyPage />} />
+            <Route path="/sections/:id" element={<EditorialSection />} />
             <Route path="/articles" element={<Articles />} />
             {FOUNDER_ARTICLE_PATHS.map((path) => (
               <Route key={path} path={path} element={<FounderArticlePage />} />

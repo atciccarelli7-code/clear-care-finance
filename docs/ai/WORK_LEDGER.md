@@ -562,3 +562,8 @@ This ledger records the outcome and reusable learning from material assignments.
 
 - Added NC, SC and VA ordinary community ABD income/resource standards with optional private estimates, state-specific LTSS guidance, NC SSI referral and SC caretaker policy examples.
 - [Evidence, gaps and next-state protocol](../work-packets/2026-12-16-state-medicaid-policy-layer.md). High-risk; no full legal eligibility decision. Recheck January 1, 2027.
+
+## 2026-12-18 · Business publication
+Founder directive supersedes the patient-first hierarchy. Five canonical sections share a slug map. Existing topic filters and tool URLs remain available. See docs/editorial-plan.md for commissioning and review. Sources for the lead and the two filing explainers are linked inline. Revisit automated notes at the next annual filing and confirm author interests before signed coverage.
+
+Review: strategy, product, UX, architecture, publishing, source integrity, search and frontend PASS on local desktop/mobile render and 198 prerendered URLs. Backend, payments and clinical logic NOT IMPLICATED. Privacy and monetization PASS for unchanged consent and ad controls. Analytics, user research and process review WARN until post-release data is available. Quality, platform and adversarial review WARN pending hosted verification and existing application type debt (34 diagnostics on baseline). Recheck article discovery, tool starts and newsletter conversion after 28 days.

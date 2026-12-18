@@ -7,8 +7,6 @@ import { ALL_ARTICLES } from "@/data/allArticles";
 import {
   DE_EMPHASIZED_ARTICLE_SLUGS,
   EDITORIAL_AREAS,
-  deskPath,
-  type EditorialAreaId,
   getEditorialAreaId,
 } from "@/data/editorialLibrary";
 import { PageHero } from "@/components/shared/PageHero";
@@ -28,8 +26,8 @@ const featuredArticleSlugs = [
 
 const Articles = () => {
   useSeo({
-    title: "Healthcare Economics and Finance Articles",
-    description: "RN-led, source-backed reporting on hospital economics, healthcare costs, insurance, care transitions, Medicare, Medicaid, and healthcare-worker finances.",
+    title: "Healthcare Business, Economics and Finance Archive",
+    description: "Explore healthcare companies, economic incentives and personal finance with an RN-led publication.",
     canonicalPath: "/articles",
   });
 
@@ -56,15 +54,6 @@ const Articles = () => {
   );
   const additionalGuides = useMemo(
     () => published.filter((article) => DE_EMPHASIZED_ARTICLE_SLUGS.has(article.slug)),
-    [published],
-  );
-  const areaCounts = useMemo(
-    () => Object.fromEntries(
-      EDITORIAL_AREAS.map((editorialArea) => [
-        editorialArea.id,
-        published.filter((article) => getEditorialAreaId(article) === editorialArea.id).length,
-      ]),
-    ) as Record<EditorialAreaId, number>,
     [published],
   );
 
@@ -103,12 +92,12 @@ const Articles = () => {
       <PageHero
         compact
         title={desk?.label ?? "CAF Article Library"}
-        description={desk?.description ?? "RN-led reporting and practical guides on healthcare costs, coverage, and care transitions."}
+        description={desk?.description ?? "Search hospital reporting and practical guides by topic, or explore our five sections."}
       />
 
       <section className="container py-6 md:py-10">
         <div className="mb-5">
-          <h2 className="font-display text-2xl font-bold tracking-tight md:text-3xl">Explore the core library</h2>
+          <h2 className="font-display text-2xl font-bold tracking-tight md:text-3xl">Search by topic</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Search by a phrase from your bill, plan, or discharge paperwork.
           </p>
@@ -166,34 +155,6 @@ const Articles = () => {
             </div>
 
             <VisualExplainerIndex />
-            <nav aria-label="CAF editorial subjects" className="mb-12">
-              <div className="mb-5 max-w-3xl">
-                <div className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Five editorial desks</div>
-                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight md:text-3xl">The questions CAF helps you understand</h2>
-                <p className="mt-2 leading-relaxed text-muted-foreground">
-                  Start with the part of the healthcare system shaping the decision in front of you.
-                </p>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {EDITORIAL_AREAS.map((editorialArea) => (
-                  <Link
-                    key={editorialArea.id}
-                    to={deskPath(editorialArea.id)}
-                    className="group rounded-2xl border border-border bg-card/55 p-5 shadow-sm transition-smooth hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-card"
-                  >
-                    <div className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-secondary">
-                      {editorialArea.label} · {areaCounts[editorialArea.id]} articles
-                    </div>
-                    <h3 className="mt-2 font-display text-lg font-bold leading-tight text-foreground">{editorialArea.question}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{editorialArea.description}</p>
-                    <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-primary">
-                      Explore this subject <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </nav>
-
           </>
         )}
 

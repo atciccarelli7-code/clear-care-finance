@@ -6,7 +6,6 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import {
   MOBILE_GROUP_ITEMS,
   MOBILE_PRIORITY_ITEMS,
-  PRIMARY_NAVIGATION_ITEMS,
   SERVICE_NAVIGATION_GROUPS,
   type ServiceNavigationItem,
 } from "@/data/serviceNavigation";
@@ -14,16 +13,16 @@ import {
   recordServiceNavigationOpened,
   recordServiceNavigationSelection,
 } from "@/lib/firstPartyEvidence";
-import { EDITORIAL_AREAS, deskPath } from "@/data/editorialLibrary";
+import { sections } from "@/data/sections";
 import "./mobileNavigation.css";
 
-const DeskLinks = ({ close }: { close: () => void }) => (
-  <div className="mb-4 flex flex-wrap gap-x-5 gap-y-2 border-b pb-3">
-    {EDITORIAL_AREAS.map(({ id, label }) => (
-      <Link key={id} to={deskPath(id)} onClick={close}
-        className="py-1 text-sm font-semibold text-primary underline-offset-4 hover:underline">
-        {label.replace("&", "and")} articles
-      </Link>
+const DeskLinks = ({ close }: { close?: () => void }) => (
+  <div className="container flex flex-col divide-y px-0 xl:px-6 text-sm xl:flex-row xl:justify-between xl:divide-y-0">
+    {sections.map(({ id, label }) => (
+      <NavLink key={id} to={`/sections/${id}`} onClick={close}
+        className={({ isActive }) => `py-3 font-semibold underline-offset-4 hover:underline ${isActive ? "underline decoration-2" : ""}`}>
+        {label}
+      </NavLink>
     ))}
   </div>
 );
@@ -32,13 +31,14 @@ const routePath = (route: string) => route.split("#")[0] || "/";
 
 const isServiceActive = (pathname: string, route: string) => pathname === routePath(route);
 
-const LogoMark = () => (
-  <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-primary/30 bg-primary text-[0.62rem] font-extrabold tracking-tight text-primary-foreground">
-    CAF
-    <span aria-hidden="true" className="absolute right-1 top-1 h-2.5 w-2.5 rounded-sm bg-primary-foreground/12">
-      <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-primary-foreground/80" />
-      <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-primary-foreground/80" />
+export const Wordmark = () => (
+  <span className="flex items-center gap-2.5 font-sans font-bold leading-none tracking-[-0.045em] text-[#102939]">
+    <span aria-hidden="true" className="flex h-7 shrink-0 items-end gap-1 sm:h-8">
+      {[45, 75, 100].map(height => (
+        <span key={height} className="w-1.5 bg-[#086763]" style={{ height: height + "%" }} />
+      ))}
     </span>
+    <span className="text-[clamp(0.875rem,4.25vw,2rem)]">Community Acquired <span className="text-[#086763]">Finance</span></span>
   </span>
 );
 
@@ -146,6 +146,17 @@ export const Header = () => {
     };
   }, [mobileOpen]);
 
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const desktop = window.matchMedia("(min-width: 1280px)");
+    const closeMenus = () => {
+      setMobileOpen(false);
+      setDesktopOpen(false);
+    };
+    desktop.addEventListener("change", closeMenus);
+    return () => desktop.removeEventListener("change", closeMenus);
+  }, []);
+
   const toggleMobileMenu = () => {
     setMobileOpen((current) => {
       const next = !current;
@@ -160,33 +171,16 @@ export const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/94 backdrop-blur-xl supports-[backdrop-filter]:bg-background/88">
-      <div className="container flex h-16 items-center justify-between gap-3 xl:max-w-[84rem]">
-        <Link
-          to="/"
-          className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg font-display font-semibold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          aria-label="Community Acquired Finance home"
-        >
-          <LogoMark />
-          <span className="hidden whitespace-nowrap text-base 2xl:inline">Community Acquired Finance</span>
-          <span className="whitespace-nowrap text-base 2xl:hidden">CAF</span>
+    <header className="sticky top-0 z-[55] w-full border-b border-border bg-white text-[#102939] xl:relative">
+      <div className="container flex h-16 items-center justify-between gap-2 px-3 sm:px-6 xl:h-20">
+        <Link to="/" aria-label="Community Acquired Finance home">
+          <Wordmark />
         </Link>
 
-        <nav className="hidden min-w-max flex-1 items-center justify-center gap-0.5 xl:flex" aria-label="Primary navigation">
-          {PRIMARY_NAVIGATION_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === "/"}
-              className={({ isActive }) =>
-                `whitespace-nowrap rounded-lg px-2.5 py-2 text-[0.78rem] font-semibold transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-                  isActive ? "bg-primary-soft/75 text-primary" : "text-muted-foreground hover:bg-muted/55 hover:text-foreground"
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
+        <nav className="ml-auto hidden items-center gap-5 text-sm font-semibold xl:flex" aria-label="Primary navigation">
+          <NavLink to="/articles" className="hover:underline">Articles</NavLink>
+          <NavLink to="/tools" className="hover:underline">Guides &amp; Tools</NavLink>
+          <NavLink to="/about" className="hover:underline">About</NavLink>
 
           <Popover open={desktopOpen} onOpenChange={updateDesktopOpen}>
             <PopoverTrigger asChild>
@@ -208,11 +202,7 @@ export const Header = () => {
             >
               <div className="px-2 pb-3 pt-1">
                 <h2 className="text-sm font-bold text-foreground">Explore all of CAF</h2>
-                <p className="mt-1 max-w-2xl text-xs font-normal leading-relaxed text-muted-foreground">
-                  Read by subject
-                </p>
               </div>
-              <DeskLinks close={() => setDesktopOpen(false)} />
               <div className="grid grid-cols-2 gap-2 2xl:grid-cols-4">
                 {SERVICE_NAVIGATION_GROUPS.map((group) => (
                   <section key={group.id} aria-labelledby={`desktop-service-group-${group.id}`} className="min-w-0 rounded-xl bg-card/45 p-2">
@@ -241,12 +231,12 @@ export const Header = () => {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Button asChild variant="outline" size="sm" className="hidden whitespace-nowrap md:inline-flex">
+          <Button asChild variant="outline" size="sm" className="hidden whitespace-nowrap xl:inline-flex">
             <Link to="/newsletter">Monthly email</Link>
           </Button>
           <button
             ref={menuButtonRef}
-            className="rounded-lg p-2 transition-smooth hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 xl:hidden"
+            className="rounded-lg p-3 transition-smooth hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 xl:hidden"
             onClick={toggleMobileMenu}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-controls="mobile-menu"
@@ -258,6 +248,9 @@ export const Header = () => {
         </div>
       </div>
 
+      <nav aria-label="Editorial sections" className="hidden bg-[#102939] text-white xl:block">
+        <DeskLinks />
+      </nav>
       {mobileOpen && (
         <div id="mobile-menu" className="mobile-menu-panel border-t border-border bg-background xl:hidden">
           <nav
@@ -265,7 +258,7 @@ export const Header = () => {
             className="container mobile-menu-scroll py-4"
             aria-label="Mobile navigation"
           >
-            <div className="grid gap-2 sm:grid-cols-3" aria-label="Priority navigation">
+            <div className="grid grid-cols-3 gap-1" aria-label="Priority navigation">
               {MOBILE_PRIORITY_ITEMS.map((item, index) => {
                 const active = isServiceActive(location.pathname, item.to);
                 return (
@@ -278,20 +271,19 @@ export const Header = () => {
                       recordServiceNavigationSelection("mobile_header", item.id);
                       setMobileOpen(false);
                     }}
-                    className={`min-h-14 rounded-xl border px-3 py-3 transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                    className={`min-h-11 rounded border px-1 py-3 text-center transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
                       active ? "border-primary/30 bg-primary-soft/75 text-primary" : "border-border bg-card/55 text-foreground hover:bg-muted/55"
                     }`}
                   >
                     <span className="block text-sm font-bold">{item.label}</span>
-                    <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{item.description}</span>
                   </Link>
                 );
               })}
             </div>
 
-            <h2 className="mb-2 mt-4 text-sm font-bold">Read by subject</h2>
+            <h2 className="mb-2 mt-4 text-sm font-bold">Sections</h2>
             <DeskLinks close={() => setMobileOpen(false)} />
-            <div className="px-1 pb-2">
+            <div className="mt-4 px-1 pb-2">
               <div className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">Explore CAF</div>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Open a group to read, learn, or find a practical next step.</p>
             </div>
@@ -324,7 +316,7 @@ export const Header = () => {
               })}
             </div>
 
-            <Button asChild variant="outline" className="mt-4 md:hidden">
+            <Button asChild variant="outline" className="mt-4">
               <Link to="/newsletter" onClick={() => setMobileOpen(false)}>
                 Monthly email
               </Link>

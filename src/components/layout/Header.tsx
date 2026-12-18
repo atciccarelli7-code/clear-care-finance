@@ -31,14 +31,14 @@ const routePath = (route: string) => route.split("#")[0] || "/";
 
 const isServiceActive = (pathname: string, route: string) => pathname === routePath(route);
 
-export const Wordmark = () => (
+export const Wordmark = ({ compact = false }: { compact?: boolean } = {}) => (
   <span className="flex items-center gap-2.5 font-sans font-bold leading-none tracking-[-0.045em] text-foreground">
     <span aria-hidden="true" className="flex h-7 shrink-0 items-end gap-1 sm:h-8">
       {[45, 75, 100].map(height => (
         <span key={height} className="w-1.5 bg-trust" style={{ height: height + "%" }} />
       ))}
     </span>
-    <span className="text-[clamp(0.875rem,4.25vw,2rem)]">Community Acquired <span className="text-trust">Finance</span></span>
+    <span className={`text-[clamp(0.875rem,4.25vw,2rem)] ${compact ? "xl:whitespace-nowrap xl:text-[1.55rem] 2xl:text-[1.75rem]" : ""}`}>Community Acquired <span className="text-trust">Finance</span></span>
   </span>
 );
 
@@ -173,11 +173,11 @@ export const Header = () => {
   return (
     <header className="sticky top-0 z-[55] w-full border-b border-border bg-card text-foreground xl:relative">
       <div className="container flex h-16 items-center justify-between gap-2 px-3 sm:px-6 xl:h-20">
-        <Link to="/" aria-label="Community Acquired Finance home">
-          <Wordmark />
+        <Link to="/" aria-label="Community Acquired Finance home" className="min-w-0 xl:shrink-0">
+          <Wordmark compact />
         </Link>
 
-        <nav className="ml-auto hidden items-center gap-5 text-sm font-semibold xl:flex" aria-label="Primary navigation">
+        <nav className="ml-auto hidden shrink-0 items-center gap-4 whitespace-nowrap text-sm font-semibold xl:flex" aria-label="Primary navigation">
           <NavLink to="/articles" className="hover:underline">Articles</NavLink>
           <NavLink to="/tools" className="hover:underline">Guides &amp; Tools</NavLink>
           <NavLink to="/about" className="hover:underline">About</NavLink>

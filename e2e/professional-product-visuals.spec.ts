@@ -82,7 +82,7 @@ test("captures a standardized answer-first decision result", async ({ page }, te
 
 test("captures the verified founder and trust presentation", async ({ page }, testInfo) => {
   await preparePage(page, "/about");
-  await expect(page.getByRole("heading", { level: 1, name: /Healthcare money and systems explained from inside the work/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /The business of American healthcare/i })).toBeVisible();
   await expect(page.getByText(/Andrew Ciccarelli, RN, BSN/).first()).toBeVisible();
   await capture(page, testInfo, "about-founder-trust");
 });

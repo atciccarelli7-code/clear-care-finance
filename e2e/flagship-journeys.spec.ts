@@ -404,7 +404,7 @@ test("Hospital and Patient Guide mode routes to blood thinner and oxygen safety 
 test("About page presents publisher identity without retired sales inventory", async ({ page }) => {
   const watch = installHealthWatch(page);
   await visit(page, "/about");
-  await expect(page.getByRole("heading", { level: 1, name: /Healthcare money and systems explained from inside the work/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /The business of American healthcare/i })).toBeVisible();
   await expect(page.getByText(/Institutional patient-education sales are paused/i)).toHaveCount(0);
   await certifyPage(page, watch);
 });

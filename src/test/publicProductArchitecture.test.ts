@@ -4,7 +4,7 @@ import { PAID_PRODUCTS, isPaidCommerceEnabled } from "@/data/paidProducts";
 
 const source = (path: string) => readFileSync(path, "utf8");
 
-const indexSource = source("src/pages/Index.tsx");
+const indexSource = source("src/pages/Index.tsx") + source("src/data/sections.ts");
 const startHereSource = source("src/pages/StartHere.tsx");
 const toolsSource = source("src/pages/Tools.tsx");
 const workerSource = source("src/pages/HealthcareWorkers.tsx");
@@ -61,8 +61,8 @@ const leakedReleaseState = [
 
 describe("finished public product architecture", () => {
   it("presents the public benefits system as a complete free browser-local workflow", () => {
-    expect(indexSource).toContain("Featured reporting and explainers");
-    expect(indexSource).toContain("remain free supporting utilities");
+    expect(indexSource).toContain("Company research");
+    expect(indexSource).toContain("Personal finance & resources");
     expect(startHereSource).toContain("complete browser-local Benefits Decision System now");
     expect(toolsSource).toContain("The system is free to use, and your progress stays in this browser.");
     expect(workerSource).toContain("Available now · free");

@@ -4,22 +4,36 @@ import { DisclaimerBox } from "@/components/shared/DisclaimerBox";
 import { Button } from "@/components/ui/button";
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="space-y-3 rounded-2xl border border-border bg-card p-6 shadow-card">
+  <section className="space-y-3 border-t border-border pt-6">
     <h2 className="font-display text-xl font-bold text-foreground">{title}</h2>
-    <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">{children}</div>
+    <div className="space-y-3 text-base leading-relaxed text-muted-foreground">{children}</div>
   </section>
 );
 
 const EditorialPolicy = () => (
   <>
-    <PageHero eyebrow="Editorial standards" title="Editorial Policy" description="How CAF approaches sources, clinical risk, author and reviewer claims, corrections, privacy, advertising, and educational boundaries." />
+    <PageHero eyebrow="Editorial standards" title="Editorial Policy" description="How we verify financial reporting, disclose investments, separate analysis from opinion and correct the record." />
 
     <div className="container max-w-3xl space-y-6 py-12 md:py-16">
-      <p className="text-sm text-muted-foreground">Effective date: August 29, 2026</p>
+      <p className="text-sm text-muted-foreground">Effective date: December 18, 2026</p>
 
-      <Section title="Purpose and audience">
-        <p>CAF explains financial and practical decisions surrounding healthcare, employment, insurance, hospitalization, benefits, and recovery in plain English. The audience is the general public, with specialized clarity from an RN perspective.</p>
-        <p>Content should assume the reader is capable but may be busy, stressed, ill, caregiving, or unfamiliar with healthcare and financial terminology.</p>
+      <Section title="Reporting, analysis and opinion">
+        <p>Community Acquired Finance covers the business and economics of American healthcare. Identify the type of work near the byline. Label practical resources as guides.</p>
+        <p><strong>Reporting</strong> establishes what happened and attributes claims. <strong>Analysis</strong> explains what the evidence might mean, tests competing explanations and states what could change the conclusion. <strong>Opinion</strong> presents a named writer’s judgment. The same fact-checking rules apply to all three.</p>
+        <p>Identify observations from nursing practice as such. A workplace observation can raise a question. A broader conclusion needs independent evidence.</p>
+      </Section>
+
+      <Section title="Financial research methodology">
+        <p>Link material figures to the original filing, audited statement or agency table. Identify the reporting entity, period, currency, units and any revisions. Attribute forecasts to their source and date. Check management presentations against the financial statements and footnotes.</p>
+        <p>Show the calculation behind each derived figure. For operating margin, divide operating income by operating revenue for the same period and entity. Explain differences in definitions before comparing organizations. Present reported results alongside adjusted figures and account for each adjustment.</p>
+        <p>For investment research, identify the valuation date, share count, debt treatment and assumptions behind cash flows and discount rates. Show how the conclusion changes under less favorable assumptions. Assess management against documented decisions, incentives and outcomes. Give subjects a chance to respond to material criticism.</p>
+        <p>Company coverage is educational. It offers no personal investment advice, recommendation to trade or guarantee of returns. Clinical education cannot replace advice from a treating professional.</p>
+      </Section>
+
+      <Section title="Conflicts and investment disclosures">
+        <p>For signed company research, authors and editors must check for direct holdings, short positions, derivatives, employment, paid work and other material ties to companies discussed. Publish a dated disclosure beside the byline for signed company research, including when the check finds no relevant interests. Label automated filing explainers separately, identify any unverified interests and exclude stock recommendations. Identify broad diversified fund exposure separately where material.</p>
+        <p>If a conflict cannot be managed, reassign or withhold the piece. Do not trade on unpublished coverage, accept payment for favorable coverage or give a subject approval rights. Correct a missing disclosure publicly.</p>
+        <p>CAF publishes independently of the founder’s employer. Never use confidential workplace information, identifiable patient details or material nonpublic information. Describe relevant employment relationships without implying endorsement. If that is impossible without breaching confidentiality, withhold the story.</p>
       </Section>
 
       <Section title="Source standard">
@@ -61,7 +75,7 @@ const EditorialPolicy = () => (
       </Section>
 
       <Section title="Corrections, suspension, and updates">
-        <p>Material errors should be corrected promptly and significant changes should be documented when useful. A page should be suspended when a safety-critical claim, source, or boundary cannot be verified.</p>
+        <p>Send the page URL, disputed passage and supporting public source through our <Link className="underline" to="/contact">contact page</Link>. Omit patient information and private records. Check the original source promptly. For material errors, publish a dated note on the article explaining the error, the correction and any change in the conclusion. Update related charts and calculations. A page should be suspended when a safety-critical claim, source, or boundary cannot be verified.</p>
         <p>Time-sensitive pages should have a review cadence appropriate to their risk. Dates must not be updated solely to appear fresh.</p>
       </Section>
 

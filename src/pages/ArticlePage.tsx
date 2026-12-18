@@ -1,3 +1,4 @@
+import { sectionFor } from "@/data/sections";
 import { VisualExplainer } from "@/components/visual-explainers/article-visuals/VisualExplainer";
 import { visualForArticle } from "@/components/visual-explainers/article-visuals/visualRoutes";
 import { EditorialCover } from "@/components/shared/EditorialCover";
@@ -605,6 +606,7 @@ export const ArticlePageView = ({ article, articleCatalog = [] }: { article: Art
     );
   }
 
+  const desk = sectionFor(article.slug);
   const storyFirst = article.slug === "patient-in-the-bed-and-patient-in-the-chart";
   const visualId = visualForArticle(article.slug);
   const hasBillWalkthrough = article.slug === "why-one-hospital-visit-can-create-multiple-bills";
@@ -658,6 +660,11 @@ export const ArticlePageView = ({ article, articleCatalog = [] }: { article: Art
 
   return (
     <>
+      <nav aria-label="Breadcrumb" className="container flex flex-wrap items-center gap-2 pt-5 text-sm font-medium text-muted-foreground">
+        <Link to="/" className="hover:underline">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link to={`/sections/${desk.id}`} className="text-primary hover:underline">{desk.label}</Link>
+      </nav>
       <PageHero className={EDITORIAL_COVERS[article.slug] ? "editorial-article-heading" : undefined} eyebrow={article.category} title={article.title} description={article.promise} compact={storyFirst}>
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
           {storyFirst && (

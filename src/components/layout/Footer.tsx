@@ -1,31 +1,22 @@
 import { Link } from "react-router-dom";
 import { openPrivacyChoices } from "@/lib/privacyConsent";
 
-const LogoMark = () => (
-  <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-primary/30 bg-primary text-[0.62rem] font-extrabold tracking-tight text-primary-foreground">
-    CAF
-    <span aria-hidden="true" className="absolute right-1 top-1 h-2.5 w-2.5 rounded-sm bg-primary-foreground/12">
-      <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-primary-foreground/80" />
-      <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-primary-foreground/80" />
-    </span>
-  </span>
-);
+import { sections } from "@/data/sections";
+import { Wordmark } from "./Header";
 
 const linkGroups = [
   {
     title: "Read CAF",
     links: [
-      { to: "/articles", label: "Articles" },
-      { to: "/topics/hospital-economics", label: "Hospitals & Insurance" },
-      { to: "/insurance", label: "Healthcare Costs" },
-      { to: "/patients-families", label: "Patients & Caregivers" },
-      { to: "/medicare-care-costs", label: "Medicare & Medicaid" },
-      { to: "/healthcare-workers", label: "Healthcare Workers" },
+      ...sections.map(({ id, label }) => ({ to: `/sections/${id}`, label })),
+      { to: "/articles", label: "Article archive" },
+      { to: "/newsletter", label: "Newsletter" },
     ],
   },
   {
     title: "Guides & tools",
     links: [
+      { to: "/tools/medicare-medicaid-eligibility-check", label: "Medicare & Medicaid screening" },
       { to: "/start-here", label: "Start Here" },
       { to: "/tools", label: "All Free Tools" },
       { to: "/insurance/medical-bill-review-toolkit", label: "Medical Bill Review" },
@@ -53,15 +44,14 @@ const linkGroups = [
 
 export const Footer = () => {
   return (
-    <footer className="mt-24 border-t border-border bg-card/40">
+    <footer className="mt-16 border-t-4 border-[#102939] bg-white">
       <div className="container grid gap-10 py-14 md:grid-cols-12">
         <div className="space-y-3 md:col-span-5">
           <Link to="/" className="flex min-w-0 items-center gap-2.5 font-display text-lg font-semibold text-foreground">
-            <LogoMark />
-            <span className="min-w-0 break-words">Community Acquired Finance</span>
+            <Wordmark />
           </Link>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            RN-led reporting and practical guides about the money, incentives, and machinery behind American healthcare.
+            Independent, RN-led coverage of the business, money and economics of American healthcare.
           </p>
           <p className="text-xs text-muted-foreground">Written by Andrew Ciccarelli, RN, BSN.</p>
         </div>

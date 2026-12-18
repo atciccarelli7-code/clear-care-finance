@@ -361,10 +361,10 @@ const ARTICLE_ROWS = [
   [
     "from-the-bedside-medicare-prescription-cost",
     "Why Is My Prescription So Expensive If I Have Medicare?",
-    "A bedside Medicare drug-cost story showing why a covered prescription can still create a painful pharmacy bill — and what to ask before giving up on it.",
+    "Understand Medicare Part D’s 2027 deductible and $2,400 drug spending cap, and why one or two expensive fills could mean $0 for covered prescriptions later in the year.",
     "Medicare",
     null,
-    null
+    "2026-12-16"
   ],
   [
     "from-the-bedside-long-term-care-medicaid-hospital-delay",

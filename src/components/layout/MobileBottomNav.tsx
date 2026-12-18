@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { BookOpen, Calculator, Compass, HeartPulse, ShieldCheck, type LucideIcon } from "lucide-react";
+import { BookOpen, Calculator, Home, Mail, Info, type LucideIcon } from "lucide-react";
 
 type MobileNavItem = {
   to: string;
@@ -8,11 +8,11 @@ type MobileNavItem = {
 };
 
 const items: MobileNavItem[] = [
-  { to: "/start-here", label: "Start", icon: Compass },
+  { to: "/", label: "Home", icon: Home },
   { to: "/articles", label: "Articles", icon: BookOpen },
   { to: "/tools", label: "Tools", icon: Calculator },
-  { to: "/insurance", label: "Costs", icon: ShieldCheck },
-  { to: "/medicare-care-costs", label: "Medicare", icon: HeartPulse },
+  { to: "/newsletter", label: "Email", icon: Mail },
+  { to: "/about", label: "About", icon: Info },
 ];
 
 export const MobileBottomNav = () => (
@@ -27,7 +27,7 @@ export const MobileBottomNav = () => (
           to={to}
           aria-label={`Open ${label}`}
           className={({ isActive }) =>
-            `flex min-h-14 min-w-0 flex-col items-center justify-center rounded-lg px-1.5 py-1.5 text-[0.7rem] font-semibold transition-smooth ${
+            `flex min-h-14 min-w-0 flex-col items-center justify-center rounded-lg px-0 py-1.5 text-[0.7rem] font-semibold transition-smooth ${
               isActive ? "bg-primary-soft/75 text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             }`
           }

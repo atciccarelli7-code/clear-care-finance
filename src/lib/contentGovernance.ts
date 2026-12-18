@@ -1,3 +1,4 @@
+import { sections } from "@/data/sections";
 import {
   getAdEligiblePublisherRoutes,
   getPublisherArticleReview,
@@ -60,6 +61,7 @@ const PRINTABLE_ROUTES = new Set(["/insurance/hospital-discharge-coverage/printa
 const RESULT_OR_SAVED_WORK_ROUTES = new Set(["/start-here/my-plan", "/my-plan", "/receipts"]);
 const DIRECTORY_ROUTES = new Set(["/articles", "/topics", "/tools", "/guides", "/healthcare-workers/paycheck-tools"]);
 const HUB_ROUTES = new Set([
+  ...sections.map(({ id }) => `/sections/${id}`),
   "/",
   "/start-here",
   "/healthcare-workers",

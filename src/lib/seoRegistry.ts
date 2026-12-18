@@ -1,3 +1,4 @@
+import { sections, sectionFor } from "@/data/sections";
 import { RUNTIME_ARTICLE_SEO_META, RUNTIME_TOOL_SEO_META, RUNTIME_TOPIC_SEO_META } from "@/data/runtimeSeoManifest";
 import { hospitalFinancialAssistanceSeoSlugs } from "@/data/hospitalFinancialAssistanceSeo";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -37,7 +38,7 @@ const websiteJsonLd: SeoJsonLd = {
   "@type": "WebSite",
   name: SITE_NAME,
   url: SITE_URL,
-  description: "RN-led reporting and practical guidance about healthcare costs, hospital economics, insurance, care transitions, and healthcare-worker finances.",
+  description: "Independent RN-led analysis of American healthcare, from hospital margins and insurer incentives to investment, innovation and the costs families face.",
   publisher: {
     "@type": "Organization",
     name: SITE_NAME,
@@ -46,9 +47,13 @@ const websiteJsonLd: SeoJsonLd = {
 };
 
 const STATIC_PAGE_META: Record<string, StaticPageMeta> = {
+  ...Object.fromEntries(sections.map(({ id, label, description }) => [
+    `/sections/${id}`,
+    { title: label, description, kind: "collection" as const },
+  ])),
   "/": {
-    title: "The Money and Machinery Behind American Healthcare",
-    description: "RN-led, source-backed reporting on hospital prices, insurance rules, payment incentives, discharge barriers, patient costs, and healthcare-worker finances.",
+    title: "The Business and Economics of American Healthcare",
+    description: "Independent RN-led analysis of American healthcare, from hospital margins and insurer incentives to investment, innovation and the costs families face.",
     kind: "collection",
   },
   "/hospital-bill-anatomy": {
@@ -259,8 +264,8 @@ const STATIC_PAGE_META: Record<string, StaticPageMeta> = {
     kind: "tool",
   },
   "/articles": {
-    title: "Healthcare Economics and Finance Articles",
-    description: "Read RN-led, source-backed articles about hospital economics, medical bills, insurance, care transitions, Medicare, Medicaid, and healthcare-worker finances.",
+    title: "Healthcare Business, Economics and Finance Archive",
+    description: "Search Community Acquired Finance for healthcare business analysis, hospital economics, insurance coverage and personal finance guides.",
     kind: "collection",
   },
   "/topics": {
@@ -278,7 +283,7 @@ const STATIC_PAGE_META: Record<string, StaticPageMeta> = {
   },
   "/about": {
     title: "About Community Acquired Finance",
-    description: "Learn why Andrew Ciccarelli, BSN, RN created an RN-led financial literacy resource for healthcare workers, patients, families, and caregivers.",
+    description: "Meet Andrew Ciccarelli, BSN, RN, the nurse and case manager behind this independent publication on the business and economics of American healthcare.",
   },
   "/contact": {
     title: "Contact Community Acquired Finance",
@@ -298,7 +303,7 @@ const STATIC_PAGE_META: Record<string, StaticPageMeta> = {
   },
   "/editorial-policy": {
     title: "Editorial Policy",
-    description: "Review the editorial standards for accuracy, sourcing, independence, corrections, and healthcare financial education.",
+    description: "How Community Acquired Finance checks financial research, distinguishes reporting from opinion, discloses conflicts and corrects errors.",
   },
   "/disclosures": {
     title: "Disclosures",
@@ -415,6 +420,7 @@ export const resolveSeoMeta = (pathname: string): SeoRouteMeta => {
 
     if (article) {
       const description = article.description;
+      const section = sectionFor(slug);
       return {
         title: article.title,
         description,
@@ -425,7 +431,7 @@ export const resolveSeoMeta = (pathname: string): SeoRouteMeta => {
         jsonLd: [
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
-            { name: "Articles", path: "/articles" },
+            { name: section.label, path: `/sections/${section.id}` },
             { name: article.title, path },
           ]),
           {
@@ -435,7 +441,8 @@ export const resolveSeoMeta = (pathname: string): SeoRouteMeta => {
             description,
             mainEntityOfPage: absoluteUrl(path),
             url: absoluteUrl(path),
-            articleSection: article.category,
+            articleSection: section.label,
+            about: article.category,
             ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
             ...(article.lastReviewedAt ? { dateModified: article.lastReviewedAt } : {}),
             author: {
@@ -537,6 +544,12 @@ export const resolveSeoMeta = (pathname: string): SeoRouteMeta => {
   if (staticMeta) {
     const breadcrumbs = path === "/"
       ? []
+      : path.startsWith("/sections/")
+        ? [
+            { name: "Home", path: "/" },
+            { name: "Archive", path: "/articles" },
+            { name: staticMeta.title, path },
+          ]
       : path === "/patients-families/hospital-guide"
         ? [
             { name: "Home", path: "/" },

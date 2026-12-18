@@ -1,0 +1,5 @@
+# CAF brand icons
+
+December 18, 2026 — founder requested that the legacy neon-green tab icon match the dark publication header. The source is `public/favicon.svg`, matching the Wordmark in `src/components/layout/Header.tsx`: three ascending bars using dark trust HSL 170 58% 61% (#62d5c2), with a charcoal tile matching dark header card HSL 215 22% 14% (#1c222c).
+
+Generate 48, 180, 192, and 512 pixel PNG derivatives and a 16/32/48 ICO from this SVG; keep all existing public filenames so manifest and social card references remain valid. HTML icon links have a revision parameter to prompt browser cache refresh; manifest icon paths remain stable. No external assets or brand dependencies. Check icon legibility at 16px, image dimensions, transparent corners, and HTML/manifest links after release. No page content, medical or financial guidance, routes, tracking, or monetization changed. Normal PR revert restores the prior icon set. Browser and search caches may retain the older icon until refreshed.

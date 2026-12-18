@@ -100,7 +100,7 @@ test("homepage sends readers to the publication and preserves browser history", 
   await visit(page, "/");
   await expect(page.getByText(/Decision Concierge/i)).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Continue saved work/i })).toHaveCount(0);
-  await page.getByRole("link", { name: /Read the publication/i }).click();
+  await page.getByRole("link", { name: /All articles/i }).click();
   await expect(page).toHaveURL(/\/articles$/);
   await expect(page.getByRole("heading", { level: 1, name: "CAF Article Library" })).toBeVisible();
   await page.goBack();

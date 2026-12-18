@@ -11,18 +11,18 @@ test.beforeEach(async ({ page }) => {
 test("publication leads into reporting and existing visual explainers", async ({ page }, testInfo) => {
   await page.goto("/");
   await page.screenshot({ path: testInfo.outputPath("homepage.png"), fullPage: false });
-  await expect(page.locator("h1")).toContainText("money and machinery");
-  const lead = page.locator(".editorial-story-lead");
+  await expect(page.locator("h1")).toContainText("nonprofit hospital");
+  const lead = page.locator("main h1 a");
   const accessibility = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(accessibility.violations).toEqual([]);
-  await expect(lead.locator("img")).toBeVisible();
-  expect(await lead.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(page.locator("main figure")).toContainText("$5.90");
+  await expect(page.locator("main figure")).toContainText("$14.50");
   await lead.click();
-  await expect(page).toHaveURL(/why-hospitals-become-the-systems-shock-absorber/);
-  await expect(page.getByRole("heading", { level: 1, name: "Why the Hospital Becomes the System’s Shock Absorber", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/what-nonprofit-hospital-actually-means/);
+  await expect(page.getByRole("heading", { level: 1, name: "What a Nonprofit Hospital Actually Is (and Isn’t)", exact: true })).toBeVisible();
   await expect(page.locator("figure img[alt^='Conceptual illustration']").first()).toBeVisible();
   await page.goBack();
-  await page.getByRole("link", { name: "Explore the visual explainers", exact: true }).click();
+  await page.getByRole("link", { name: /Explore visual explainers/ }).click();
   await expect(page.locator("#visual-explainers-heading")).toBeVisible({ timeout: 20_000 });
 });
 

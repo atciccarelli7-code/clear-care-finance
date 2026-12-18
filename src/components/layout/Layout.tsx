@@ -31,12 +31,25 @@ const MedicalBillProductPathway = lazy(() =>
   import("@/components/medical-bill/MedicalBillProductPathway").then((module) => ({ default: module.MedicalBillProductPathway })),
 );
 
+// The reading experience and directories use dark surfaces. Other routes
+// contain individually certified forms, financial charts and print views;
+// retain their light work surface until a route-specific dark audit.
+const darkReadingRoutes = new Set([
+  "/", "/articles", "/tools", "/guides", "/about", "/newsletter",
+  "/editorial-policy", "/methodology", "/disclosures", "/privacy-policy",
+  "/terms-of-use", "/accessibility", "/contact",
+]);
+const isDarkReadingRoute = (pathname: string) =>
+  darkReadingRoutes.has(pathname.replace(/\/$/, "") || "/") ||
+  pathname.startsWith("/articles/") || pathname.startsWith("/sections/");
+
 const continuityRoutes = new Set(["/", "/start-here", "/tools"]);
 const contextualTrustRoutes = new Set(["/", "/start-here", "/tools", "/patients-families/hospital-guide", "/about"]);
 
 export const Layout = () => {
   const location = useLocation();
   const isPremiumRoute = location.pathname.startsWith("/premium/");
+  const darkReading = isDarkReadingRoute(location.pathname);
   const endcapOwner = getRouteEndcapOwner(location.pathname);
   const showContinuity = continuityRoutes.has(location.pathname);
   const showGlobalTrustBar = !contextualTrustRoutes.has(location.pathname);
@@ -48,7 +61,7 @@ export const Layout = () => {
 
   if (isPremiumRoute) {
     return (
-      <div className="min-h-screen w-full min-w-0 bg-[#f4f6f2]">
+      <div className="caf-light-surface min-h-screen w-full min-w-0 bg-[#f4f6f2] text-foreground">
         <a href="#main-content" className="fixed left-4 top-4 z-[60] -translate-y-24 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-hover transition-transform focus:translate-y-0">
           Skip to main content
         </a>
@@ -61,14 +74,14 @@ export const Layout = () => {
   }
 
   return (
-    <div className="min-h-screen flex w-full min-w-0 flex-col pb-[calc(5rem_+_env(safe-area-inset-bottom))] md:pb-0">
+    <div className="caf-dark min-h-screen flex w-full min-w-0 flex-col bg-background text-foreground pb-[calc(5rem_+_env(safe-area-inset-bottom))] md:pb-0">
       <a href="#main-content" className="fixed left-4 top-4 z-[60] -translate-y-24 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-hover transition-transform focus:translate-y-0">
         Skip to main content
       </a>
       <Header />
       {showGlobalTrustBar && <SiteTrustBar />}
       <RouteFreshness />
-      <main id="main-content" className="flex-1 w-full min-w-0 outline-none" tabIndex={-1}>
+      <main id="main-content" className={`flex-1 w-full min-w-0 bg-background text-foreground outline-none ${darkReading ? "dark" : "caf-light-surface"}`} tabIndex={-1}>
         {showContinuity && (
           <Suspense fallback={null}>
             <ContinueWhereYouLeftOff sourceRoute={location.pathname} />
@@ -98,3 +111,4 @@ export const Layout = () => {
     </div>
   );
 };
+

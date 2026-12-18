@@ -22,7 +22,7 @@ export default function Section() {
       </h1>
       <p className="my-6 text-xl text-muted-foreground">{desk.description}</p>
       {desk === sections[4] && (
-        <div className="grid gap-3 bg-secondary p-6 sm:grid-cols-2">
+        <div className="grid gap-3 rounded-lg border border-border bg-secondary-soft p-6 sm:grid-cols-2">
           {resources.map(([label, to]) => (
             <Link className="underline" key={to} to={to}>
               {label}
@@ -69,3 +69,4 @@ export default function Section() {
     </div>
   );
 }
+

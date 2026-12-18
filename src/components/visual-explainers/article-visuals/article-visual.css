@@ -165,3 +165,24 @@
   .cfv-meter { border: 1px solid CanvasText; }
   .cfv-meter span { forced-color-adjust: none; background: CanvasText; }
 }
+
+
+/* Editorial figures use the same semantic relationships in dark mode.
+   Keep print and the tested light tool surfaces unchanged. */
+@media screen {
+  .dark .cfv {
+    color-scheme: dark;
+    --cfv-paper: #1a252e;
+    --cfv-white: #131b23;
+    --cfv-ink: #eaf1f5;
+    --cfv-muted: #bccbd5;
+    --cfv-rule: #485663;
+    --cfv-green: #83d5c5;
+    --cfv-blue: #93bcfa;
+    --cfv-pale: #203b3a;
+    --cfv-blue-pale: #243a54;
+    --cfv-amber: #efcf8f;
+    --cfv-amber-pale: #3a3021;
+  }
+  .dark .cfv-bill-rule span:nth-child(2) { background: #647484; }
+}

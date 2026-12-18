@@ -5,7 +5,7 @@ import { notes, resources, sectionFor } from "@/data/sections";
 import { trackHomepageNavigation } from "@/lib/analytics";
 import { trackGrowthEvent } from "@/lib/growthAnalytics";
 
-const label = "text-xs font-bold uppercase tracking-[.14em] text-[#096963]";
+const label = "text-xs font-bold uppercase tracking-[.14em] text-trust";
 const lead = "/articles/" + stories[3].slug;
 export default function Index() {
   return (
@@ -29,7 +29,7 @@ export default function Index() {
               How much does a nonprofit hospital keep out of every $100?
             </Link>
           </h1>
-          <p className="max-w-2xl text-lg leading-relaxed text-slate-700">
+          <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
             A hospital can earn a surplus and still qualify for a tax exemption.
             The operating margin shows what’s left after expenses. Ownership
             shapes where that money can go.
@@ -40,7 +40,7 @@ export default function Index() {
             </Link>{" "}
             · Updated Dec. 13, 2026
           </p>
-          <figure className="rounded-lg bg-[#102c41] p-6 text-white md:p-8">
+          <figure className="rounded-lg border border-[#34505c] bg-[#142630] p-6 text-white md:p-8">
             <figcaption className="mb-6 font-semibold">
               Operating surplus per $100 of revenue{" "}
               <span className="text-slate-300">· FY 2024</span>
@@ -78,7 +78,7 @@ export default function Index() {
             Read the margin analysis →
           </Link>
         </article>
-        <aside className="border-t-2 border-slate-900">
+        <aside className="border-t-2 border-border">
           <h2 className="py-4 text-xl font-bold">Company research</h2>
           {notes.map((n) => (
             <article className="border-t py-5" key={n.title}>
@@ -99,7 +99,7 @@ export default function Index() {
           </Link>
         </aside>
       </div>
-      <section className="mt-12 border-t-2 border-slate-900">
+      <section className="mt-12 border-t-2 border-border">
         <div className="flex flex-wrap items-center justify-between gap-4 py-5">
           <h2 className="text-2xl font-bold">
             Healthcare economics & operations
@@ -156,14 +156,14 @@ export default function Index() {
           </Link>
         </div>
       </section>
-      <section className="my-10 rounded-lg bg-[#e4f1f1] p-6 md:p-8">
+      <section className="my-10 rounded-lg border border-trust/25 bg-trust-soft p-6 md:p-8">
         <h2 className="mb-5 text-xl font-bold">Personal finance & resources</h2>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {resources.map(([title, to]) => (
             <Link
               key={to}
               to={to}
-              className="border-t border-slate-400 pt-3 font-semibold"
+              className="border-t border-border pt-3 font-semibold"
               onClick={() =>
                 trackHomepageNavigation("supporting_utility", title, to)
               }
@@ -199,3 +199,4 @@ export default function Index() {
     </div>
   );
 }
+

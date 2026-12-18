@@ -32,13 +32,13 @@ const routePath = (route: string) => route.split("#")[0] || "/";
 const isServiceActive = (pathname: string, route: string) => pathname === routePath(route);
 
 export const Wordmark = () => (
-  <span className="flex items-center gap-2.5 font-sans font-bold leading-none tracking-[-0.045em] text-[#102939]">
+  <span className="flex items-center gap-2.5 font-sans font-bold leading-none tracking-[-0.045em] text-foreground">
     <span aria-hidden="true" className="flex h-7 shrink-0 items-end gap-1 sm:h-8">
       {[45, 75, 100].map(height => (
-        <span key={height} className="w-1.5 bg-[#086763]" style={{ height: height + "%" }} />
+        <span key={height} className="w-1.5 bg-trust" style={{ height: height + "%" }} />
       ))}
     </span>
-    <span className="text-[clamp(0.875rem,4.25vw,2rem)]">Community Acquired <span className="text-[#086763]">Finance</span></span>
+    <span className="text-[clamp(0.875rem,4.25vw,2rem)]">Community Acquired <span className="text-trust">Finance</span></span>
   </span>
 );
 
@@ -171,7 +171,7 @@ export const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-[55] w-full border-b border-border bg-white text-[#102939] xl:relative">
+    <header className="sticky top-0 z-[55] w-full border-b border-border bg-card text-foreground xl:relative">
       <div className="container flex h-16 items-center justify-between gap-2 px-3 sm:px-6 xl:h-20">
         <Link to="/" aria-label="Community Acquired Finance home">
           <Wordmark />
@@ -198,7 +198,7 @@ export const Header = () => {
               align="end"
               sideOffset={10}
               aria-label="Explore CAF services"
-              className="max-h-[var(--radix-popover-content-available-height)] w-[min(94vw,70rem)] overflow-y-auto overscroll-contain rounded-2xl border-border p-3 shadow-hover [scrollbar-gutter:stable]"
+              className="caf-dark max-h-[var(--radix-popover-content-available-height)] w-[min(94vw,70rem)] overflow-y-auto overscroll-contain rounded-2xl border-border p-3 shadow-hover [scrollbar-gutter:stable]"
             >
               <div className="px-2 pb-3 pt-1">
                 <h2 className="text-sm font-bold text-foreground">Explore all of CAF</h2>
@@ -248,7 +248,7 @@ export const Header = () => {
         </div>
       </div>
 
-      <nav aria-label="Editorial sections" className="hidden bg-[#102939] text-white xl:block">
+      <nav aria-label="Editorial sections" className="hidden border-t border-border bg-background text-foreground xl:block">
         <DeskLinks />
       </nav>
       {mobileOpen && (
@@ -327,3 +327,4 @@ export const Header = () => {
     </header>
   );
 };
+

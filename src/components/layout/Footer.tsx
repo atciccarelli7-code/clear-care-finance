@@ -44,7 +44,7 @@ const linkGroups = [
 
 export const Footer = () => {
   return (
-    <footer className="mt-16 border-t-4 border-[#102939] bg-white">
+    <footer className="mt-16 border-t border-border bg-card">
       <div className="container grid gap-10 py-14 md:grid-cols-12">
         <div className="space-y-3 md:col-span-5">
           <Link to="/" className="flex min-w-0 items-center gap-2.5 font-display text-lg font-semibold text-foreground">
@@ -97,3 +97,4 @@ export const Footer = () => {
     </footer>
   );
 };
+

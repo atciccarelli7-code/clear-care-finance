@@ -11,7 +11,8 @@ export function EditorialCover({ slug, priority = false, caption = false, classN
         srcSet={[480, 960, 1440].map(width => `${coverPath(cover.file, width)} ${width}w`).join(", ")}
         sizes={sizes} width={1440} height={960} alt={caption ? cover.alt : ""}
         loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" />
-      {caption && <figcaption>CAF editorial illustration · Created with AI assistance. Conceptual; does not depict an actual event.</figcaption>}
+      {caption && <figcaption>CAF editorial photo illustration · AI-generated. Conceptual; does not depict an actual event or real patient.</figcaption>}
     </figure>
   );
 }
+

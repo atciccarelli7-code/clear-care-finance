@@ -9,7 +9,7 @@
    amber verification, red genuine risk, and gray optional/supporting content. */
 
 @layer base {
-  :root {
+  :root, .caf-light-surface {
     color-scheme: light;
 
     --background: 210 20% 96%;
@@ -89,16 +89,18 @@
     --transition-smooth: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .dark {
+  /* Dark publication chrome; complex decision worksheets retain their tested light tokens. */
+  @media screen {
+  .dark, .caf-dark {
     color-scheme: dark;
-    --background: 218 25% 10%;
-    --background-soft: 218 22% 13%;
-    --section-bg: 218 22% 12%;
-    --foreground: 214 22% 93%;
-    --card: 218 19% 15%;
-    --card-warm: 218 18% 16%;
+    --background: 215 23% 9%;
+    --background-soft: 215 23% 12%;
+    --section-bg: 215 23% 13%;
+    --foreground: 213 23% 94%;
+    --card: 215 22% 14%;
+    --card-warm: 215 22% 15%;
     --card-foreground: 214 22% 93%;
-    --popover: 218 19% 15%;
+    --popover: 215 22% 14%;
     --popover-foreground: 214 22% 93%;
 
     --primary: 214 86% 68%;
@@ -124,6 +126,11 @@
     --danger-foreground: 0 35% 9%;
     --danger-soft: 0 30% 16%;
 
+    /* Redeclare aliases in this scope rather than inheriting the root's
+       resolved light red, which is unreadable on a dark warning surface. */
+    --destructive: var(--danger);
+    --destructive-foreground: var(--danger-foreground);
+
     --neutral: 214 18% 70%;
     --neutral-foreground: 215 28% 9%;
     --neutral-soft: 215 15% 15%;
@@ -139,10 +146,10 @@
     --secondary-foreground: 160 20% 8%;
     --secondary-soft: 218 20% 16%;
     --muted: 218 16% 19%;
-    --muted-foreground: 215 17% 72%;
+    --muted-foreground: 214 17% 76%;
     --accent: 214 86% 68%;
     --accent-foreground: 218 38% 10%;
-    --border: 218 15% 25%;
+    --border: 215 13% 28%;
     --input: 218 15% 32%;
     --ring: 214 86% 68%;
     --shadow-soft: 0 4px 20px -10px hsl(160 30% 2% / 0.52);
@@ -151,6 +158,7 @@
     --gradient-hero: radial-gradient(ellipse at top, hsl(var(--action-soft) / 0.56) 0%, hsl(var(--background)) 66%);
     --gradient-primary: linear-gradient(135deg, hsl(214 86% 70%), hsl(214 76% 60%));
     --gradient-accent: linear-gradient(135deg, hsl(170 48% 43%), hsl(170 52% 34%));
+  }
   }
 }
 
@@ -279,10 +287,18 @@
   .editorial-cover { min-width: 0; margin-left: 0; margin-right: 0; }
   .editorial-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; border-radius: 0.8rem; background: hsl(var(--card)); }
   .editorial-cover figcaption { margin-top: .65rem; font-size: .75rem; line-height: 1.6; color: hsl(var(--muted-foreground)); }
-  .editorial-article-heading { background: #faf8f3; }
+  .editorial-article-heading { background: hsl(var(--background-soft)); }
   .editorial-article-heading h1 { font-size: clamp(2.1rem, 4.5vw, 3.8rem); line-height: 1.07; }
   .editorial-article-heading > div:last-child { padding-top: 2rem; padding-bottom: 2rem; }
   .editorial-cover.container { margin-left: auto; margin-right: auto; }
   .editorial-story:focus-visible, .publication-intro a:focus-visible, .visual-discovery a:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 5px; }
   @media print { .editorial-cover { break-inside: avoid; } }
+}
+
+
+/* Keep the browser canvas and scroll overshoot consistent with the publication.
+   Screen-only: print.css and worksheet tokens remain light. */
+@media screen {
+  body { background-color: #12171c; }
+  .caf-dark, .caf-light-surface { color: hsl(var(--foreground)); }
 }

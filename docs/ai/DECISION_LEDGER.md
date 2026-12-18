@@ -340,3 +340,10 @@ This ledger records material strategic, product, technical, editorial, commercia
 
 - Build state-specific dated rule layers on authoritative agency policy, one category at a time. Keep unavailable/uncertain categories referral-only; estimates never deny an application. Funding, waiver and institutional determinations require separate reviews. No claim of complete state law coverage.
 - See [first regional increment](../work-packets/2026-12-16-state-medicaid-policy-layer.md). Reassess before 2027 rollover or earlier state bulletin.
+
+
+### 2026-12-18 — Dark publication visual identity
+
+- Founder requested dark background and replacement of warm/yellow article covers after approving the revised editorial architecture. Supersede CAF-D-026's warm paper illustration treatment, not its provenance or responsive delivery rules.
+- Dark reading and discovery surfaces, shared dark chrome, six fictional cool-neutral photo illustrations; preserve safety-sensitive worksheets and print in light tokens pending dedicated audits.
+- Release/validation scope: [dark publication work packet](../work-packets/2026-12-18-dark-publication.md). Revisit on contrast or reader feedback and settled audience evidence.

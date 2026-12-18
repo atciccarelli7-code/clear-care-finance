@@ -361,3 +361,10 @@ Use this structure when a material fact requires ongoing governance:
 ### 2026-12-16 - State ABD eligibility schedules
 
 - Verified NC MA-2252 and Basic Eligibility chart, SC Healthy Connections program limits, VA CoverVA ABD schedule/flyer and Virginia DMAS eligibility manual; source links and exact limitations in [state policy evidence](../work-packets/2026-12-16-state-medicaid-policy-layer.md). Do not use inconsistent or stale values for spousal protection or NC MSP resources.
+
+
+### 2026-12-18 — Dark publication implementation evidence
+
+- Direct GitHub main `3c6a7f5` and Vercel production `dpl_4CmBZdLDcKMb7NB9cEVWa12aQRNY` confirm latest business-publication release. Six existing cover sets and semantic theme inspected in source.
+- Six replacement originals visually reviewed and converted to 24 validated derivatives; all WebP files below 160KB. Fictional photo illustrations, not actual clinical events. See [editorial art provenance](../editorial-art.md).
+- No evidence of audience gains; hosted release and browser results must be checked on current PR head.

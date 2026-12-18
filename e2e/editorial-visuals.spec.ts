@@ -63,3 +63,33 @@ for (const [slug, cover] of Object.entries(EDITORIAL_COVERS)) {
     expect(social.headers()["content-type"]).toContain("image/jpeg");
   });
 }
+
+
+test("dark reading surfaces and navigation retain contrasting, light decision worksheets", async ({ page }, testInfo) => {
+  await page.goto("/");
+  await expect(page.locator("main")).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator("header").first()).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator("footer").last()).toHaveCSS("color-scheme", "dark");
+  if (page.viewportSize()!.width >= 1280) {
+    const desktopNav = page.getByRole("navigation", { name: "Primary navigation", exact: true });
+    await expect(desktopNav.getByRole("link", { name: "Articles", exact: true })).toHaveCSS("white-space", "nowrap");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await page.screenshot({ path: testInfo.outputPath("dark-home.png"), fullPage: true });
+  const homepage = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(homepage.violations.map(({ id }) => id)).toEqual([]);
+  await page.getByRole("link", { name: "Read the margin analysis →" }).click();
+  await expect(page.locator("main")).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator("figure img[alt^='Conceptual illustration']").first()).toBeVisible();
+  await expect(page.locator("figure figcaption").filter({ hasText: "AI-generated" }).first()).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("dark-article.png"), fullPage: false });
+  await page.goto("/tools/medicare-medicaid-eligibility-check");
+  await expect(page.locator("main")).toHaveCSS("color-scheme", "light");
+  await expect(page.locator("header").first()).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator("main h1")).toBeVisible();
+  await page.goto("/articles");
+  await expect(page.locator("main")).toHaveCSS("color-scheme", "dark");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("main")).toHaveCSS("color-scheme", "light");
+});

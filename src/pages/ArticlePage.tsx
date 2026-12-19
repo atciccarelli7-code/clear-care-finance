@@ -1,3 +1,4 @@
+import { RelatedReading } from "@/components/shared/RelatedReading";
 import { EditorialFeatureBody } from "@/components/shared/EditorialFeatureBody";
 import { sectionFor } from "@/data/sections";
 import { VisualExplainer } from "@/components/visual-explainers/article-visuals/VisualExplainer";
@@ -954,6 +955,8 @@ export const ArticlePageView = ({ article, articleCatalog = [] }: { article: Art
             cards={nextSteps}
           />
         )}
+
+        <RelatedReading path={`/articles/${article.slug}`} />
 
         {storyFirst && <div id="article-review" className="space-y-4 scroll-mt-24">{reviewDetails}</div>}
 

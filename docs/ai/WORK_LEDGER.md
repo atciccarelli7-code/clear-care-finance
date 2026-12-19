@@ -578,3 +578,7 @@ Review: strategy, product, UX, architecture, publishing, source integrity, searc
 ### 2026-12-18 — Health insurer equity opinion feature
 
 - Founder-authorized UNH, HUM and CI analysis, local RN case-management observations qualified; decade data, dated market snapshots and original charts. Confirmed no direct company-specific interests or compensation. Remains ad-free and impersonal; no legal guarantee. See [publication packet](../work-packets/2026-12-18-insurer-equity-feature.md). Review after annual releases or by 2027-02-28. No changes to ads, data collection, clinical guidance or payment flows.
+
+### 2026-12-19 - Indexing discovery recovery
+
+- Curated reading paths for eight weakly linked routes and original insurer/discharge reporting; distinguish skilled/custodial care checklist from Medicare coverage; elevate full research in investing desk. No canonical route removed. [Work packet and recheck criteria](../work-packets/2026-12-19-indexing-recovery.md).

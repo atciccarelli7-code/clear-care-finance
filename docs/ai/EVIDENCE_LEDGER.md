@@ -368,3 +368,7 @@ Use this structure when a material fact requires ongoing governance:
 - Direct GitHub main `3c6a7f5` and Vercel production `dpl_4CmBZdLDcKMb7NB9cEVWa12aQRNY` confirm latest business-publication release. Six existing cover sets and semantic theme inspected in source.
 - Six replacement originals visually reviewed and converted to 24 validated derivatives; all WebP files below 160KB. Fictional photo illustrations, not actual clinical events. See [editorial art provenance](../editorial-art.md).
 - No evidence of audience gains; hosted release and browser results must be checked on current PR head.
+
+### 2026-12-19 - Search Console indexing baseline
+
+- December 13 coverage report: 161 indexed, 48 exclusions; 32 live excluded routes, 16 expected/stale. 199 current sitemap URLs fetched successfully and self-canonical. Eight one-link targets, healthy crawl and no manual actions. New December 18 insurer feature not yet indexed, live inspection allows indexing. Source: authenticated property and public HTML; [work packet](../work-packets/2026-12-19-indexing-recovery.md). No indexation or growth claim.

@@ -123,7 +123,7 @@ const enhanceArticle = (article: Article): Article => {
       return {
         ...article,
         ...reviewMetadata("Skilled care, custodial care, activities of daily living, caregiver capacity and care planning.", true),
-        title: "Skilled vs. Custodial Care: Make a Care-Needs Checklist",
+        title: "Skilled Care vs. Custodial Care: Make a Care-Needs Checklist",
         promise: "Make a list of the help someone actually needs after rehabilitation or discharge, then use it to ask the right coverage and caregiver questions.",
         description: "Build a practical skilled-versus-custodial care checklist, including clinical services, daily activities, supervision and caregiver capacity.",
         summary: "The first step in planning care is describing the person's actual needs, not choosing a facility. List the clinical services the care team says are needed, the activities the person cannot manage independently, and the help available at home. Separate these questions from the insurance coverage decision.",

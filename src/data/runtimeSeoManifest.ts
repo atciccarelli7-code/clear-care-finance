@@ -632,7 +632,7 @@ const ARTICLE_ROWS = [
   ],
   [
     "long-term-care-and-custodial-care",
-    "Skilled vs. Custodial Care: Make a Care-Needs Checklist",
+    "Skilled Care vs. Custodial Care: Make a Care-Needs Checklist",
     "Build a practical skilled-versus-custodial care checklist, including clinical services, daily activities, supervision and caregiver capacity.",
     "Medicare",
     null,

@@ -58,7 +58,7 @@ const legacy = (slug: string, reason: string): PublisherArticleReview => ({
 });
 
 export const PUBLISHER_ARTICLE_REVIEWS: PublisherArticleReview[] = [
-  { ...editorial("illusion-of-pricing-power-health-insurers", "Independent equity opinion and dated financial analysis; deliberately ad-free."), reviewedAt: "2026-12-18", nextReviewAt: "2027-02-28", includeArticleReviewMetadata: true },
+  { ...eligible("illusion-of-pricing-power-health-insurers", "substantial", { reviewedAt: "2026-12-18", nextReviewAt: "2027-02-28" }), reason: "Independent, sourced equity opinion with dated comparisons, methodology and conflicts disclosed; suitable for light non-personalized advertising, not investment promotion." },
   sensitive("what-medicare-advantage-looks-like-from-hospital-side", { reviewedAt: "2026-09-29", nextReviewAt: "2027-01-15" }),
   sensitive("patient-in-the-bed-and-patient-in-the-chart", { reviewedAt: "2026-09-08", nextReviewAt: "2027-03-08" }),
   sensitive("what-happens-while-hospital-is-waiting-on-insurance", { reviewedAt: "2026-09-08", nextReviewAt: "2027-01-15" }),

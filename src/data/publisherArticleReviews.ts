@@ -20,6 +20,7 @@ type RuntimePublisherArticleReview = Pick<
 const DEFAULT_REVIEWED_AT = "2026-07-31";
 
 const AD_ELIGIBLE_SLUGS = new Set([
+  "illusion-of-pricing-power-health-insurers",
   "why-hospitals-become-the-systems-shock-absorber",
   "20-dollar-tylenol-hospital-prices",
   "what-nonprofit-hospital-actually-means",
@@ -94,7 +95,6 @@ const SENSITIVE_SLUGS = new Set([
 ]);
 
 const EDITORIAL_SLUGS = new Set([
-  "illusion-of-pricing-power-health-insurers",
   "how-healthcare-workers-can-invest-without-picking-stocks",
   "savings-rate-that-actually-changes-your-life",
   "can-healthcare-workers-reach-financial-independence",

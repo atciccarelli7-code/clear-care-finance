@@ -368,3 +368,9 @@ Use this structure when a material fact requires ongoing governance:
 - Direct GitHub main `3c6a7f5` and Vercel production `dpl_4CmBZdLDcKMb7NB9cEVWa12aQRNY` confirm latest business-publication release. Six existing cover sets and semantic theme inspected in source.
 - Six replacement originals visually reviewed and converted to 24 validated derivatives; all WebP files below 160KB. Fictional photo illustrations, not actual clinical events. See [editorial art provenance](../editorial-art.md).
 - No evidence of audience gains; hosted release and browser results must be checked on current PR head.
+
+
+### 2026-12-18 — Advertising readiness review
+- Current main `e993b2c`: ownership meta marker and ads.txt publisher ID match. Runtime route eligibility was independent of consent; production build flag was the safety boundary. The insurer equity feature is a standalone long-form analysis with primary-source tables and disclosures rather than a personalized decision workflow. Existing static catalog was a three-paragraph excerpt.
+- Google primary sources: https://support.google.com/adsense/answer/7584263 (approval), https://support.google.com/adsense/answer/10657885 (optional Auto ads before approval), https://support.google.com/adsense/answer/9042142 (NPA example), https://support.google.com/adsense/answer/9007336 (NPA cookie consent), https://support.google.com/adsense/answer/13554116 (CMP requirements), https://support.google.com/adsense/answer/9262311 (exclusions), https://support.google.com/adsense/answer/10502938 (sensitive audience data limits).
+- Limit: AdSense account access blocked by signed-out session and rejected password; no claim of Ready status, account-level Auto ads configuration, certified CMP, approval, or ad revenue. Hosted verification and privacy review required before activation.

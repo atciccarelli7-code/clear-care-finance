@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ADSENSE_SCRIPT_ID,
   ADSENSE_SCRIPT_SRC,
@@ -6,6 +6,7 @@ import {
   isAdFreePath,
   syncAdSenseForPath,
 } from "@/lib/routeAwareAdSense";
+import { ADVERTISING_CONSENT_KEY, PRIVACY_CONSENT_KEY, applyPrivacyConsent } from "@/lib/privacyConsent";
 import { EDITORIAL_LIBRARY_CLASSIFICATIONS } from "@/data/editorialLibraryAudit";
 import { getExplicitAdEligibleRoutes } from "@/lib/contentGovernance";
 
@@ -22,8 +23,13 @@ const removeManagedScript = () => {
   document.getElementById(ADSENSE_SCRIPT_ID)?.remove();
 };
 
+beforeEach(() => {
+  window.localStorage.setItem(ADVERTISING_CONSENT_KEY, "allowed");
+});
 afterEach(() => {
   removeManagedScript();
+  window.localStorage.clear();
+  delete window.adsbygoogle;
 });
 
 describe("route-aware AdSense guard", () => {
@@ -74,6 +80,7 @@ describe("route-aware AdSense guard", () => {
   });
 
   it.each([
+    ["reviewed insurer equity feature", "/articles/illusion-of-pricing-power-health-insurers"],
     ["reviewed EOB article", REVIEWED_ARTICLE_PATH],
     ["reviewed prescription coverage article", "/articles/prescription-coverage-open-enrollment-checklist"],
     ["reviewed retirement article", "/articles/how-hospital-403b-matching-works"],
@@ -96,6 +103,26 @@ describe("route-aware AdSense guard", () => {
     const path = `/articles/${slug}`;
     expect(syncAdSenseForPath(path, `https://communityacquiredfinance.com${path}`)).toBe("blocked");
     expect(document.getElementById(ADSENSE_SCRIPT_ID)).toBeNull();
+  });
+
+  it("blocks a fresh visit or analytics-only consent even on an eligible article", () => {
+    window.localStorage.clear();
+    const href = `https://communityacquiredfinance.com${REVIEWED_ARTICLE_PATH}`;
+    expect(syncAdSenseForPath(REVIEWED_ARTICLE_PATH, href)).toBe("blocked");
+    window.localStorage.setItem(PRIVACY_CONSENT_KEY, "analytics");
+    expect(syncAdSenseForPath(REVIEWED_ARTICLE_PATH, href)).toBe("blocked");
+    expect(document.getElementById(ADSENSE_SCRIPT_ID)).toBeNull();
+  });
+
+  it("pauses requests and reloads when advertising consent is revoked", () => {
+    const href = `https://communityacquiredfinance.com${REVIEWED_ARTICLE_PATH}`;
+    syncAdSenseForPath(REVIEWED_ARTICLE_PATH, href);
+    expect(window.adsbygoogle?.requestNonPersonalizedAds).toBe(1);
+    applyPrivacyConsent("necessary");
+    const replaceLocation = vi.fn();
+    expect(syncAdSenseForPath(REVIEWED_ARTICLE_PATH, href, { replaceLocation })).toBe("reload");
+    expect(window.adsbygoogle?.pauseAdRequests).toBe(1);
+    expect(replaceLocation).toHaveBeenCalledWith(href);
   });
 
   it("loads the managed script once on eligible publisher-content", () => {

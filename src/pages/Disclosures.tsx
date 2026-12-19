@@ -15,7 +15,7 @@ const Disclosures = () => (
     <PageHero eyebrow="Disclosures" title="Disclosures & Disclaimers" description="Clear boundaries around healthcare education, guided tools, official decisions, sources, advertising, review status, and professional advice." />
 
     <div className="container max-w-3xl space-y-6 py-12 md:py-16">
-      <p className="text-sm text-muted-foreground">Effective date: August 4, 2026</p>
+      <p className="text-sm text-muted-foreground">Effective date: December 18, 2026</p>
 
       <Section title="Educational information only">
         <p>Community Acquired Finance provides general education. The site is not financial, investment, tax, legal, insurance, medical, billing, employment, or benefits advice.</p>
@@ -51,8 +51,8 @@ const Disclosures = () => (
       </Section>
 
       <Section title="Advertising, affiliates, and sponsorships">
-        <p>Advertising is currently disabled. If enabled in the future, the site may display clearly labeled advertising on selected editorial pages. Ads must remain visually separate from editorial content, navigation, tools, official resources, emergency language, medication safety sections, preparation checklists, source notes, and corrections.</p>
-        <p>High-risk medication, oxygen, emergency, and interactive patient-guide surfaces are ad-free by default. CAF should not pass medication, symptom, condition, or guide-answer data to advertising systems.</p>
+        <p>{import.meta.env.VITE_CAF_ADSENSE_SERVING_ENABLED === "true" ? "Selected reviewed editorial pages may display clearly labeled non-personalized advertising after a separate visitor opt-in." : "Advertising requests remain disabled pending approval and consent verification. Selected reviewed editorial pages are prepared for future non-personalized advertising."} Advertising revenue is separate from our editorial judgment. Ads must remain visually separate from editorial content, navigation, tools, official resources, emergency language, medication safety sections, preparation checklists, source notes, and corrections.</p>
+        <p>High-risk medication, oxygen, emergency, interactive patient-guide, calculator, and private workspace surfaces remain ad-free. CAF should not pass medication, symptom, condition, or guide-answer data to advertising systems.</p>
         <p>The site does not currently use affiliate links or sponsored recommendations. Any future material relationship must be disclosed near the relevant content. Compensation must not control conclusions, source selection, calculator logic, rankings, or safety warnings.</p>
       </Section>
 

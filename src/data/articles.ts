@@ -37,7 +37,18 @@ export type ArticleSystemLens = {
   }>;
 };
 
+export type EditorialFeature = {
+  disclosures: string;
+  blocks: Array<
+    | { kind: "paragraph" | "heading"; text: string }
+    | { kind: "figure"; src: string; caption: string; alt: string }
+    | { kind: "table"; headers: string[]; rows: string[][] }
+  >;
+  downloads: Array<{ label: string; href: string }>;
+};
+
 export type Article = {
+  feature?: EditorialFeature;
   slug: string;
   title: string;
   category: string;

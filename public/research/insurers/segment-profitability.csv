@@ -1,0 +1,26 @@
+ticker,segment,fy,metric_basis,segment_revenue_usd_m,segment_profit_usd_m,margin_pct,primary_source
+UNH,UnitedHealthcare,2023,reported GAAP operating income,281360,16415,5.8342,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,UnitedHealthcare,2024,reported GAAP operating income,298208,15584,5.2259,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,UnitedHealthcare,2025,reported GAAP operating income,344903,9425,2.7327,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,Optum Health,2023,reported GAAP operating income,95319,6560,6.8822,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,Optum Health,2024,reported GAAP operating income,105358,7770,7.3749,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,Optum Health,2025,reported GAAP operating income,101957,-278,-0.2727,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,Optum Insight,2023,reported GAAP operating income,18932,4268,22.5438,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,Optum Insight,2024,reported GAAP operating income,18757,3097,16.5112,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,Optum Insight,2025,reported GAAP operating income,19417,2624,13.5139,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,Optum Rx,2023,reported GAAP operating income,116087,5115,4.4062,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,Optum Rx,2024,reported GAAP operating income,133231,5836,4.3804,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,Optum Rx,2025,reported GAAP operating income,154726,7193,4.6489,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+HUM,Insurance,2024,reported operating income / segment revenues,113764,1289,1.133,https://www.sec.gov/Archives/edgar/data/49071/000004907126000009/hum-20251231.htm
+HUM,Insurance,2025,reported operating income / segment revenues,124563,1664,1.3359,https://www.sec.gov/Archives/edgar/data/49071/000004907126000009/hum-20251231.htm
+HUM,CenterWell,2024,reported GAAP operating income,19936,1329,6.6663,https://www.sec.gov/Archives/edgar/data/49071/000004907126000009/hum-20251231.htm
+HUM,CenterWell,2025,reported GAAP operating income,22473,1339,5.9583,https://www.sec.gov/Archives/edgar/data/49071/000004907126000009/hum-20251231.htm
+CI,Pharmacy Benefit Services,2023,adjusted pretax income / adjusted revenue,76792,3469,4.5174,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm
+CI,Pharmacy Benefit Services,2024,adjusted pretax income / adjusted revenue,111822,3577,3.1988,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm
+CI,Pharmacy Benefit Services,2025,adjusted pretax income / adjusted revenue,132126,3506,2.6535,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm
+CI,Specialty and Care Services,2023,adjusted pretax income / adjusted revenue,76707,2973,3.8758,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm
+CI,Specialty and Care Services,2024,adjusted pretax income / adjusted revenue,90333,3424,3.7904,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm
+CI,Specialty and Care Services,2025,adjusted pretax income / adjusted revenue,102827,3715,3.6129,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm
+CI,Cigna Healthcare,2023,adjusted pretax income / adjusted revenue,51205,4478,8.7452,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm
+CI,Cigna Healthcare,2024,adjusted pretax income / adjusted revenue,52914,4229,7.9922,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm
+CI,Cigna Healthcare,2025,adjusted pretax income / adjusted revenue,47163,4153,8.8056,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm

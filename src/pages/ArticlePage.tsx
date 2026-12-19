@@ -1,3 +1,4 @@
+import { EditorialFeatureBody } from "@/components/shared/EditorialFeatureBody";
 import { sectionFor } from "@/data/sections";
 import { VisualExplainer } from "@/components/visual-explainers/article-visuals/VisualExplainer";
 import { visualForArticle } from "@/components/visual-explainers/article-visuals/visualRoutes";
@@ -607,7 +608,7 @@ export const ArticlePageView = ({ article, articleCatalog = [] }: { article: Art
   }
 
   const desk = sectionFor(article.slug);
-  const storyFirst = article.slug === "patient-in-the-bed-and-patient-in-the-chart";
+  const storyFirst = Boolean(article.feature) || article.slug === "patient-in-the-bed-and-patient-in-the-chart";
   const visualId = visualForArticle(article.slug);
   const hasBillWalkthrough = article.slug === "why-one-hospital-visit-can-create-multiple-bills";
   const reviewDetails = (
@@ -733,7 +734,7 @@ export const ArticlePageView = ({ article, articleCatalog = [] }: { article: Art
         )}
         {!storyFirst && systemMap}
 
-        {article.editorialSections && article.editorialSections.length > 0 ? (
+        {article.feature ? <EditorialFeatureBody feature={article.feature} /> : article.editorialSections && article.editorialSections.length > 0 ? (
           <div className="space-y-10 md:space-y-14">
             {article.editorialSections.map((section, index) => (
               <Fragment key={section.title}>
@@ -914,9 +915,9 @@ export const ArticlePageView = ({ article, articleCatalog = [] }: { article: Art
           </Section>
         )}
 
-        <Section icon={CheckCircle2} title="Key takeaway">
+        {!article.feature && <Section icon={CheckCircle2} title="Key takeaway">
           <p className="text-foreground font-medium">{article.takeaway}</p>
-        </Section>
+        </Section>}
 
         {orderedOpenEnrollmentStep && !usesDirectionalHandoff && (
           <section className="rounded-[1.75rem] border border-primary/20 bg-primary-soft/35 p-5 shadow-card md:p-7">
@@ -945,7 +946,7 @@ export const ArticlePageView = ({ article, articleCatalog = [] }: { article: Art
               placementId: "article_next_action",
             }}
           />
-        ) : !hasBillWalkthrough && (
+        ) : !hasBillWalkthrough && !article.feature && (
           <NextStepCards
             eyebrow={orderedOpenEnrollmentStep ? "Tools and related reading" : "Keep going"}
             title={orderedOpenEnrollmentStep ? "Want to run the numbers instead?" : "Next useful step"}
@@ -956,7 +957,7 @@ export const ArticlePageView = ({ article, articleCatalog = [] }: { article: Art
 
         {storyFirst && <div id="article-review" className="space-y-4 scroll-mt-24">{reviewDetails}</div>}
 
-        {article.sources.length > 0 && (
+        {!article.feature && article.sources.length > 0 && (
           <div className="space-y-4">
             <h2 className="font-display text-xl md:text-2xl font-bold">Sources</h2>
             <SourceList sources={article.sources} />

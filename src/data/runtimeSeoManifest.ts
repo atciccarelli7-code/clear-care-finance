@@ -23,6 +23,14 @@ export type RuntimeToolSeoMeta = {
 
 const ARTICLE_ROWS = [
   [
+    "illusion-of-pricing-power-health-insurers",
+    "The Illusion of Pricing Power: Why I'm Hesitant to Invest in America's Largest Health Insurers",
+    "A case manager's perspective on UnitedHealth, Humana and Cigna: provider bargaining power, margins, capital returns and the risks of vertical integration.",
+    "Equity Research & Opinion",
+    "2026-12-18",
+    "2026-12-18"
+  ],
+  [
     "patient-in-the-bed-and-patient-in-the-chart",
     "The Patient in the Bed and the Patient in the Chart",
     "What a clinician sees in the room has to survive documentation, handoffs, coverage rules and outside review before another organization can act on it.",

@@ -573,3 +573,8 @@ Review: strategy, product, UX, architecture, publishing, source integrity, searc
 
 - Preserve current business publication editorial hierarchy, article content and all routes. Use dark shared chrome and reading surfaces with light decision worksheet/print boundary. Replace six yellow-toned covers with disclosed fictional editorial photo illustrations.
 - [Work packet](../work-packets/2026-12-18-dark-publication.md) and [art system](../editorial-art.md) record visual provenance, theme boundary and acceptance gates. Current-head CI/preview remain release requirements; no audience gain claimed.
+
+
+### 2026-12-18 — Health insurer equity opinion feature
+
+- Founder-authorized UNH, HUM and CI analysis, local RN case-management observations qualified; decade data, dated market snapshots and original charts. Confirmed no direct company-specific interests or compensation. Remains ad-free and impersonal; no legal guarantee. See [publication packet](../work-packets/2026-12-18-insurer-equity-feature.md). Review after annual releases or by 2027-02-28. No changes to ads, data collection, clinical guidance or payment flows.

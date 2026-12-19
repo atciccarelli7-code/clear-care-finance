@@ -1,0 +1,5 @@
+﻿ticker,return_as_of,total_return_1y_pct,total_return_3y_pct,total_return_5y_pct,total_return_10y_pct,source
+UNH,2026-12-17,8.06,-29.17,-21.29,155.94,https://www.financecharts.com/stocks/UNH/performance/total-return
+HUM,2026-12-17,67.02,-3.24,-0.45,133.15,https://www.financecharts.com/stocks/HUM/performance/total-return
+CI,2026-12-17,-5.21,-7.81,26.9,105.65,https://www.financecharts.com/stocks/CI/performance/total-return
+SPY,2026-12-17,8.27,57.36,66.61,271.2,https://www.financecharts.com/stocks/SPY/performance/total-return

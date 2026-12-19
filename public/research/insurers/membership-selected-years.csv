@@ -1,0 +1,13 @@
+﻿ticker,FY,membership_definition,members,source
+UNH,2023,Medicare Advantage,7695000,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,2024,Medicare Advantage,7845000,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+UNH,2025,Medicare Advantage,8445000,https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm
+HUM,2024,Individual Medicare Advantage,5661800,https://www.sec.gov/Archives/edgar/data/49071/000004907126000009/hum-20251231.htm
+HUM,2025,Individual Medicare Advantage,5249300,https://www.sec.gov/Archives/edgar/data/49071/000004907126000009/hum-20251231.htm
+HUM,2024,Group Medicare Advantage,545700,https://www.sec.gov/Archives/edgar/data/49071/000004907126000009/hum-20251231.htm
+HUM,2025,Group Medicare Advantage,568400,https://www.sec.gov/Archives/edgar/data/49071/000004907126000009/hum-20251231.htm
+HUM,2024,Total medical members including military,16347100,https://www.sec.gov/Archives/edgar/data/49071/000004907126000009/hum-20251231.htm
+HUM,2025,Total medical members including military,14999700,https://www.sec.gov/Archives/edgar/data/49071/000004907126000009/hum-20251231.htm
+CI,2023,Total medical customers (including ASO),19780000,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm
+CI,2024,Total medical customers (including ASO),19147000,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm
+CI,2025,Total medical customers (including ASO),18118000,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm

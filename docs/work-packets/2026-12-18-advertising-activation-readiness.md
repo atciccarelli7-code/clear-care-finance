@@ -1,0 +1,29 @@
+# Approval-ready advertising — 2026-12-18
+
+## Charter and decision
+Prepare the existing publication for future AdSense approval. Do not equate site verification with advertising requests. Preserve reader experience, privacy, independent opinion and all working URLs. Existing canonical inventory is unchanged; the prior 35 explicit eligible articles become 36 (+1, +2.9%). No requests can be initiated solely from analytics consent. No changes to indexability or sensitive tools.
+
+## Evidence and constraints
+Repository main e993b2c0313151e41e9123dc9442d2032a43c23f. Meta and ads.txt match publisher ID. The existing env switch was intentionally off; when on, its route-only script loader would contact Google even for a necessary-only visitor. The previous insurer feature was classified ad-free despite its substantial editorial publication; it is a general opinion, not a personal investment, medical or insurance decision tool. Its full feature (separate lazy-loaded module) contains sourced comparisons and a specific conflict disclosure. No sponsor or targeted advertising is authorized. The catalog now includes another actual opening paragraph and the decision questions posed by the feature. AdSense sign-in rejected a password; no account settings or current approval could be confirmed.
+
+## Implementation/release controls
+- Separate optional advertising storage choice; deny by default, including pre-activation preferences, absent storage, and browser Global Privacy Control. The visitor can revoke it at any time.
+- Request NPA before script injection following Google's documented per-page setting. Never insert advertising on non-eligible routes. Pause and navigate/reload when consent is revoked or the route becomes ineligible. Keep the production switch false until below gates pass.
+- Update disclosures and privacy preferences, keep site ownership marker and ads.txt, preserve analytics pause.
+- Reconcile runtime and detailed publisher ledgers and audit inventory; future editorial additions require affirmative suitability review and tests, not blanket eligibility.
+- CI and Vercel preview required before merging. Test fresh/no choice, analytics-only, affirmative advertising permission, GPC, revocation, ad-free transition and unknown routes. No live ad clicks or impression generation for testing.
+
+## Activation runbook (account access required)
+1. Verify correct publisher ID, site ownership, ads.txt status and review status in AdSense. Google permits Auto ads to be configured before approval; it does not serve ads before Ready.
+2. In Ads > site edit, use low ad load and in-page placements only to start; disable anchors, vignettes, side rails, and other intrusive formats. Add page/section exclusions for tools, private account areas, legal, trust, forms, other non-eligible routes. The runtime allowlist is a second barrier.
+3. Review Privacy & messaging regional US, EEA/UK/Switzerland settings, applicable consent and opt-out requirements, certified CMP where required, restricted data processing and non-personalized treatment. Do not treat the CAF preference UI as a certified CMP or as legal advice. Obtain qualified privacy/legal review as appropriate and verify no request before opt-in, including any CMP setup. No personalized ads or audience lists based on health or financial circumstances.
+4. Verify Google Ready and all prior gates; only then set VITE_CAF_ADSENSE_SERVING_ENABLED=true for production and redeploy. Use a preview or mocked provider for network testing. Test direct entry, navigation, refresh, consent, cross-tab withdrawal, GPC, mobile layout and all protected surfaces. Verify actual settings and production after activation; stop if any leak, unexpected ad behavior or incorrect disclosure.
+5. Rollback: set switch false and redeploy; disable Auto ads in account if necessary. Recheck ads.txt/meta and site functionality.
+
+Primary sources: https://support.google.com/adsense/answer/7584263, https://support.google.com/adsense/answer/10657885, https://support.google.com/adsense/answer/9042142, https://support.google.com/adsense/answer/9007336, https://support.google.com/adsense/answer/13554116, https://support.google.com/adsense/answer/9262311, https://support.google.com/adsense/answer/10502938.
+
+## Role and executive dispositions
+- Orchestrator/context/capability: PASS for bounded readiness scope; account authentication WARN. Strategy/product/revenue: PASS on expanding reviewed editorial inventory without changing useful reader flows; WARN on actual business results pending approval/traffic. Healthcare research/editorial/evidence/publishing: PASS for independent feature's suitability, preserved sensitive route protections and dated source disclosure. IA/UX/accessibility/frontend: WARN pending exact-head automated and visual/mobile verification; explicit opt-in, existing privacy panel pattern, no layout change while disabled. Architecture/backend/security: PASS on no backend or commerce changes; WARN for unverified vendor behavior and regional consent. Data/analytics: PASS on no new event data, GPC opt-out and independent choice; WARN pending actual request testing. SEO: PASS on unchanged paths/indexability/verification marker. Platform/quality/release: WARN pending build, preview, production and account validation. Privacy/legal/red team: BLOCK on activating live third-party requests until dashboard approval/CMP/privacy checks, PASS for staging preparation with flag off. Process improvement: PASS for repeatable publisher review and activation runbook.
+
+## Technical and business validation
+Code and metadata changes staged for exact-head CI and preview. Business validation: approval and RPM unknown. No new revenue claims. Technical validation is separate from Google approval. No production activation or account setting change claimed. Current activation is intentionally blocked by account access and consent verification, not by article deficiency.

@@ -4,6 +4,7 @@ const GOOGLE_ANALYTICS_DISABLE_KEY = "ga-disable-G-2MR6ZCDJ1W";
 const GOOGLE_ANALYTICS_COOKIES = new Set(["_ga", "_ga_2MR6ZCDJ1W"]);
 
 export const PRIVACY_CONSENT_KEY = "caf-privacy-consent-v1";
+export const ADVERTISING_CONSENT_KEY = "caf-advertising-consent-v1";
 export const OPEN_PRIVACY_CHOICES_EVENT = "caf:open-privacy-choices";
 export const PRIVACY_CONSENT_CHANGED_EVENT = "caf:privacy-consent-changed";
 
@@ -17,6 +18,31 @@ export const readPrivacyConsent = (): PrivacyConsentChoice | null => {
     return value === "necessary" || value === "analytics" ? value : null;
   } catch {
     return null;
+  }
+};
+
+export const hasAdvertisingChoice = () => {
+  if (typeof window === "undefined") return false;
+  try {
+    const value = window.localStorage.getItem(ADVERTISING_CONSENT_KEY);
+    return value === "allowed" || value === "denied";
+  } catch {
+    return false;
+  }
+};
+
+export const hasGlobalPrivacyControl = () =>
+  typeof navigator !== "undefined" &&
+  (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+
+let advertisingConsentUnavailable = false;
+
+export const readAdvertisingConsent = () => {
+  if (typeof window === "undefined" || advertisingConsentUnavailable || hasGlobalPrivacyControl()) return false;
+  try {
+    return window.localStorage.getItem(ADVERTISING_CONSENT_KEY) === "allowed";
+  } catch {
+    return false;
   }
 };
 
@@ -51,13 +77,21 @@ export const useAnalyticsConsent = () => useSyncExternalStore(
   () => false,
 );
 
-export const applyPrivacyConsent = (choice: PrivacyConsentChoice) => {
+export const applyPrivacyConsent = (choice: PrivacyConsentChoice, allowAdvertising?: boolean) => {
   if (typeof window === "undefined") return;
 
   try {
+    if (allowAdvertising === undefined) {
+      // A pre-activation analytics choice is not an informed ad preference.
+      window.localStorage.removeItem(ADVERTISING_CONSENT_KEY);
+    } else {
+      window.localStorage.setItem(ADVERTISING_CONSENT_KEY, allowAdvertising && !hasGlobalPrivacyControl() ? "allowed" : "denied");
+    }
     window.localStorage.setItem(PRIVACY_CONSENT_KEY, choice);
+    advertisingConsentUnavailable = false;
   } catch {
-    // Optional measurement stays off if the opt-in cannot be persisted.
+    advertisingConsentUnavailable = true;
+    // A storage failure must not authorize optional advertising.
   }
 
   expireAnalyticsCookies();

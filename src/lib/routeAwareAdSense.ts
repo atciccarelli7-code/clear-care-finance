@@ -1,4 +1,5 @@
 import { isRouteAdEligible } from "@/lib/contentGovernance";
+import { PRIVACY_CONSENT_CHANGED_EVENT, readAdvertisingConsent } from "@/lib/privacyConsent";
 
 const ADSENSE_CLIENT = "ca-pub-3330626498830044";
 
@@ -18,6 +19,7 @@ type SyncAdSenseOptions = {
 declare global {
   interface Window {
     __cafAdSenseRoutingInstalled?: boolean;
+    adsbygoogle?: unknown[] & { requestNonPersonalizedAds?: number; pauseAdRequests?: number };
   }
 }
 
@@ -42,11 +44,16 @@ export const ensureAdSenseScript = (documentObject: Document = document) => {
   const existing = documentObject.getElementById(ADSENSE_SCRIPT_ID) as HTMLScriptElement | null;
   if (existing) return existing;
 
+  // Google documents this property for non-personalized Auto ads. Set it before
+  // requesting the library; analytics consent never authorizes advertising.
+  const adQueue = (window.adsbygoogle ??= []);
+  adQueue.requestNonPersonalizedAds = 1;
   const script = documentObject.createElement("script");
   script.id = ADSENSE_SCRIPT_ID;
   script.async = true;
   script.src = ADSENSE_SCRIPT_SRC;
   script.crossOrigin = "anonymous";
+  script.referrerPolicy = "no-referrer";
   documentObject.head.appendChild(script);
   return script;
 };
@@ -66,9 +73,10 @@ export const syncAdSenseForPath = (
     return "reload";
   }
 
-  if (isAdFreePath(normalizedPath)) {
+  if (isAdFreePath(normalizedPath) || !readAdvertisingConsent()) {
     if (!existing) return "blocked";
 
+    if (window.adsbygoogle) window.adsbygoogle.pauseAdRequests = 1;
     // A loaded third-party advertising script cannot be fully unloaded from an SPA.
     // Reload the destination so sensitive and interactive pages start without it.
     replaceLocation(href);
@@ -93,16 +101,30 @@ export const installRouteAwareAdSense = () => {
   const originalPushState = window.history.pushState.bind(window.history);
   const originalReplaceState = window.history.replaceState.bind(window.history);
 
+  const navigateAdFreeBeforeHistoryChange = (url: string | URL | null | undefined, replace: boolean) => {
+    if (!url || !document.getElementById(ADSENSE_SCRIPT_ID)) return false;
+    const destination = new URL(url, window.location.href);
+    if (destination.origin !== window.location.origin || !isAdFreePath(destination.pathname)) return false;
+    if (window.adsbygoogle) window.adsbygoogle.pauseAdRequests = 1;
+    if (replace) window.location.replace(destination.href);
+    else window.location.assign(destination.href);
+    return true;
+  };
+
   window.history.pushState = (...args: Parameters<History["pushState"]>) => {
+    if (navigateAdFreeBeforeHistoryChange(args[2], false)) return;
     originalPushState(...args);
     sync();
   };
 
   window.history.replaceState = (...args: Parameters<History["replaceState"]>) => {
+    if (navigateAdFreeBeforeHistoryChange(args[2], true)) return;
     originalReplaceState(...args);
     sync();
   };
 
   window.addEventListener("popstate", sync);
+  window.addEventListener(PRIVACY_CONSENT_CHANGED_EVENT, sync);
+  window.addEventListener("storage", sync);
   sync();
 };

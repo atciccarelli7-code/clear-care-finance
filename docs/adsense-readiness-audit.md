@@ -21,6 +21,10 @@ All 81 published articles have a publisher disposition. Reviews consider the rea
 
 ## Exact ad-eligible routes
 
+December 18 update: the independent insurer equity feature is now prepared for light non-personalized advertising; the November snapshot above remains historical (35 then; 36 in the updated route list). The production serving switch and separate visitor advertising consent govern actual requests.
+
+- `/articles/illusion-of-pricing-power-health-insurers`
+
 - `/articles/why-hospitals-become-the-systems-shock-absorber`
 - `/articles/20-dollar-tylenol-hospital-prices`
 - `/articles/what-nonprofit-hospital-actually-means`

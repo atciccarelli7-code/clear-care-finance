@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   applyPrivacyConsent,
+  ADVERTISING_CONSENT_KEY,
+  readAdvertisingConsent,
+  hasAdvertisingChoice,
   OPEN_PRIVACY_CHOICES_EVENT,
   openPrivacyChoices,
   PRIVACY_CONSENT_CHANGED_EVENT,
@@ -38,6 +41,31 @@ describe("privacy consent", () => {
     expect(document.cookie).not.toMatch(/(?:^|; )_ga(?:_2MR6ZCDJ1W)?=/);
     expect(document.cookie).toContain("caf_test_required=keep");
     document.cookie = "caf_test_required=; Max-Age=0; Path=/";
+  });
+
+  it("requires separate affirmative advertising consent, and revokes it for necessary only", () => {
+    expect(readAdvertisingConsent()).toBe(false);
+    expect(hasAdvertisingChoice()).toBe(false);
+    applyPrivacyConsent("analytics");
+    expect(readAdvertisingConsent()).toBe(false);
+    expect(hasAdvertisingChoice()).toBe(false);
+    applyPrivacyConsent("necessary", true);
+    expect(readAdvertisingConsent()).toBe(true);
+    applyPrivacyConsent("necessary", false);
+    expect(readAdvertisingConsent()).toBe(false);
+    expect(window.localStorage.getItem(ADVERTISING_CONSENT_KEY)).toBe("denied");
+  });
+
+  it("honors Global Privacy Control even with an earlier advertising choice", () => {
+    window.localStorage.setItem(ADVERTISING_CONSENT_KEY, "allowed");
+    Object.defineProperty(navigator, "globalPrivacyControl", { configurable: true, value: true });
+    try {
+      expect(readAdvertisingConsent()).toBe(false);
+      applyPrivacyConsent("analytics", true);
+      expect(readAdvertisingConsent()).toBe(false);
+    } finally {
+      Reflect.deleteProperty(navigator, "globalPrivacyControl");
+    }
   });
 
   it("emits a request to reopen privacy choices", () => {

@@ -578,3 +578,8 @@ Review: strategy, product, UX, architecture, publishing, source integrity, searc
 ### 2026-12-18 — Health insurer equity opinion feature
 
 - Founder-authorized UNH, HUM and CI analysis, local RN case-management observations qualified; decade data, dated market snapshots and original charts. Confirmed no direct company-specific interests or compensation. Remains ad-free and impersonal; no legal guarantee. See [publication packet](../work-packets/2026-12-18-insurer-equity-feature.md). Review after annual releases or by 2027-02-28. No changes to ads, data collection, clinical guidance or payment flows.
+
+
+### 2026-12-18 — Approval-ready advertising
+- Prepared independent opt-in/withdrawal, non-personalized requests, browser GPC denial, navigation boundary, privacy disclosures, and regression checks. Reviewed and classified the insurer equity feature as the 36th ad-eligible article; the activation flag stays off until account access and launch gates pass. No changes to clinical tools, commerce, URLs, indexing or analytics configuration.
+- Review: `docs/work-packets/2026-12-18-advertising-activation-readiness.md`. AdSense login is blocked; account settings and approval must be verified, not inferred. Release only on passing exact-head checks.

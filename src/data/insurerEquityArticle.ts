@@ -12,8 +12,10 @@ export const INSURER_EQUITY_ARTICLE: Article = {
   "body": [
     "Working in hospital case management, I see a side of the health insurance business that doesn't show up clearly in its financial statements.",
     "Take the skilled nursing facilities and home health agencies that hospitals rely on to continue caring for patients after discharge. These are businesses, too. They have to pay nurses, therapists and other staff, cover operating costs and make enough money to remain in business. What they get paid, however, is not entirely up to them.",
-    "From my experience with skilled nursing facilities and home health agencies around Charlotte, North Carolina, my impression is that Humana has generally been a more favorable payer than UnitedHealthcare, with Cigna somewhere in between. UnitedHealthcare has often appeared less favorable in the local provider interactions I encounter. But many providers would struggle to give up the volume of patients it represents. That makes walking away from the network a difficult business decision."
+    "From my experience with skilled nursing facilities and home health agencies around Charlotte, North Carolina, my impression is that Humana has generally been a more favorable payer than UnitedHealthcare, with Cigna somewhere in between. UnitedHealthcare has often appeared less favorable in the local provider interactions I encounter. But many providers would struggle to give up the volume of patients it represents. That makes walking away from the network a difficult business decision.",
+    "This is my personal observation, not a measured ranking or a contract-level analysis. Reimbursement varies by plan, provider, service and market. No confidential contract terms, employer records or patient information are reproduced here. And Cigna sold its Medicare Advantage business in 2025, so my experience with Cigna coverage should not be interpreted as a comparison of three current Medicare Advantage insurers."
   ],
+  "questionsToAsk": ["Does purchasing leverage translate into durable shareholder profits?", "How do reimbursement, medical costs and capital allocation affect each business?"],
   "author": "Andrew Ciccarelli, RN, BSN",
   "publishedAt": "2026-12-18",
   "lastReviewedAt": "2026-12-18",

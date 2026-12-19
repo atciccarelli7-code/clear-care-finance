@@ -347,3 +347,9 @@ This ledger records material strategic, product, technical, editorial, commercia
 - Founder requested dark background and replacement of warm/yellow article covers after approving the revised editorial architecture. Supersede CAF-D-026's warm paper illustration treatment, not its provenance or responsive delivery rules.
 - Dark reading and discovery surfaces, shared dark chrome, six fictional cool-neutral photo illustrations; preserve safety-sensitive worksheets and print in light tokens pending dedicated audits.
 - Release/validation scope: [dark publication work packet](../work-packets/2026-12-18-dark-publication.md). Revisit on contrast or reader feedback and settled audience evidence.
+
+
+### 2026-12-18 — Approval-ready advertising with independent visitor consent
+- Founder authorized preparing future editorial additions and approved articles for monetization. Distinguish route eligibility, publisher verification, AdSense account approval, account settings, and client requests.
+- Opt-in, non-personalized advertising only; no ads on sensitive, interactive, private, legal or unknown routes. Keep the client-side switch off until verified AdSense Ready status and a reviewed, tested account-level consent configuration. Google’s certified CMP/region requirements and legal review remain launch gates, not claims of certification. Review new articles for independent reader value and monetization suitability before changing both publisher registries.
+- Revisit on AdSense access/decision, policy or consent changes, or any advertising/route leak. Roll back by setting the production switch false and redeploying.

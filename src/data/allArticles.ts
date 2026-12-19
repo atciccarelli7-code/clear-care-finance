@@ -6,7 +6,10 @@ import { FOUNDER_MEDICARE_ADVANTAGE_HOSPITAL_SIDE_ARTICLE } from "./founderMedic
 import { applyPublisherArticleReviewMetadata } from "./publisherArticleReviewMetadata";
 import { publishedArticles } from "@/lib/article-status";
 
+import { INSURER_EQUITY_ARTICLE } from "./insurerEquityArticle";
+
 const BASE_ARTICLES = [
+  INSURER_EQUITY_ARTICLE,
   ...FOUNDER_CARE_TRANSITIONS_ARTICLES,
   ...FOUNDER_HOSPITAL_ECONOMICS_ARTICLES,
   ...FOUNDER_HEALTHCARE_SYSTEMS_ARTICLES,

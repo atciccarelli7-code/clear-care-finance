@@ -80,6 +80,12 @@ export default function Index() {
         </article>
         <aside className="border-t-2 border-border">
           <h2 className="py-4 text-xl font-bold">Company research</h2>
+          <article className="border-t py-5">
+            <span className={label}>Investing &amp; Markets · Opinion</span>
+            <h3 className="my-3 text-2xl font-bold leading-tight tracking-tight"><Link to="/articles/illusion-of-pricing-power-health-insurers">The Illusion of Pricing Power: Why I’m Hesitant to Invest in America’s Largest Health Insurers</Link></h3>
+            <p className="text-sm leading-relaxed text-muted-foreground">UnitedHealth, Humana and Cigna: what a decade of margins, management promises and provider economics can tell us about the businesses.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Andrew Ciccarelli, RN, BSN · Dec. 18, 2026</p>
+          </article>
           {notes.map((n) => (
             <article className="border-t py-5" key={n.title}>
               <span className={label}>{n.section.label}</span>

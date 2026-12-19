@@ -632,8 +632,8 @@ const ARTICLE_ROWS = [
   ],
   [
     "long-term-care-and-custodial-care",
-    "Skilled Care vs. Custodial Care: What Medicare Usually Covers",
-    "Learn the difference between skilled care and custodial care, what Medicare may cover, and when Medicaid or separate long-term-care planning may matter.",
+    "Skilled Care vs. Custodial Care: Make a Care-Needs Checklist",
+    "Build a practical skilled-versus-custodial care checklist, including clinical services, daily activities, supervision and caregiver capacity.",
     "Medicare",
     null,
     "2026-07-15"

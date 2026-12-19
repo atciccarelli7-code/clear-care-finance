@@ -31,6 +31,14 @@ export default function Section() {
           <Link to="/tools">All tools →</Link>
         </div>
       )}
+      {articles.map((a) => (
+        <article key={a.slug} className="border-t py-5">
+          <h2 className="text-xl font-bold">
+            <Link to={"/articles/" + a.slug}>{a.title}</Link>
+          </h2>
+          <p className="mt-2 text-muted-foreground">{a.promise}</p>
+        </article>
+      ))}
       {note && (
         <article className="border-t-2 border-primary py-6">
           <p className="text-sm font-semibold text-primary">
@@ -55,14 +63,6 @@ export default function Section() {
           </p>
         </article>
       )}
-      {articles.map((a) => (
-        <article key={a.slug} className="border-t py-5">
-          <h2 className="text-xl font-bold">
-            <Link to={"/articles/" + a.slug}>{a.title}</Link>
-          </h2>
-          <p className="mt-2 text-muted-foreground">{a.promise}</p>
-        </article>
-      ))}
       <Link className="underline" to="/articles">
         Browse the archive
       </Link>

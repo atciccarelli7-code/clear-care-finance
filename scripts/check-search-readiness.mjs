@@ -277,6 +277,32 @@ try {
     if (route !== "/" && sources.size === 0) errors.push(`Orphan canonical route has no inbound internal link: ${route}`);
   }
 
+  // Protect the reader-oriented recovery paths introduced after the December 2026 coverage audit.
+  const { EDITORIAL_READING_PATHS } = await vite.ssrLoadModule("/src/data/editorialReadingPaths.ts");
+  for (const [source, { links }] of Object.entries(EDITORIAL_READING_PATHS)) {
+    if (!expectedRoutes.has(source)) errors.push(`Editorial reading-path source is not canonical: ${source}`);
+    const seen = new Set();
+    for (const { href, label } of links) {
+      if (!label.trim() || href === source || seen.has(href) || !expectedRoutes.has(href)) {
+        errors.push(`Invalid editorial reading-path target: ${source} -> ${href}`);
+      }
+      seen.add(href);
+      if (!inboundLinks.get(href)?.has(source)) errors.push(`Editorial reading link missing in prerender: ${source} -> ${href}`);
+    }
+  }
+  const recoveryRoutes = [
+    ...["hypertension", "kidney-failure", "gastrointestinal-bleeding", "atrial-fibrillation", "dyslipidemia", "acute-kidney-injury"].map(slug => "/patients-families/diagnosis-explained/" + slug),
+    "/hospital-financial-assistance/providence-oregon",
+    "/healthcare-workers/career-decisions",
+    "/articles/safe-hospital-discharge-first-72-hours",
+    "/articles/what-medicare-advantage-looks-like-from-hospital-side",
+    "/articles/illusion-of-pricing-power-health-insurers",
+  ];
+  const recoveryInboundLinks = Object.fromEntries(recoveryRoutes.map(route => [route, inboundLinks.get(route)?.size ?? 0]));
+  for (const [route, count] of Object.entries(recoveryInboundLinks)) {
+    if (count < 3) errors.push(`Indexing recovery route needs at least three distinct internal source pages: ${route} (${count})`);
+  }
+
   const notFoundPath = path.join(distDir, "404.html");
   const notFoundHtml = await readFile(notFoundPath, "utf8");
   const notFoundRobots = decodeHtml(extractFirst(notFoundHtml, /<meta\s+name=["']robots["'][^>]*content=["']([^"']*)["'][^>]*>/i) ?? "");
@@ -296,6 +322,7 @@ try {
     warningCount: warnings.length,
     errors,
     warnings,
+    recoveryInboundLinks,
     routes: routeReports,
   };
 

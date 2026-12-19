@@ -347,3 +347,7 @@ This ledger records material strategic, product, technical, editorial, commercia
 - Founder requested dark background and replacement of warm/yellow article covers after approving the revised editorial architecture. Supersede CAF-D-026's warm paper illustration treatment, not its provenance or responsive delivery rules.
 - Dark reading and discovery surfaces, shared dark chrome, six fictional cool-neutral photo illustrations; preserve safety-sensitive worksheets and print in light tokens pending dedicated audits.
 - Release/validation scope: [dark publication work packet](../work-packets/2026-12-18-dark-publication.md). Revisit on contrast or reader feedback and settled audience evidence.
+
+### 2026-12-19 - Preserve distinct canonical intent and strengthen discovery
+
+- Exclusion alone does not warrant deleting useful pages. Consolidate the overlapping skilled/custodial coverage explanation into the primary Medicare explainer's reading path; retain distinct care-needs checklist. Keep intentional redirects/noindex and canonical variants. Review URL-level coverage after 14-28 days.

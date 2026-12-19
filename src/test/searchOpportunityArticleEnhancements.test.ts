@@ -29,7 +29,7 @@ describe("Search Console opportunity article enhancements", () => {
   it("connects long-term-care intent to the eligibility pathway", () => {
     const article = getArticle("long-term-care-and-custodial-care");
 
-    expect(article.title).toContain("Skilled Care vs. Custodial Care");
+    expect(article.title).toBe("Skilled Care vs. Custodial Care: Make a Care-Needs Checklist");
     expect(article.timeSensitive).toBe(true);
     expect(article.relatedCalculator?.href).toBe("/tools/medicare-medicaid-eligibility-check");
   });

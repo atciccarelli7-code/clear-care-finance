@@ -1,4 +1,3 @@
-import { RelatedReading } from "@/components/shared/RelatedReading";
 import { Link, Navigate, useParams } from "react-router-dom";
 import {
   AlertTriangle,
@@ -13,7 +12,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { PageHero } from "@/components/shared/PageHero";
-import { SourceList } from "@/components/shared/SourceList";
+import { SourceList, RelatedReading } from "@/components/shared/SourceList";
 import { ContentFreshness } from "@/components/shared/ContentFreshness";
 import { DisclaimerBox } from "@/components/shared/DisclaimerBox";
 import { Button } from "@/components/ui/button";

@@ -38,3 +38,8 @@ Founder asked to complete the previous coverage-diagnostic priorities, then resu
 | Process improvement | PASS - executable prerender link regression check and dated cohort baseline |
 
 Risk: low-to-moderate URL intent adjustment, no route change; 0/199 URLs removed (0%). Maintain baseline technical contracts, no claim of audience lift. If release fails revert the change or withhold merge; never submit a broken sitemap.
+
+## Validation and inherited release warnings
+- Local search-readiness: 199 canonical routes, 40 permanent redirects, zero search warnings. Eight weak targets now receive 3-6 distinct links; three priority articles receive 5-7. Mobile/desktop rendering and navigation and targeted axe/keyboard checks passed.
+- Prior insurer feature browser certification run 50433557741 and prior advertising preparation run 50438801353 both measured 43 requests on the unrelated cost-sharing article against the existing 41-request budget. First recovery build measured 44; placed the reading module with the existing source-list module and restored 43 locally. All other measured budgets remain unchanged/passing; retain the 41-request guardrail and record the inherited debt rather than alter thresholds.
+- Protected Vercel preview smoke workflow redirected to Vercel sign-in without a bypass secret. An authorized Vercel fetch verified all 11 equivalent route/content, canonical, robots, sitemap and header checks; do not change security configuration. Verify unprotected production with the existing smoke command.

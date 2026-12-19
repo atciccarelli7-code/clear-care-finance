@@ -1,4 +1,3 @@
-import { RelatedReading } from "@/components/shared/RelatedReading";
 import { EditorialFeatureBody } from "@/components/shared/EditorialFeatureBody";
 import { sectionFor } from "@/data/sections";
 import { VisualExplainer } from "@/components/visual-explainers/article-visuals/VisualExplainer";
@@ -13,7 +12,7 @@ import type { Article } from "@/data/articles";
 import { ARTICLE_VOICE_NOTES } from "@/data/articleVoiceNotes";
 import { OPEN_ENROLLMENT_ARTICLE_SLUGS } from "@/data/openEnrollmentPath";
 import { PageHero } from "@/components/shared/PageHero";
-import { SourceList } from "@/components/shared/SourceList";
+import { SourceList, RelatedReading } from "@/components/shared/SourceList";
 import { NewsletterSignup } from "@/components/shared/NewsletterSignup";
 import { DisclaimerBox } from "@/components/shared/DisclaimerBox";
 import { NextStepCards, type NextStepCard } from "@/components/shared/NextStepCards";

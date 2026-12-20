@@ -47,7 +47,7 @@ const economics = new Set([
   "medically-ready-is-not-the-same-as-ready-for-home",
 ]);
 export const sectionFor = (slug: string) =>
-  slug === "illusion-of-pricing-power-health-insurers" ? sections[1] : business.has(slug)
+  (slug === "illusion-of-pricing-power-health-insurers" || slug === "why-medtech-is-a-tough-investment") ? sections[1] : business.has(slug)
     ? sections[0]
     : economics.has(slug)
       ? sections[2]

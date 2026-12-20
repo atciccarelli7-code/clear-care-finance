@@ -16,6 +16,7 @@ import { publishedArticles } from "@/lib/article-status";
 import { useSeo } from "@/lib/seo";
 
 const featuredArticleSlugs = [
+  "why-medtech-is-a-tough-investment",
   "illusion-of-pricing-power-health-insurers",
   "why-hospitals-become-the-systems-shock-absorber",
   "home-with-family-is-not-a-free-care-plan",

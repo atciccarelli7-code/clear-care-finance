@@ -94,6 +94,7 @@ const SENSITIVE_SLUGS = new Set([
 ]);
 
 const EDITORIAL_SLUGS = new Set([
+  "why-medtech-is-a-tough-investment",
   "illusion-of-pricing-power-health-insurers",
   "how-healthcare-workers-can-invest-without-picking-stocks",
   "savings-rate-that-actually-changes-your-life",
@@ -117,6 +118,7 @@ const FLAGSHIP_ELIGIBLE_SLUGS = new Set([
 ]);
 
 const REVIEWED_AT: Record<string, string> = {
+  "why-medtech-is-a-tough-investment": "2026-12-20",
   "illusion-of-pricing-power-health-insurers": "2026-12-18",
   "patient-in-the-bed-and-patient-in-the-chart": "2026-09-08",
   "what-happens-while-hospital-is-waiting-on-insurance": "2026-09-08",

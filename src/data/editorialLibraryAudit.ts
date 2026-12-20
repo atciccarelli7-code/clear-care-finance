@@ -19,6 +19,7 @@ export const EDITORIAL_LIBRARY_CLASSIFICATIONS: Record<EditorialClassification, 
     "why-just-send-them-to-rehab-is-not-simple",
   ],
   KEEP: [
+    "why-medtech-is-a-tough-investment",
     "illusion-of-pricing-power-health-insurers",
     "what-medicare-advantage-looks-like-from-hospital-side",
     "what-employer-benefit-changes-should-i-compare",

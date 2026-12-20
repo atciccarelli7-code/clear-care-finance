@@ -582,3 +582,8 @@ Review: strategy, product, UX, architecture, publishing, source integrity, searc
 ### 2026-12-19 - Indexing discovery recovery
 
 - Curated reading paths for eight weakly linked routes and original insurer/discharge reporting; distinguish skilled/custodial care checklist from Medicare coverage; elevate full research in investing desk. No canonical route removed. [Work packet and recheck criteria](../work-packets/2026-12-19-indexing-recovery.md).
+
+
+### 2026-12-20 — Medical technology equity research
+
+- Founder-authorized exploratory 64-company/19-category feature linking historical shareholder returns to the economic incentives of payment and adoption. Retrospective selection and corporate-action limitations explicitly disclosed. Two CSVs, one canonically registered ad-free article and existing feature renderer. See [work packet](../work-packets/2026-12-20-medtech-equity-feature.md). Release requires current-head CI/preview and conflict disclosure. No traffic, current valuation or investment-outperformance assurance claimed.

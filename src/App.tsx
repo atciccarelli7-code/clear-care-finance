@@ -50,6 +50,7 @@ const loadSection = () => import("./pages/Section.tsx");
 const loadArticles = () => import("./pages/Articles.tsx");
 const loadArticlePage = () => import("./pages/CoreArticlePage.tsx");
 const loadInsurerEquityArticlePage = () => import("./pages/InsurerEquityArticlePage.tsx");
+const loadMedtechResearchArticlePage = () => import("./pages/MedtechResearchArticlePage.tsx");
 const loadFounderArticlePage = () => import("./pages/FounderArticlePage.tsx");
 const loadTopics = () => import("./pages/Topics.tsx");
 const loadTopicPage = () => import("./pages/TopicPage.tsx");
@@ -122,6 +123,7 @@ const EditorialSection = lazy(loadSection);
 const Articles = lazy(loadArticles);
 const ArticlePage = lazy(loadArticlePage);
 const InsurerEquityArticlePage = lazy(loadInsurerEquityArticlePage);
+const MedtechResearchArticlePage = lazy(loadMedtechResearchArticlePage);
 const Topics = lazy(loadTopics);
 const TopicPage = lazy(loadTopicPage);
 const Glossary = lazy(loadGlossary);
@@ -205,6 +207,7 @@ const routeLoader = (pathname: string) => {
   if (pathname.startsWith("/sections/")) return loadSection;
   if (pathname === "/articles") return loadArticles;
   if (FOUNDER_ARTICLE_PATHS.some((path) => path === pathname)) return loadFounderArticlePage;
+  if (pathname === "/articles/why-medtech-is-a-tough-investment") return loadMedtechResearchArticlePage;
   if (pathname === "/articles/illusion-of-pricing-power-health-insurers") return loadInsurerEquityArticlePage;
   if (pathname.startsWith("/articles/")) return loadArticlePage;
   if (pathname === "/topics") return loadTopics;
@@ -346,6 +349,7 @@ export const AppContent = ({ includeRuntimeTelemetry = true }: { includeRuntimeT
             {FOUNDER_ARTICLE_PATHS.map((path) => (
               <Route key={path} path={path} element={<FounderArticlePage />} />
             ))}
+            <Route path="/articles/why-medtech-is-a-tough-investment" element={<MedtechResearchArticlePage />} />
             <Route path="/articles/illusion-of-pricing-power-health-insurers" element={<InsurerEquityArticlePage />} />
             <Route path="/articles/:slug" element={<ArticlePage />} />
             <Route path="/topics" element={<Topics />} />

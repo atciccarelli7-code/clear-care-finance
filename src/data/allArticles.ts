@@ -7,8 +7,10 @@ import { applyPublisherArticleReviewMetadata } from "./publisherArticleReviewMet
 import { publishedArticles } from "@/lib/article-status";
 
 import { INSURER_EQUITY_ARTICLE } from "./insurerEquityArticle";
+import { MEDTECH_RESEARCH_ARTICLE } from "./medtechResearchArticle";
 
 const BASE_ARTICLES = [
+  MEDTECH_RESEARCH_ARTICLE,
   INSURER_EQUITY_ARTICLE,
   ...FOUNDER_CARE_TRANSITIONS_ARTICLES,
   ...FOUNDER_HOSPITAL_ECONOMICS_ARTICLES,

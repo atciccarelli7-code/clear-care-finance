@@ -23,6 +23,14 @@ export type RuntimeToolSeoMeta = {
 
 const ARTICLE_ROWS = [
   [
+    "why-medtech-is-a-tough-investment",
+    "Why MedTech Is Such a Tough Investment: What Medicare Reimbursement and 64 Companies Tell Us",
+    "A nurse and investor's analysis of 64 public companies, medical-device returns by category, hospital economics and Medicare reimbursement.",
+    "Equity Research & Opinion",
+    "2026-12-20",
+    "2026-12-20"
+  ],
+  [
     "illusion-of-pricing-power-health-insurers",
     "The Illusion of Pricing Power: Why I'm Hesitant to Invest in America's Largest Health Insurers",
     "A case manager's perspective on UnitedHealth, Humana and Cigna: provider bargaining power, margins, capital returns and the risks of vertical integration.",

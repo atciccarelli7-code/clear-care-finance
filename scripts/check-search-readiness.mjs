@@ -182,7 +182,7 @@ try {
       const target = normalizeInternalHref(href);
       if (!target) continue;
       // Research CSVs are static downloads, not HTML routes. Require an actual built file.
-      if (/^\/research\/insurers\/[a-z0-9-]+\.csv$/.test(target)) {
+      if (/^\/research\/(?:insurers|medtech)\/[a-z0-9-]+\.csv$/.test(target)) {
         try { await access(path.join(distDir, target.slice(1))); }
         catch { errors.push(`${route} links to a missing financial research CSV: ${target}`); }
         continue;

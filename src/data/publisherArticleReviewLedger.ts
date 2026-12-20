@@ -58,6 +58,7 @@ const legacy = (slug: string, reason: string): PublisherArticleReview => ({
 });
 
 export const PUBLISHER_ARTICLE_REVIEWS: PublisherArticleReview[] = [
+  { ...editorial("why-medtech-is-a-tough-investment", "Exploratory independent medical technology equity research; intentionally ad-free."), reviewedAt: "2026-12-20", nextReviewAt: "2027-03-31", includeArticleReviewMetadata: true },
   { ...editorial("illusion-of-pricing-power-health-insurers", "Independent equity opinion and dated financial analysis; deliberately ad-free."), reviewedAt: "2026-12-18", nextReviewAt: "2027-02-28", includeArticleReviewMetadata: true },
   sensitive("what-medicare-advantage-looks-like-from-hospital-side", { reviewedAt: "2026-09-29", nextReviewAt: "2027-01-15" }),
   sensitive("patient-in-the-bed-and-patient-in-the-chart", { reviewedAt: "2026-09-08", nextReviewAt: "2027-03-08" }),

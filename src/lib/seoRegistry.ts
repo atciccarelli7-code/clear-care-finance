@@ -75,9 +75,9 @@ const STATIC_PAGE_META: Record<string, StaticPageMeta> = {
     kind: "collection",
   },
   "/healthcare-workers/paycheck-tools": {
-    title: "Healthcare Worker Paycheck Tools",
-    description: "Use RN-focused paycheck, overtime, retirement contribution, and savings tools built for healthcare workers.",
-    kind: "tool",
+    title: "Nurse Paycheck Guide: Base Pay, Differentials and Benefits",
+    description: "Read a nurse's paycheck from gross wages to take-home pay. Separate base wages, shift differentials, overtime and deductions, then compare the right tools.",
+    kind: "collection",
   },
   "/healthcare-workers/career-decisions": {
     title: "Healthcare Career Decision Center",

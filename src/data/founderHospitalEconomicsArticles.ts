@@ -137,7 +137,7 @@ export const FOUNDER_HOSPITAL_ECONOMICS_ARTICLES: Article[] = [
     category: "Hospital Prices",
     readTime: "10 min read",
     promise: "A hospital line-item charge is only one layer of the price—and usually not the amount the hospital collects or the patient ultimately owes.",
-    description: "Why a hospital Tylenol charge is not the pill's true cost: understand gross charges, negotiated rates, insurer payment, patient responsibility, and hospital cost.",
+    description: "Why can a hospital charge $20 for Tylenol? The illustrative charge is not what the hospital necessarily receives. Learn how negotiated rates and patient costs differ.",
     audience: "Patients staring at a strange hospital bill, healthcare workers who cannot see the financial side of care, and anyone trying to understand why hospital prices do not behave like normal retail prices.",
     summary: "There is no single hospital price for Tylenol. The $20 figure in this headline illustrates a confusing line-item charge; it is not a national average or a quoted price for your care. A charge does not tell you the hospital's acquisition cost, the insurer's negotiated amount, the insurer's payment, or the patient's final responsibility. Hospital care produces several different money numbers for the same encounter. Under Medicare's inpatient payment system, most facility services are bundled into a per-discharge payment based on the case's MS-DRG and adjustments; commercial contracts vary. The practical task is to identify which number you are looking at before deciding what it means.",
     body: [

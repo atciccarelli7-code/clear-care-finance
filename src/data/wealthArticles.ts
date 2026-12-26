@@ -154,7 +154,8 @@ export const WEALTH_ARTICLES: Article[] = [
   },
   {
     slug: "savings-rate-that-actually-changes-your-life",
-    title: "The Savings Rate That Actually Changes Your Life",
+    title: "How Nurses Can Calculate Their Savings Rate From a Paycheck",
+    description: "Calculate your savings rate using gross pay, retirement contributions and cash savings. Compare a base-pay month with an overtime month, without double-counting payroll savings.",
     category: "Build Wealth",
     readTime: "5 min read",
     lastReviewedAt: "2026-11-26",

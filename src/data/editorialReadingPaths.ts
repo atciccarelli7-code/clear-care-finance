@@ -69,7 +69,8 @@ export const EDITORIAL_READING_PATHS: Readonly<Record<string, ReadingPath>> = {
   "/articles/20-dollar-tylenol-hospital-prices": { links: [affordability] },
   "/articles/check-hospital-financial-assistance-before-paying": { heading: "See a real policy example", links: [providence] },
   "/articles/what-nonprofit-hospital-actually-means": { heading: "Financial assistance in practice", links: [affordability, providence] },
-  "/articles/how-healthcare-workers-should-compare-job-offers": { links: [careers] },
+  "/articles/how-healthcare-workers-should-compare-job-offers": { links: [careers, { href: "/healthcare-workers/paycheck-tools", label: "Compare your base pay and paycheck deductions" }] },
+  "/articles/savings-rate-that-actually-changes-your-life": { heading: "Put your savings rate in context", links: [{ href: "/healthcare-workers/paycheck-tools", label: "Work through your healthcare paycheck" }] },
   "/articles/earn-more-without-burning-out-bedside": { links: [careers] },
   "/articles/plain-english-glossary": { heading: "Look up a specific term", links: [{ href: "/glossary", label: "Browse the healthcare finance glossary" }] },
 };

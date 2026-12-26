@@ -59,6 +59,7 @@ export const resources = [
     "/tools/medicare-medicaid-eligibility-check",
   ],
   ["Visit cost calculator", "/tools/health-insurance-visit-cost-calculator"],
+  ["Healthcare worker paycheck guide", "/healthcare-workers/paycheck-tools"],
   ["Hospital financial assistance", "/medical-bills/financial-assistance"],
   [
     "Healthcare worker benefits",

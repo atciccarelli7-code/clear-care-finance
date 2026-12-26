@@ -582,3 +582,7 @@ Review: strategy, product, UX, architecture, publishing, source integrity, searc
 ### 2026-12-19 - Indexing discovery recovery
 
 - Curated reading paths for eight weakly linked routes and original insurer/discharge reporting; distinguish skilled/custodial care checklist from Medicare coverage; elevate full research in investing desk. No canonical route removed. [Work packet and recheck criteria](../work-packets/2026-12-19-indexing-recovery.md).
+
+### 2026-12-26 - Soft-404 and search presentation follow-up
+
+- Confirmed exact Google exclusions; preserve intentional duplicate canonical variants. Improve two real soft-404 destinations, refine two article titles and Tylenol snippet, cross-link editorial desks. No canonical URL removals or ad changes. [Evidence and acceptance gates](../work-packets/2026-12-26-indexing-and-snippets.md).

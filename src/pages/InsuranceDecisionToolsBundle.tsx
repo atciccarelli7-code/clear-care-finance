@@ -457,8 +457,8 @@ export const MedicalBillReviewToolkit = () => {
 
 export const HealthcareWorkerPaycheckTools = () => {
   useSeo({
-    title: "Healthcare Worker Paycheck Tools",
-    description: "A hub of paycheck, overtime, retirement, savings, and benefit tools for nurses and healthcare workers.",
+    title: "Nurse Paycheck Guide: Base Pay, Differentials and Benefits",
+    description: "Read a nurse's paycheck from gross wages to take-home pay. Separate base wages, shift differentials, overtime and deductions, then compare the right tools.",
     canonicalPath: "/healthcare-workers/paycheck-tools",
   });
 
@@ -472,7 +472,7 @@ export const HealthcareWorkerPaycheckTools = () => {
 
   return (
     <>
-      <PageHero eyebrow="Healthcare worker money" title="Healthcare Worker Paycheck Tools" description="Your paycheck is the engine. Benefits, overtime, differentials, tax accounts, and retirement elections all change what actually lands in your bank account." />
+      <PageHero eyebrow="Healthcare worker money" title="Nurse Paycheck Guide: Base Pay, Differentials and Benefits" description="Read your pay stub in order, compare recurring wages with variable pay, and see which deductions change take-home pay." />
       <div className="container space-y-16 py-12 md:py-16">
         <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           <Card className="rounded-3xl shadow-card">
@@ -509,6 +509,17 @@ export const HealthcareWorkerPaycheckTools = () => {
               </ol>
             </CardContent>
           </Card>
+        </section>
+        <section aria-labelledby="paycheck-example" className="mx-auto max-w-3xl space-y-4">
+          <h2 id="paycheck-example" className="font-display text-3xl font-bold">Example: break down one nursing paycheck</h2>
+          <p className="leading-relaxed text-muted-foreground">Imagine a nurse works 72 hours in a two-week pay period at $35 per hour, including 12 hours with a $3 evening differential. This is an illustrative pay stub, not a wage estimate or overtime calculation.</p>
+          <dl className="divide-y divide-border rounded-2xl border border-border bg-card p-5 text-sm">
+            {[["Base wages: 72 × $35", "$2,520"], ["Evening differential: 12 × $3", "$36"], ["Gross wages before any deductions", "$2,556"]].map(([label, value]) => (
+              <div key={label} className="flex flex-wrap justify-between gap-2 py-3"><dt>{label}</dt><dd className="font-semibold tabular-nums">{value}</dd></div>
+            ))}
+          </dl>
+          <p className="leading-relaxed text-muted-foreground">Gross pay is not your bank deposit. Review taxes withheld, health premiums, employee retirement contributions, and any other payroll deductions on the actual pay stub. For budgeting, compare recurring base pay separately from differentials and overtime that may change. Employer retirement contributions are not part of take-home pay.</p>
+          <p className="leading-relaxed text-muted-foreground">Next, <Link className="font-semibold text-primary underline" to="/articles/savings-rate-that-actually-changes-your-life">calculate the share of gross pay that you actually keep</Link> or <Link className="font-semibold text-primary underline" to="/tools/healthcare-worker-total-compensation-comparison">compare total compensation between jobs</Link>.</p>
         </section>
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {tools.map(([title, href, body]) => (

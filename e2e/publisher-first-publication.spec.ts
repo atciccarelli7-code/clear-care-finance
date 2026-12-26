@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 test("the facility-fee guide matches two claims and directs the reader to the right billing office", async ({ page }) => {
   await page.goto("/articles/facility-fee-vs-professional-fee");
-  await expect(page.getByRole("heading", { level: 1, name: "Facility Fee vs. Professional Fee: How to Check Both Bills" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Facility Fee vs. Professional Fee: Why You Get Two Hospital Bills" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /One fictional CT scan/ })).toBeVisible();
   const table = page.getByRole("table", { name: /Quick comparison table for Facility Fee/ });
   await expect(table.getByRole("row", { name: "Patient share on processed EOB $100 $20" })).toBeVisible();
@@ -383,4 +383,24 @@ test("takes a mismatched bill from the article to the follow-up dashboard", asyn
   await page.getByRole("link", { name: /Track follow-up/ }).click();
   await expect(page).toHaveURL(/#call-tracker$/);
   await expect(page.locator("#call-tracker").getByRole("heading", { name: "Medical Bill Case Dashboard" })).toBeInViewport();
+});
+
+
+test("paycheck and savings guides answer the reader's question and cross-link", async ({ page }) => {
+  await page.goto("/healthcare-workers/paycheck-tools");
+  await expect(page.getByRole("heading", { level: 1, name: /Nurse Paycheck Guide/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /break down one nursing paycheck/ })).toBeVisible();
+  await expect(page.getByText("$2,556", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /calculate the share of gross pay/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /How Nurses Can Calculate Their Savings Rate/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Work through your healthcare paycheck/ })).toHaveAttribute("href", "/healthcare-workers/paycheck-tools");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test("editorial desks provide crawlable navigation to the other desks", async ({ page }) => {
+  await page.goto("/sections/healthcare-business");
+  const nav = page.getByRole("navigation", { name: "More CAF editorial sections" });
+  await expect(nav.getByRole("link", { name: "Investing & Markets" })).toHaveAttribute("href", "/sections/investing-markets");
+  await nav.getByRole("link", { name: "Innovation & Technology" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Innovation & Technology" })).toBeVisible();
 });

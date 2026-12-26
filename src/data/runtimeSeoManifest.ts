@@ -57,7 +57,7 @@ const ARTICLE_ROWS = [
   [
     "20-dollar-tylenol-hospital-prices",
     "The $20 Tylenol Isn’t Really About the Tylenol",
-    "Why a hospital Tylenol charge is not the pill's true cost: understand gross charges, negotiated rates, insurer payment, patient responsibility, and hospital cost.",
+    "Why can a hospital charge $20 for Tylenol? The illustrative charge is not what the hospital necessarily receives. Learn how negotiated rates and patient costs differ.",
     "Hospital Prices",
     "2026-08-29",
     "2026-08-29"
@@ -200,8 +200,8 @@ const ARTICLE_ROWS = [
   ],
   [
     "savings-rate-that-actually-changes-your-life",
-    "The Savings Rate That Actually Changes Your Life",
-    "Why savings rate matters more than tiny budgeting hacks, especially for healthcare workers trying to buy back time.",
+    "How Nurses Can Calculate Their Savings Rate From a Paycheck",
+    "Calculate your savings rate using gross pay, retirement contributions and cash savings. Compare a base-pay month with an overtime month, without double-counting payroll savings.",
     "Build Wealth",
     null,
     "2026-11-26"
@@ -464,7 +464,7 @@ const ARTICLE_ROWS = [
   ],
   [
     "facility-fee-vs-professional-fee",
-    "Facility Fee vs. Professional Fee: How to Check Both Bills",
+    "Facility Fee vs. Professional Fee: Why You Get Two Hospital Bills",
     "One hospital visit can produce a facility fee and a professional fee. Follow a worked example to match both bills to insurance and see whom to call about a mismatch.",
     "Hospital Bills",
     null,

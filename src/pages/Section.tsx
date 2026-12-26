@@ -63,9 +63,15 @@ export default function Section() {
           </p>
         </article>
       )}
-      <Link className="underline" to="/articles">
-        Browse the archive
-      </Link>
+      <nav aria-label="More CAF editorial sections" className="mt-8 border-t border-border pt-5">
+        <h2 className="mb-3 text-lg font-bold">Explore related coverage</h2>
+        <ul className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
+          {sections.filter((section) => section !== desk).map((section) => (
+            <li key={section.id}><Link className="underline" to={`/sections/${section.id}`}>{section.label}</Link></li>
+          ))}
+          <li><Link className="underline" to="/articles">Browse the archive</Link></li>
+        </ul>
+      </nav>
     </div>
   );
 }

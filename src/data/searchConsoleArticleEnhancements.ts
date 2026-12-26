@@ -75,7 +75,7 @@ const enhanceArticle = (article: Article): Article => {
         ...reviewMetadata("Facility fees, professional fees, hospital outpatient billing, EOB matching, network status, and duplicate-bill review."),
         lastReviewedAt: "2026-12-14",
         updateNote: "Added a check for payments made at registration and how to trace them to the correct bill.",
-        title: "Facility Fee vs. Professional Fee: How to Check Both Bills",
+        title: "Facility Fee vs. Professional Fee: Why You Get Two Hospital Bills",
         promise: "See why one visit can produce two bills, then match each balance to the insurer’s records before paying.",
         description: "One hospital visit can produce a facility fee and a professional fee. Follow a worked example to match both bills to insurance and see whom to call about a mismatch.",
         summary: "A facility fee pays for the hospital-owned building, equipment, staff, and overhead. A professional fee pays for the physician or other clinician's work. One outpatient visit can legitimately produce both charges, sometimes from separate billing entities. Match each bill to the EOB, confirm the allowed amount and network status, and ask whether the location bills as a hospital outpatient department before paying a surprising balance.",

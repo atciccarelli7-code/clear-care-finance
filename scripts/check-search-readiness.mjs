@@ -54,6 +54,8 @@ const normalizeInternalHref = (href) => {
   if (parsed.origin !== siteUrl) return null;
   const pathname = normalizeRoute(parsed.pathname);
   if (pathname.startsWith("/api/")) return null;
+  // Verify this publication PDF as a real built asset instead of skipping it as a generic file.
+  if (pathname === "/research/nc-home-health-oct-2026/brief.pdf") return pathname;
   if (/\.(?:pdf|png|jpe?g|gif|svg|webp|ico|xml|txt|json|webmanifest|css|js|map|woff2?)$/i.test(pathname)) return null;
   return pathname;
 };
@@ -184,10 +186,10 @@ try {
     for (const href of extractAll(html, /<a\b[^>]*href=["']([^"']+)["'][^>]*>/gi).map(decodeHtml)) {
       const target = normalizeInternalHref(href);
       if (!target) continue;
-      // Research CSVs are static downloads, not HTML routes. Require an actual built file.
-      if (/^\/research\/insurers\/[a-z0-9-]+\.csv$/.test(target)) {
+      // Research downloads are static files, not HTML routes. Require an actual built file.
+      if (/^\/research\/(?:insurers\/[a-z0-9-]+\.csv|nc-home-health-oct-2026\/(?:brief\.pdf|zip-counts\.csv))$/.test(target)) {
         try { await access(path.join(distDir, target.slice(1))); }
-        catch { errors.push(`${route} links to a missing financial research CSV: ${target}`); }
+        catch { errors.push(`${route} links to a missing research download: ${target}`); }
         continue;
       }
       internalTargets.add(target);

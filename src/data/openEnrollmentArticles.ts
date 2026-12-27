@@ -283,7 +283,8 @@ export const OPEN_ENROLLMENT_ARTICLES: Article[] = [
   }),
   article({
     slug: "health-fsa-vs-dependent-care-fsa",
-    title: "Health FSA vs Dependent Care FSA: Same Name, Totally Different Use",
+    title: "Health FSA vs Dependent Care FSA: Which Expenses Does Each Cover?",
+    description: "Compare eligible medical expenses with qualifying work-related dependent care, using hypothetical expenses and questions to verify before enrollment.",
     category: "Open Enrollment",
     readTime: "6 min read",
     promise: "Do not mix up medical expense money with childcare or dependent-care money.",
@@ -297,7 +298,17 @@ export const OPEN_ENROLLMENT_ARTICLES: Article[] = [
       { title: "Open enrollment questions", keyPoints: ["What is the health FSA limit and carryover?", "What is the dependent care limit for my filing status?", "What receipts are required?", "What is the runout deadline?", "Can I change elections after enrollment only for qualifying events?"] }
     ],
     example: { title: "The daycare confusion", body: "A worker contributes to a health FSA thinking it can help with daycare. It cannot. Dependent care needs a separate election under the dependent care FSA rules." },
-    relatedCalculator: { label: "HSA vs FSA Decision Helper", href: "/tools/hsa-vs-fsa-decision-helper" },
+    comparisonTable: {
+      headers: ["Example expense", "Health FSA", "Dependent care FSA"],
+      rows: [
+        ["$240 eligible prescription copays", "Potentially reimbursable", "Not an eligible care expense"],
+        ["$1,200 qualifying work-related daycare", "Not a medical expense", "Potentially reimbursable"],
+        ["$120 eligible dental expense", "Potentially reimbursable", "Not a dependent care expense"],
+      ],
+    },
+    numberedSteps: ["List predictable, potentially eligible medical expenses separately from dependent-care expenses.", "Verify eligibility, plan deadlines and available elections in the benefits documents.", "For dependent care, check the work-related care rules and the interaction with the tax credit before electing.", "For each account, compare the amount elected with its own expected eligible expenses; do not combine the totals."],
+    questionsToAsk: ["Can I submit this specific expense under this plan?", "How long after the plan year ends can I submit claims?", "Do any carryover or grace-period rules apply to this account?"],
+    relatedCalculator: { label: "Dependent Care FSA and Childcare Benefits Decision Guide", href: "/tools/childcare-benefits-decision-guide" },
     commonMistakes: ["Using the wrong FSA type.", "Overfunding based on guesses.", "Ignoring runout deadlines.", "Assuming carryover applies to every FSA.", "Forgetting dependent care rules interact with tax credits."],
     takeaway: "Health FSA and dependent care FSA are separate tools. Use each for the correct kind of expense and only elect amounts you can justify with predictable need.",
     sources: [IRS_PUB_969, IRS_FSA_2026, IRS_PUB_503]

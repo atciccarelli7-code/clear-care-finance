@@ -356,3 +356,5 @@ This ledger records material strategic, product, technical, editorial, commercia
 
 - Two source-backed company economics articles, on Medicare 2027 selected-drug prices and insurer medical-cost ratios, with browser-local educational utilities, CAF Research attribution, source notes and direct existing reading paths. Preserve all existing URLs and ad settings. No speculative traffic or revenue forecast.
 - [Work packet](../work-packets/2026-12-27-healthcare-company-discovery.md). Revisit on new CMS data, annual earnings, or settled 28-day discovery evidence; do not scale article volume before measurement.
+
+- **2026-12-27 — AdSense reader-value review:** preserve existing 201 canonical pages and working decision support. Address verified orientation and discovery defects with original sourced synthesis rather than artificial content volume. Keep advertising disabled and postpone request until post-release crawl and authentic audience evidence support it. See [work packet](../work-packets/2026-12-27-adsense-reader-value-review.md).

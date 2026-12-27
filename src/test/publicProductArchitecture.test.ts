@@ -62,7 +62,7 @@ const leakedReleaseState = [
 describe("finished public product architecture", () => {
   it("presents the public benefits system as a complete free browser-local workflow", () => {
     expect(indexSource).toContain("Company research");
-    expect(indexSource).toContain("Personal finance & resources");
+    expect(indexSource).toContain("Personal Finance & Resources");
     expect(startHereSource).toContain("complete browser-local Benefits Decision System now");
     expect(toolsSource).toContain("The system is free to use, and your progress stays in this browser.");
     expect(workerSource).toContain("Available now · free");

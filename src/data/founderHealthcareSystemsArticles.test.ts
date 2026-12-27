@@ -90,7 +90,7 @@ describe("founder healthcare-systems publication package", () => {
     const sourceArticle = HEALTHCARE_CONFUSION_ARTICLES.find((article) => article.slug === "observation-vs-inpatient-status");
 
     expect(observationArticles).toHaveLength(1);
-    expect(sourceArticle?.lastReviewedAt).toBe("2026-08-30");
+    expect(sourceArticle?.lastReviewedAt).toBe("2026-12-27");
     expect(sourceArticle?.timeSensitive).toBe(true);
     expect(sourceArticle?.editorialSections?.length).toBeGreaterThanOrEqual(8);
     expect(sourceArticle?.systemMap?.steps).toHaveLength(4);

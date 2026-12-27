@@ -403,8 +403,8 @@ const ARTICLE_ROWS = [
   ],
   [
     "health-fsa-vs-dependent-care-fsa",
-    "Health FSA vs Dependent Care FSA: Same Name, Totally Different Use",
-    "Do not mix up medical expense money with childcare or dependent-care money.",
+    "Health FSA vs Dependent Care FSA: Which Expenses Does Each Cover?",
+    "Compare eligible medical expenses with qualifying work-related dependent care, using hypothetical expenses and questions to verify before enrollment.",
     "Open Enrollment",
     null,
     "2026-07-31",
@@ -547,11 +547,11 @@ const ARTICLE_ROWS = [
   ],
   [
     "observation-vs-inpatient-status",
-    "Observation vs. Inpatient Status: The Hospital Classification That Can Change the Bill",
-    "Observation versus inpatient status in 2026: formal admission, the two-midnight benchmark, Part A and Part B costs, MOON notices, SNF coverage, waivers, and appeals.",
+    "Hospital Observation vs. Inpatient Status: Medicare Bills and Rehab Coverage",
+    "An overnight stay is not necessarily inpatient care. Understand Medicare Part A versus Part B, observation notices, skilled nursing eligibility, waivers and status-change appeals.",
     "Medicare",
     "2026-06-21",
-    "2026-08-30",
+    "2026-12-27",
     null
   ],
   [
@@ -754,8 +754,8 @@ const ARTICLE_ROWS = [
   ],
   [
     "hospital-cafe-habit",
-    "How Much Does Hospital Cafeteria Spending Cost Per Year?",
-    "Calculate the yearly cost of hospital cafeteria meals and coffee, then build a realistic shift-work spending plan instead of an all-or-nothing budget.",
+    "How Much Do Hospital Cafeteria Meals and Coffee Cost Nurses Each Year?",
+    "Calculate recurring shift food and coffee spending for a realistic nursing schedule, subtract replacement costs, and decide what is worth keeping.",
     "Spending",
     null,
     "2026-07-15",

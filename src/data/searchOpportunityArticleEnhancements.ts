@@ -75,9 +75,9 @@ const enhanceArticle = (article: Article): Article => {
       return {
         ...article,
         ...reviewMetadata("Hospital cafeteria spending, shift-based convenience purchases, annualized cost, meal planning, payroll leakage, and realistic behavior-change strategies."),
-        title: "How Much Does Hospital Cafeteria Spending Cost Per Year?",
+        title: "How Much Do Hospital Cafeteria Meals and Coffee Cost Nurses Each Year?",
         promise: "Annualize the cost of cafeteria meals, coffee, and convenience purchases without pretending every shift meal can be eliminated.",
-        description: "Calculate the yearly cost of hospital cafeteria meals and coffee, then build a realistic shift-work spending plan instead of an all-or-nothing budget.",
+        description: "Calculate recurring shift food and coffee spending for a realistic nursing schedule, subtract replacement costs, and decide what is worth keeping.",
         summary: "A purchase that feels small during one shift becomes meaningful when multiplied across weekly shifts and an entire year. The useful calculation is average spending per shift multiplied by shifts per week and working weeks per year. The goal is not necessarily zero cafeteria spending; it is deciding which purchases are worth the convenience and replacing the rest with a repeatable meal, snack, and coffee plan.",
         sections: prependSection(
           article,
@@ -87,7 +87,8 @@ const enhanceArticle = (article: Article): Article => {
               "A $12 purchase across three shifts per week for 48 working weeks is about $1,728 per year.",
               "Coffee, vending, delivery, and late-shift snacks should be included when they are part of the same pattern.",
               "Convenience has real value during healthcare shifts, so the best target may be fewer unplanned purchases rather than none.",
-              "A dedicated per-shift allowance is easier to sustain than relying on willpower after a difficult shift.",
+              "Calculate the cost of the replacement first. If an illustrative cafeteria lunch costs $13 and a packed lunch costs $5, the difference is $8 — not $13. At three shifts a week for 48 weeks, replacing that lunch each shift could reduce spending by $1,152 before other costs.",
+              "A dedicated per-shift allowance may be easier to sustain than relying on willpower after a difficult shift.",
             ],
             "Do not treat food spending as a moral failure. The useful question is whether the convenience is intentional and worth the annual cost.",
           ),

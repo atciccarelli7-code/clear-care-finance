@@ -18,6 +18,13 @@ export default defineConfig(({ mode }) => ({
       output: {
         // Keep content hashes while avoiding a large preload map made mostly of long module names.
         chunkFileNames: "assets/chunk-[hash:7].js",
+        // Editorial routes were fetching these tiny SVG modules independently.
+        // Keep dependencies separate and coalesce only these specific icon modules.
+        onlyExplicitManualChunks: true,
+        manualChunks(id) {
+          if (/lucide-react\/dist\/esm\/icons\/(user-round|badge-check|arrow-left|arrow-right|compass|clock|users|sparkles|triangle-alert|circle-check)\.js$/.test(id.replaceAll("\\", "/"))) return "editorial-icons";
+          if (/lucide-react\/dist\/esm\/icons\/(copy|external-link|phone-call|printer|rotate-ccw|shield-check)\.js$/.test(id.replaceAll("\\", "/"))) return "decision-icons";
+        },
       },
     },
   },

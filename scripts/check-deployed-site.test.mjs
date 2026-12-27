@@ -6,6 +6,7 @@ import {
   resolveEnvironment,
   validateHtmlDocument,
   validateRobotsDocument,
+  validateAdsTxtDocument,
   validateSitemapDocument,
 } from "./check-deployed-site.mjs";
 
@@ -93,6 +94,13 @@ describe("deployed-site smoke helpers", () => {
     expect(result.errors.join("\n")).toMatch(/error shell/);
     expect(result.errors.join("\n")).toMatch(/AdSense script/);
     expect(result.errors.join("\n")).toMatch(/X-Frame-Options/);
+  });
+
+  it("validates exact production ads.txt ownership without confusing a 200 HTML shell with an ads.txt file", () => {
+    const valid = { body: "google.com, pub-3330626498830044, DIRECT, f08c47fec0942fa0\n", headers: new Headers({"content-type":"text/plain; charset=utf-8"}), status: 200, finalUrl: CANONICAL_ORIGIN + "/ads.txt" };
+    expect(validateAdsTxtDocument(valid).passed).toBe(true);
+    expect(validateAdsTxtDocument({...valid, body: "<html>CAF</html>"}).passed).toBe(false);
+    expect(validateAdsTxtDocument({...valid, headers: new Headers({"content-type":"text/html"})}).passed).toBe(false);
   });
 
   it("validates canonical robots and sitemap documents", () => {

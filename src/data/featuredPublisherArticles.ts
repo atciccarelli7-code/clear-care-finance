@@ -45,7 +45,7 @@ export const FEATURED_PUBLISHER_ARTICLES = [
     slug: "home-health-after-discharge",
     title: "Home Health After Discharge",
     category: "Medicare",
-    readTime: "6 min read",
+    readTime: "8 min read",
     promise: "Plan who will help between Medicare home health visits, especially on the first night and during the first week.",
   },
 ] satisfies FeaturedPublisherArticle[];

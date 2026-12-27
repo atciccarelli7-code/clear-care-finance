@@ -32,7 +32,7 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
       - name: Certify publisher-first homepage, articles, tools, metadata, and accessibility
-        run: npx playwright test e2e/publisher-first-publication.spec.ts
+        run: npx playwright test e2e/publisher-first-publication.spec.ts e2e/editorial-discovery.spec.ts
       - name: Certify editorial artwork, social previews, and responsive reading
         run: npm run test:browser:editorial
       - run: npm run test:browser:journeys

@@ -1,16 +1,24 @@
 import { Link } from "react-router-dom";
 import { NewsletterSignup } from "@/components/shared/NewsletterSignup";
 import { FLAGSHIP_VISUAL_ARTICLES as stories } from "@/data/flagshipVisualArticles";
-import { HEALTHCARE_COMPANY_ARTICLES } from "@/data/healthcareCompanyArticles";
 import { notes, resources, sectionFor } from "@/data/sections";
 import { trackHomepageNavigation } from "@/lib/analytics";
 import { trackGrowthEvent } from "@/lib/growthAnalytics";
 
 const label = "text-xs font-bold uppercase tracking-[.14em] text-trust";
 const lead = "/articles/" + stories[3].slug;
+// Home-page teasers don't require the entire interactive research data payload.
+const companyResearchTeasers = [
+  { slug: "medicare-negotiated-drug-prices-2027", title: "Medicare's 2027 Negotiated Drug Prices: Ozempic, Trelegy and All 15 Drugs", promise: "See the January 2027 negotiated prices and why a lower Medicare price is not necessarily your pharmacy copay." },
+  { slug: "health-insurance-medical-loss-ratio-profit-margin", title: "How Much Do Health Insurance Companies Keep? Medical Loss Ratios vs. Profit", promise: "Follow $100 of premium through medical claims, operating costs and the insurer's residual using current earnings data." },
+];
 export default function Index() {
   return (
     <div className="container py-8 md:py-12">
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 border-b border-border pb-4">
+        <p className="text-sm font-medium text-muted-foreground">Independent, RN-led reporting on the business, costs and decisions behind American healthcare.</p>
+        <Link to="/about" className="text-sm font-semibold text-primary underline">About CAF</Link>
+      </div>
       <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
         <article>
           <Link className={label} to="/sections/healthcare-business">
@@ -81,7 +89,7 @@ export default function Index() {
         </article>
         <aside className="border-t-2 border-border">
           <h2 className="py-4 text-xl font-bold">Company research</h2>
-          {HEALTHCARE_COMPANY_ARTICLES.map(a => <article className="border-t py-5" key={a.slug}>
+          {companyResearchTeasers.map(a => <article className="border-t py-5" key={a.slug}>
             <span className={label}>Healthcare business</span>
             <h3 className="my-3 text-2xl font-bold leading-tight tracking-tight"><Link to={`/articles/${a.slug}`}>{a.title}</Link></h3>
             <p className="text-sm leading-relaxed text-muted-foreground">{a.promise}</p>
@@ -100,7 +108,7 @@ export default function Index() {
                 <Link to={"/sections/" + n.section.id}>{n.title}</Link>
               </h3>
               <p className="text-sm text-muted-foreground">
-                CAF Research · Dec. 18, 2026
+                CAF Research · {n.published}
               </p>
             </article>
           ))}
@@ -170,7 +178,15 @@ export default function Index() {
         </div>
       </section>
       <section className="my-10 rounded-lg border border-trust/25 bg-trust-soft p-6 md:p-8">
-        <h2 className="mb-5 text-xl font-bold">Personal finance & resources</h2>
+        <h2 className="mb-3 text-xl font-bold">Make sense of a healthcare decision</h2>
+        <p className="mb-5 text-sm text-muted-foreground">Read the context, then take the next step using CAF's free tools and guides.</p>
+        <div className="mb-6 grid gap-3 sm:grid-cols-3">
+          {[
+            ["Why did I receive two hospital bills?", "/articles/facility-fee-vs-professional-fee", "Match facility and clinician charges."],
+            ["What is holding up discharge?", "/articles/what-happens-while-hospital-is-waiting-on-insurance", "Understand insurance authorization."],
+            ["How will 2027 change Medicare?", "/articles/medicare-medicaid-changes-january-2027", "Check the rules before making a plan."],
+          ].map(([title, href, description]) => <Link key={href} to={href} className="rounded-lg border border-border bg-card p-4 hover:border-primary"><strong className="block text-foreground">{title}</strong><span className="mt-1 block text-sm text-muted-foreground">{description}</span></Link>)}
+        </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {resources.map(([title, to]) => (
             <Link

@@ -141,6 +141,9 @@ try {
     const robotsValues = extractAll(html, /<meta\s+name=["']robots["'][^>]*content=["']([^"']*)["'][^>]*>/gi).map(decodeHtml);
     const googlebotValues = extractAll(html, /<meta\s+name=["']googlebot["'][^>]*content=["']([^"']*)["'][^>]*>/gi).map(decodeHtml);
     const h1Values = extractAll(html, /<h1\b[^>]*>([\s\S]*?)<\/h1>/gi);
+    const publisherTags = extractAll(html, /<meta\s+name=["']google-adsense-account["'][^>]*content=["']([^"']*)["'][^>]*>/gi);
+    if (publisherTags.length !== 1 || publisherTags[0] !== "ca-pub-3330626498830044") errors.push(`${route} lacks the correct unique AdSense ownership meta tag.`);
+    if (/<script[^>]*src=["'][^"']*(?:pagead2\.googlesyndication\.com|googleadservices\.com)[^"']*["']/i.test(html)) errors.push(`${route} requests advertising in the initial HTML rather than verification only.`);
     const jsonLdValues = extractAll(html, /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
 
     if (titles.length !== 1) errors.push(`${route} has ${titles.length} title elements; expected 1.`);

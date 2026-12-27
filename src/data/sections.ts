@@ -3,7 +3,7 @@ export const sections = [
     id: "healthcare-business",
     label: "Healthcare Business",
     description:
-      "How hospitals, insurers and drug companies earn revenue, manage costs and compete.",
+      "Healthcare company analysis: hospital operating margins, insurer medical costs, Medicare drug pricing and the business models behind care.",
   },
   {
     id: "investing-markets",
@@ -15,19 +15,19 @@ export const sections = [
     id: "healthcare-economics",
     label: "Healthcare Economics",
     description:
-      "How reimbursement, staffing and public spending shape the price and availability of care.",
+      "Healthcare economics explained: Medicare reimbursement, hospital margins, staffing, length of stay and costs shifted to families.",
   },
   {
     id: "innovation-technology",
     label: "Innovation & Technology",
     description:
-      "Medical devices, emerging treatments and the economics of adopting new technology.",
+      "Medical technology business and adoption economics: surgical robotics, utilization, recurring revenue, reimbursement and hospital capacity.",
   },
   {
     id: "personal-finance",
     label: "Personal Finance & Resources",
     description:
-      "Practical guides to benefits, retirement, medical bills, coverage and paying for care after discharge.",
+      "Practical RN-led medical bill, Medicare, discharge and healthcare-worker money guides, calculators and benefits decisions.",
   },
 ] as const;
 
@@ -72,6 +72,7 @@ export const resources = [
 export const notes = [
   {
     section: sections[1],
+    published: "December 18, 2026",
     title:
       "Why $168 billion disappears when UnitedHealth adds up its businesses",
     paragraphs: [
@@ -85,14 +86,16 @@ export const notes = [
   },
   {
     section: sections[3],
-    title: "What 1,204 more da Vinci systems tell us about robotic surgery",
+    published: "December 27, 2026",
+    title: "Intuitive Surgical Q3 2026: Why robotic surgery revenue grows beyond system sales",
     paragraphs: [
-      "Intuitive Surgical ended 2025 with about 11,106 da Vinci surgical systems installed, up from 9,902 a year earlier. That is a net increase of about 1,204 systems, or 12.2%. A replacement can produce a sale while leaving the installed count unchanged.",
-      "For a hospital deciding whether to add a second robot, the scarce resource might be staffed operating time. If the same team moves the same cases between two rooms, the hospital has more equipment but may perform no additional procedures.",
-      "Consider an illustrative hospital with 400 cases a year on one system. Two systems handling 600 cases would lift total volume by half while reducing average cases per system from 400 to 300. If annual fixed costs per machine stayed constant, fixed equipment cost per case would rise by a third.",
-      "To evaluate adoption, compare procedure growth with the average active fleet over the same period. For the hospital, ask how many additional cases fit into staffed hours and what happens to outcomes. A year-end equipment count alone answers neither question.",
+      "Intuitive Surgical reported 12,094 installed da Vinci systems at September 30, 2026, compared with 10,763 one year earlier. Its da Vinci procedures rose about 14% year over year in the third quarter. These are different measures: the installed base is a point-in-time count, while procedures measure activity over a period. Comparing them directly cannot establish exact average utilization.",
+      "Instruments and accessories accounted for $1.80 billion of quarterly revenue, about 59% of the reported $3.05 billion total. Systems revenue was $769 million. The commercial model extends beyond a machine placement: instruments, service and leases can generate subsequent revenue. Of 546 quarterly da Vinci placements, 291 were operating leases, including 160 under usage-based arrangements.",
+      "A hospital has a different calculation. Consider a hypothetical hospital completing 400 cases annually on one system. With two systems and 600 total cases, volume rises by half but cases per machine fall to 300. If each machine has the same annual fixed cost, fixed equipment cost per procedure rises by one-third. This is illustrative, not an Intuitive or hospital cost estimate.",
+      "Total company revenue rose 22% in the quarter, while GAAP net income declined to $523 million from $704 million. Intuitive recorded a $450 million pretax charge related to a proposed antitrust litigation settlement; the October release said court approval was still required. Adjusted net income was $1.05 billion. Growth alone does not tell us what remains after expenses and unusual charges.",
+      "Compare subsequent procedure growth with the average active fleet, replacement activity, lease mix and instrument sales. For the purchasing hospital, compare incremental cases within actually staffed operating-room hours and clinical outcomes. More devices or manufacturer revenue is not itself proof of lower care costs or better outcomes."
     ],
-    source: "Intuitive Surgical · 2025 Form 10-K, da Vinci installed base",
-    url: "https://isrg.intuitive.com/static-files/d01bbc25-f8cf-433b-8ebb-b5afc1926236#page=75",
+    source: "Intuitive Surgical · Q3 2026 earnings release (October 20, 2026)",
+    url: "https://isrg.intuitive.com/news-releases/news-release-details/intuitive-announces-third-quarter-earnings-6",
   },
 ];

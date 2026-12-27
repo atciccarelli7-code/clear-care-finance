@@ -20,7 +20,8 @@ describe("Search Console opportunity article enhancements", () => {
   it("turns hospital cafeteria spending into a concrete annual-cost answer", () => {
     const article = getArticle("hospital-cafe-habit");
 
-    expect(article.title).toContain("Cost Per Year");
+    expect(article.title).toContain("Cost Nurses Each Year");
+    expect(article.sections?.[0]?.keyPoints?.join(" ")).toContain("$1,152");
     expect(article.summary).toContain("average spending per shift");
     expect(article.numberedSteps).toHaveLength(6);
     expect(article.questionsToAsk).toHaveLength(6);

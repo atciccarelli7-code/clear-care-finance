@@ -590,3 +590,7 @@ Review: strategy, product, UX, architecture, publishing, source integrity, searc
 ### 2026-12-27 - Healthcare company discovery experiment
 
 - Implemented 2 articles (84 total), 2 embedded tools, latest company data, 15 Medicare drug groups, search metadata and CAF Research attribution; discovery paths through homepage, section and related reading. 201 canonical routes; 35 ad-eligible routes unchanged; no ads, backend or privacy changes. Validation and measurement in [work packet](../work-packets/2026-12-27-healthcare-company-discovery.md). Local build passed; release via normal PR process, no index or approval assumption.
+
+### 2026-12-27 - AdSense dashboard and reader-value overhaul
+
+- Verified exact low-value rejection and “Not found” ads.txt dashboard status; independently crawled every sitemap route and verified publisher declarations. Focused release strengthens five editorial desks, homepage discovery, high-impression article intent, current company research, and regression checks. Maintains existing routes and ad exclusions, no re-review claim or guaranteed approval. [Audit and release gates](../work-packets/2026-12-27-adsense-reader-value-review.md).

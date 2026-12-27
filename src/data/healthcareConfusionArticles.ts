@@ -252,11 +252,11 @@ export const HEALTHCARE_CONFUSION_ARTICLES: Article[] = [
   },
   {
     slug: "observation-vs-inpatient-status",
-    title: "Observation vs. Inpatient Status: The Hospital Classification That Can Change the Bill",
+    title: "Hospital Observation vs. Inpatient Status: Medicare Bills and Rehab Coverage",
     category: "Medicare",
     readTime: "12 min read",
     promise: "Separate the bed from the legal payment status, then understand the MOON, Original Medicare SNF rule, Medicare Advantage exceptions, and the narrow status-change appeal.",
-    description: "Observation versus inpatient status in 2026: formal admission, the two-midnight benchmark, Part A and Part B costs, MOON notices, SNF coverage, waivers, and appeals.",
+    description: "An overnight stay is not necessarily inpatient care. Understand Medicare Part A versus Part B, observation notices, skilled nursing eligibility, waivers and status-change appeals.",
     audience: "Patients, caregivers, healthcare workers, and families trying to understand hospital status, Medicare cost sharing, a possible skilled nursing facility stay, or a change from inpatient to observation.",
     summary: "A patient can sleep in a hospital bed, receive nursing care, tests, and medicines, and still be an outpatient receiving observation services. Under Medicare, inpatient status starts only after a practitioner orders inpatient admission and the hospital formally admits the patient. The distinction can change whether Original Medicare Part A or Part B pays hospital facility services and whether hospital days count toward the usual three-day inpatient stay required for later SNF coverage. Medicare Advantage plans and approved waiver programs may use different SNF rules. A MOON explains observation status; a separate, narrow appeal applies when an eligible Original Medicare patient was first admitted inpatient and then changed to outpatient observation.",
     body: [
@@ -265,12 +265,12 @@ export const HEALTHCARE_CONFUSION_ARTICLES: Article[] = [
       "The practical question is not only what label appears in the chart. It is which program or plan applies, when inpatient status began, how the hospital services will be billed, whether a later SNF stay depends on inpatient days, which notice was provided, and whether the narrow status-change appeal fits."
     ],
     publishedAt: "2026-06-21",
-    lastReviewedAt: "2026-08-30",
+    lastReviewedAt: "2026-12-27",
     rulesEffectiveAt: "2026-08-30",
-    nextReviewAt: "2026-11-30",
+    nextReviewAt: "2027-03-01",
     timeSensitive: true,
     reviewScope: "Current Medicare inpatient and observation definitions, Part A and Part B cost framing, MOON requirements, Original Medicare SNF qualifying-stay rules and waivers, Medicare Advantage distinctions, and 2025–2026 status-change appeals.",
-    updateNote: "Rebuilt around the founder's classification insight and rechecked against current Medicare/CMS notice, SNF, and appeal rules; the canonical URL is preserved.",
+    updateNote: "Rechecked Medicare hospital classification, SNF prerequisites, observation notices and status-change appeals on December 27, 2026. Canonical URL preserved.",
     author: "Andrew Ciccarelli, BSN, RN",
     systemMap: {
       title: "How one hospital stay gets two different descriptions",
@@ -414,7 +414,7 @@ export const HEALTHCARE_CONFUSION_ARTICLES: Article[] = [
       "Waiting until after SNF placement to verify which hospital days count."
     ],
     takeaway: "Hospital status is a formal classification, not a description of the room or seriousness of illness. Ask what the status is, when it began, which notice applies, and how the exact Medicare or plan pathway treats the hospital stay and any next setting.",
-    sources: [MEDICARE_HOSPITAL_STATUS, MEDICARE_SNF_STATUS, CMS_MOON, MEDICARE_STATUS_CHANGE_APPEAL, CMS_RETROSPECTIVE_STATUS_APPEAL, MEDICARE_HOSPITAL_BENEFITS]
+    sources: [MEDICARE_HOSPITAL_STATUS, MEDICARE_SNF_STATUS, CMS_MOON, MEDICARE_STATUS_CHANGE_APPEAL, CMS_RETROSPECTIVE_STATUS_APPEAL, MEDICARE_HOSPITAL_BENEFITS, { name: "Centers for Medicare & Medicaid Services", pageTitle: "Two-Midnight Rule Fact Sheet", url: "https://www.cms.gov/files/document/two-midnight-rule-fact-sheet.pdf", note: "Explains the physician expectation and documented case-by-case exceptions." }]
   },
   {
     slug: "in-network-hospital-out-of-network-bills",

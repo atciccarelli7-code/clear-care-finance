@@ -8,7 +8,7 @@ export const MANAGED_ADSENSE_SCRIPT_ID = "caf-route-aware-adsense";
 export const REPRESENTATIVE_ROUTES = [
   {
     path: "/",
-    markers: ["Make the next money or healthcare decision clearer", "Community Acquired Finance"],
+    markers: ["Independent, RN-led reporting", "Community Acquired Finance"],
     adFree: true,
   },
   {
@@ -215,6 +215,14 @@ export const validateRobotsDocument = ({ body, headers, status, finalUrl, canoni
   return { path: "/robots.txt", type: "robots", status, finalUrl, passed: errors.length === 0, errors };
 };
 
+export const validateAdsTxtDocument = ({ body, headers, status, finalUrl }) => {
+  const errors = [];
+  if (status !== 200) errors.push(`expected HTTP 200, received ${status}`);
+  if (!/^text\/plain\b/i.test(headers.get("content-type") ?? "")) errors.push("ads.txt must be served as text/plain");
+  if (!/^google\.com,\s*pub-3330626498830044,\s*DIRECT,\s*f08c47fec0942fa0\s*$/m.test(body)) errors.push("ads.txt is missing the exact CAF direct Google publisher declaration");
+  return { path: "/ads.txt", type: "ads-txt", status, finalUrl, passed: errors.length === 0, errors };
+};
+
 export const validateSitemapDocument = ({
   body,
   headers,
@@ -344,7 +352,7 @@ export const runSmokeChecks = async ({
     }
   }
 
-  for (const specialPath of ["/robots.txt", "/sitemap.xml"]) {
+  for (const specialPath of ["/robots.txt", "/sitemap.xml", "/ads.txt"]) {
     const routeUrl = new URL(specialPath, `${normalizedBaseUrl}/`).toString();
     const started = Date.now();
     try {
@@ -359,6 +367,7 @@ export const runSmokeChecks = async ({
               finalUrl: response.url,
               canonicalOrigin,
             })
+          : specialPath === "/ads.txt" ? validateAdsTxtDocument({body, headers: response.headers, status: response.status, finalUrl: response.url})
           : validateSitemapDocument({
               body,
               headers: response.headers,
@@ -370,7 +379,7 @@ export const runSmokeChecks = async ({
     } catch (error) {
       results.push({
         path: specialPath,
-        type: specialPath === "/robots.txt" ? "robots" : "sitemap",
+        type: specialPath === "/robots.txt" ? "robots" : specialPath === "/ads.txt" ? "ads-txt" : "sitemap",
         passed: false,
         durationMs: Date.now() - started,
         errors: [error instanceof Error ? error.message : String(error)],

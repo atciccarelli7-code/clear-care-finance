@@ -158,7 +158,7 @@ describe("repository quarantine boundaries", () => {
   it("creates a private restricted bucket and service-role-only metadata table", () => {
     const migration = readFileSync("supabase/migrations/20260804193729_prelaunch_secure_benefit_document_quarantine.sql", "utf8");
     expect(migration).toContain("'benefits-document-staging'");
-    expect(migration).toContain("false,\n  10485760");
+    expect(migration.replace(/\r\n/g, "\n")).toContain("false,\n  10485760");
     expect(migration).toContain("array['application/pdf', 'text/plain']");
     expect(migration).toContain("alter table public.benefit_document_uploads force row level security");
     expect(migration).toContain("revoke all on public.benefit_document_uploads from public, anon, authenticated");

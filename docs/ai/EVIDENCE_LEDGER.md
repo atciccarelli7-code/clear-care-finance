@@ -372,3 +372,8 @@ Use this structure when a material fact requires ongoing governance:
 ### 2026-12-19 - Search Console indexing baseline
 
 - December 13 coverage report: 161 indexed, 48 exclusions; 32 live excluded routes, 16 expected/stale. 199 current sitemap URLs fetched successfully and self-canonical. Eight one-link targets, healthy crawl and no manual actions. New December 18 insurer feature not yet indexed, live inspection allows indexing. Source: authenticated property and public HTML; [work packet](../work-packets/2026-12-19-indexing-recovery.md). No indexation or growth claim.
+
+### 2026-12-27 - Current-company research and search evidence
+
+- DIRECT-CURRENT: main e8e1f3f and live 199-route sitemap; open PRs #325 med-tech and #323 advertising preparation not part of this experiment. Prior GSC official export recorded in Dec 26 packet is the latest available baseline, not newly verified private dashboard.
+- PRIMARY-SOURCE: CMS 2027 selected prices, Dec 21 selected-list update, Part D parameters, GLP-1 Bridge, current Q3 company results from SEC/IR; citations and calculation limits in [work packet](../work-packets/2026-12-27-healthcare-company-discovery.md). Search target priority is supported inference, not measured search volume or known ranking potential.

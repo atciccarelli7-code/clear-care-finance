@@ -1,3 +1,5 @@
+import { DRUG_PRICE_SLUG, INSURER_RATIO_SLUG } from "@/data/healthcareCompanyArticles";
+import { NegotiatedDrugLookup, InsurerRatioTable, PremiumDollarModel } from "@/components/shared/CompanyResearchTools";
 import { EditorialFeatureBody } from "@/components/shared/EditorialFeatureBody";
 import { sectionFor } from "@/data/sections";
 import { VisualExplainer } from "@/components/visual-explainers/article-visuals/VisualExplainer";
@@ -52,6 +54,14 @@ const getArticleNextSteps = (
   articleCatalog: Article[],
 ): NextStepCard[] => {
   const priorityActionOverrides: Record<string, NextStepCard[]> = {
+    [DRUG_PRICE_SLUG]: [
+      {eyebrow:"Check 2027 coverage", title:"Medicare and Medicaid changes in January 2027", description:"Understand the new benefit rules and the next step for your coverage.", href:"/articles/medicare-medicaid-changes-january-2027", cta:"Read the 2027 changes"},
+      {eyebrow:"Check available help", title:"Medicare and Medicaid Screening", description:"Explore possible coverage and assistance pathways; final eligibility is determined by the program.", href:"/tools/medicare-medicaid-eligibility-check", cta:"Explore coverage options"},
+    ],
+    [INSURER_RATIO_SLUG]: [
+      {eyebrow:"Company economics", title:"The Illusion of Pricing Power", description:"Read CAF’s founder-led financial analysis of UnitedHealth, Humana and Cigna.", href:"/articles/illusion-of-pricing-power-health-insurers", cta:"Read the equity analysis"},
+      {eyebrow:"Hospital perspective", title:"Medicare Advantage from the hospital side", description:"Connect the insurer’s operations to the decisions involved in care transitions.", href:"/articles/what-medicare-advantage-looks-like-from-hospital-side", cta:"Read the hospital-side analysis"},
+    ],
     "why-one-hospital-visit-can-create-multiple-bills": [
       { eyebrow: "Review your documents", title: "Medical Bill Response System", description: "Identify the bill, compare it with the matching EOB, and prepare your next call.", href: "/insurance/medical-bill-review-toolkit#document-router", cta: "Start reviewing your bills" },
     ],
@@ -766,6 +776,9 @@ export const ArticlePageView = ({ article, articleCatalog = [] }: { article: Art
                     )}
                   </div>
                 </section>
+                {article.slug === DRUG_PRICE_SLUG && index === 0 && <NegotiatedDrugLookup />}
+                {article.slug === INSURER_RATIO_SLUG && index === 1 && <InsurerRatioTable />}
+                {article.slug === INSURER_RATIO_SLUG && index === 2 && <PremiumDollarModel />}
                 {storyFirst && index === 0 && systemMap}
                 {hasBillWalkthrough && section.callout && (
                   <NextStepCards title="Review your own bills" description="Use the bill and its matching EOB to prepare your next call." cards={nextSteps} columns="two" />
@@ -966,10 +979,10 @@ export const ArticlePageView = ({ article, articleCatalog = [] }: { article: Art
           </div>
         )}
 
-        {article.slug === "20-dollar-tylenol-hospital-prices" && (
+        {["20-dollar-tylenol-hospital-prices", DRUG_PRICE_SLUG, INSURER_RATIO_SLUG].includes(article.slug) && (
           <NewsletterSignup
             compact
-            source="article-20-dollar-tylenol-hospital-prices"
+            source={`article-${article.slug}`}
             title="Keep following the money behind healthcare"
             description="Get CAF’s monthly explanation of hospital money, insurance rules, and care transitions, with sources and a useful next read."
             successMessage="You are on the CAF list. Thank you for reading."

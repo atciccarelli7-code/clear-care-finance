@@ -426,7 +426,7 @@ export const resolveSeoMeta = (pathname: string): SeoRouteMeta => {
         description,
         canonicalPath: path,
         type: "article",
-        author: AUTHOR_NAME,
+        author: article.author ?? AUTHOR_NAME,
         robots: "index, follow, max-image-preview:large",
         jsonLd: [
           breadcrumbJsonLd([
@@ -445,11 +445,10 @@ export const resolveSeoMeta = (pathname: string): SeoRouteMeta => {
             about: article.category,
             ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
             ...(article.lastReviewedAt ? { dateModified: article.lastReviewedAt } : {}),
-            author: {
-              "@type": "Person",
-              name: AUTHOR_NAME,
-              url: absoluteUrl(AUTHOR_PATH),
-              jobTitle: "Registered Nurse",
+            author: article.author === "CAF Research" ? {
+              "@type": "Organization", name: article.author, url: absoluteUrl("/methodology"),
+            } : {
+              "@type": "Person", name: AUTHOR_NAME, url: absoluteUrl(AUTHOR_PATH), jobTitle: "Registered Nurse",
             },
             publisher: {
               "@type": "Organization",

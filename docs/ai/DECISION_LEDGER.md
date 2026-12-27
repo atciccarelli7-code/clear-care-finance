@@ -351,3 +351,8 @@ This ledger records material strategic, product, technical, editorial, commercia
 ### 2026-12-19 - Preserve distinct canonical intent and strengthen discovery
 
 - Exclusion alone does not warrant deleting useful pages. Consolidate the overlapping skilled/custodial coverage explanation into the primary Medicare explainer's reading path; retain distinct care-needs checklist. Keep intentional redirects/noindex and canonical variants. Review URL-level coverage after 14-28 days.
+
+### 2026-12-27 - Bounded current-company search experiment
+
+- Two source-backed company economics articles, on Medicare 2027 selected-drug prices and insurer medical-cost ratios, with browser-local educational utilities, CAF Research attribution, source notes and direct existing reading paths. Preserve all existing URLs and ad settings. No speculative traffic or revenue forecast.
+- [Work packet](../work-packets/2026-12-27-healthcare-company-discovery.md). Revisit on new CMS data, annual earnings, or settled 28-day discovery evidence; do not scale article volume before measurement.

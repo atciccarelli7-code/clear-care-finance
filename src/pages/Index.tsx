@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { NewsletterSignup } from "@/components/shared/NewsletterSignup";
 import { FLAGSHIP_VISUAL_ARTICLES as stories } from "@/data/flagshipVisualArticles";
+import { HEALTHCARE_COMPANY_ARTICLES } from "@/data/healthcareCompanyArticles";
 import { notes, resources, sectionFor } from "@/data/sections";
 import { trackHomepageNavigation } from "@/lib/analytics";
 import { trackGrowthEvent } from "@/lib/growthAnalytics";
@@ -80,6 +81,12 @@ export default function Index() {
         </article>
         <aside className="border-t-2 border-border">
           <h2 className="py-4 text-xl font-bold">Company research</h2>
+          {HEALTHCARE_COMPANY_ARTICLES.map(a => <article className="border-t py-5" key={a.slug}>
+            <span className={label}>Healthcare business</span>
+            <h3 className="my-3 text-2xl font-bold leading-tight tracking-tight"><Link to={`/articles/${a.slug}`}>{a.title}</Link></h3>
+            <p className="text-sm leading-relaxed text-muted-foreground">{a.promise}</p>
+            <p className="mt-2 text-sm text-muted-foreground">CAF Research · Dec. 27, 2026</p>
+          </article>)}
           <article className="border-t py-5">
             <span className={label}>Investing &amp; Markets · Opinion</span>
             <h3 className="my-3 text-2xl font-bold leading-tight tracking-tight"><Link to="/articles/illusion-of-pricing-power-health-insurers">The Illusion of Pricing Power: Why I’m Hesitant to Invest in America’s Largest Health Insurers</Link></h3>

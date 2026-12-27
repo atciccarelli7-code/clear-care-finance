@@ -14,8 +14,8 @@ export const EditorialTransparency = ({ author = AUTHOR_NAME, reviewer }: Editor
         <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
         <div>
           <div className="font-semibold text-foreground">Written by</div>
-          <Link to="/about" className="font-medium text-primary underline-offset-4 hover:underline">{author}</Link>
-          <p className="mt-1 text-xs">RN perspective shaped by bedside, charge, admissions-discharge-transfer, and care-transition work; not financial-planner, attorney, tax-preparer, insurer, or benefits-administrator credentials.</p>
+          <Link to={author === "CAF Research" ? "/methodology" : "/about"} className="font-medium text-primary underline-offset-4 hover:underline">{author}</Link>
+          <p className="mt-1 text-xs">{author === "CAF Research" ? "Research-desk analysis using public primary sources. It is not a first-person founder account or independently credentialed professional review." : "RN perspective shaped by bedside, charge, admissions-discharge-transfer, and care-transition work; not financial-planner, attorney, tax-preparer, insurer, or benefits-administrator credentials."}</p>
         </div>
       </div>
       <div className="flex items-start gap-2.5">

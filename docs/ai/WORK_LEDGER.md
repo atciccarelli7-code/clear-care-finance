@@ -594,3 +594,7 @@ Review: strategy, product, UX, architecture, publishing, source integrity, searc
 ### 2026-12-27 - AdSense dashboard and reader-value overhaul
 
 - Verified exact low-value rejection and “Not found” ads.txt dashboard status; independently crawled every sitemap route and verified publisher declarations. Focused release strengthens five editorial desks, homepage discovery, high-impression article intent, current company research, and regression checks. Maintains existing routes and ad exclusions, no re-review claim or guaranteed approval. [Audit and release gates](../work-packets/2026-12-27-adsense-reader-value-review.md).
+
+### 2026-12-27 - NC home-health referral pilot
+
+- Add original CMS ZIP analysis and a printable research brief/CSV to the existing home-health guide; no new canonical URLs or ad settings. [Evidence, limits, distribution experiment and release gates](../work-packets/2026-12-27-nc-home-health-referral-pilot.md). Don't claim audience gains before measurement.

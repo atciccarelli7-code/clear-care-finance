@@ -259,7 +259,7 @@ const PUBLISHED_ARTICLE_OVERRIDES: Article[] = [
     slug: "home-health-after-discharge",
     title: "Home Health After Discharge",
     category: "Medicare",
-    readTime: "6 min read",
+    readTime: "8 min read",
     promise: "Plan who will help between Medicare home health visits, especially on the first night and during the first week.",
     audience: "Patients and caregivers planning a hospital discharge home.",
     summary: "A home health nurse or therapist can help during scheduled visits. Before going home, ask when the agency expects to start and who will cover the tasks the patient cannot safely do between visits.",
@@ -289,6 +289,25 @@ const PUBLISHED_ARTICLE_OVERRIDES: Article[] = [
         ],
       },
       {
+        title: "CAF Research: the home health options behind a ZIP code",
+        paragraphs: [
+          "A referral starts with geography, not simply insurance coverage. To illustrate this, CAF Research analyzed the October 21, 2026 CMS home health agency and service ZIP files. These are historical patient-service records, not a count of agencies accepting referrals today.",
+          "Across 119 observed ZIP codes in four selected North Carolina postal prefixes, the median number of distinct Medicare-certified agencies that had served a patient in the ZIP varied from 12 in 282xx to 2 in 289xx. The 287xx and 288xx medians were four and seven, respectively. The number of historically serving agencies is one part of the referral environment, not a measure of staffing, current capacity, local competition or clinical quality.",
+          "These ZIP prefixes are postal groupings, not counties or precise urban/rural boundaries. The analysis includes only ZIPs appearing in the source; a missing ZIP is not treated as zero. No population adjustment is made, and the selected prefixes are not representative of all North Carolina.",
+          "For families, the practical implication is that a list of agencies is not the same as an accepted referral. Ask the team to confirm the agency, insurance arrangements if applicable, the first visit and what the family needs to cover until then. A one-page printable brief and the full 119-row dataset are linked in Sources below.",
+        ],
+        keyPoints: [
+          "282xx: median 12 agencies (27 observed ZIPs; range 1–17).",
+          "288xx: median 7 agencies (7 observed ZIPs; range 1–9).",
+          "287xx: median 4 agencies (79 observed ZIPs; range 1–8).",
+          "289xx: median 2 agencies (6 observed ZIPs; range 1–2).",
+        ],
+        callout: {
+          label: "Research method and limits",
+          body: "CAF Research counted unique CMS certification numbers per service ZIP after joining the two October 2026 files; 648 distinct agency–ZIP pairs matched the agency registry. CMS describes these records as places where an agency served at least one patient during its reporting collection period. AI-assisted analysis, December 27, 2026. This is not a statewide access estimate or an agency recommendation.",
+        },
+      },
+      {
         title: "What Medicare home health can cover",
         paragraphs: [
           "Medicare generally requires a qualifying skilled need and homebound status, a clinician's order, and care through a Medicare-certified agency. Using a walker can help explain why leaving home is difficult. Eligibility depends on the whole situation. Covered services can include part-time or intermittent skilled nursing, qualifying therapies, and limited aide care alongside qualifying skilled services.",
@@ -311,6 +330,11 @@ const PUBLISHED_ARTICLE_OVERRIDES: Article[] = [
     takeaway: "Confirm which visits are arranged, then put a person or service next to each task that needs help between visits. Tell the care team where the plan still has a gap.",
     sources: [
       SOURCE_PRESETS.medicareHomeHealth,
+      { name: "CAF Research", pageTitle: "Download the one-page North Carolina home health ZIP pilot (PDF)", url: "https://communityacquiredfinance.com/research/nc-home-health-oct-2026/brief.pdf", note: "Free, printable research brief and four questions to bring to a discharge-planning conversation." },
+      { name: "CAF Research", pageTitle: "Download the 119 observed ZIP-level historical agency counts (CSV)", url: "https://communityacquiredfinance.com/research/nc-home-health-oct-2026/zip-counts.csv", note: "Derived from the two October 21, 2026 CMS source files; not a live referral directory." },
+      { name: "CMS Provider Data Catalog", pageTitle: "Home Health Care – Zip Codes", url: "https://data.cms.gov/provider-data/dataset/m5eg-upu5" },
+      { name: "CMS Provider Data Catalog", pageTitle: "Home Health Care Agencies", url: "https://data.cms.gov/provider-data/dataset/6jpm-sxkc" },
+      { name: "CMS", pageTitle: "Home Health Quality Reporting Program data dictionary (ZIP file definition, p. 8)", url: "https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/home_health/HHS_Data_Dictionary.pdf#page=8" },
       { name: "Electronic Code of Federal Regulations", pageTitle: "42 CFR 482.43 — Discharge planning", url: "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-G/part-482/subpart-C/section-482.43" },
       { name: "NC Medicaid", pageTitle: "Program of All-Inclusive Care for the Elderly (PACE)", url: "https://medicaid.ncdhhs.gov/beneficiaries/long-term-services-and-supports/program-all-inclusive-care-elderly" },
       { name: "NC Medicaid", pageTitle: "PACE organizations and service areas", url: "https://medicaid.ncdhhs.gov/ncpace-service-area/download?attachment=" },

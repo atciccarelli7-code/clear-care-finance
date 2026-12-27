@@ -379,3 +379,7 @@ Use this structure when a material fact requires ongoing governance:
 - PRIMARY-SOURCE: CMS 2027 selected prices, Dec 21 selected-list update, Part D parameters, GLP-1 Bridge, current Q3 company results from SEC/IR; citations and calculation limits in [work packet](../work-packets/2026-12-27-healthcare-company-discovery.md). Search target priority is supported inference, not measured search volume or known ranking potential.
 
 - **2026-12-27 — Publisher readiness:** authenticated AdSense detail (Needs attention; Low value content; Dec 12; ads.txt Not found); external GET/HEAD across apex/www and both protocols returned correct ads.txt after redirects; 201/201 sitemap HTTP 200/canonical/verification meta; Search Console final Nov 27–Dec 24: 5,362 impressions, 16 clicks. Google recrawl and genuine sustained readership are not established. Primary company/CMS/MedPAC/IRS sources and validation scope: [work packet](../work-packets/2026-12-27-adsense-reader-value-review.md).
+
+### 2026-12-27 - Original CMS home-health ZIP pilot
+
+- Verified dated CMS datasets and dictionary, 119 observed ZIPs, 648 agency-ZIP pairs, exact join and reproducible hashes; no availability/capacity inference. [Method and results](../work-packets/2026-12-27-nc-home-health-referral-pilot.md). No live referral or audience uplift yet.

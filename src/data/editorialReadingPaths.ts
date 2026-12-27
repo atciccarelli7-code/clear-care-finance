@@ -26,6 +26,11 @@ const heart = diagnosis("heart-failure", "Heart failure, explained");
 
 // Curated reading paths; never imply that reading one diagnosis establishes another.
 export const EDITORIAL_READING_PATHS: Readonly<Record<string, ReadingPath>> = {
+  "/articles/medicare-negotiated-drug-prices-2027": {links:[article("medicare-medicaid-changes-january-2027", "What else changes for Medicare in January 2027?"), article("from-the-bedside-medicare-prescription-cost", "Why medication affordability matters after discharge")]},
+  "/articles/health-insurance-medical-loss-ratio-profit-margin": {links:[insurer, hospitalSide, article("prior-authorization-explained", "How prior authorization works")]},
+  "/articles/illusion-of-pricing-power-health-insurers": {links:[article("health-insurance-medical-loss-ratio-profit-margin", "Latest company medical-cost ratio comparison"), hospitalSide]},
+  "/articles/medicare-medicaid-changes-january-2027": {links:[article("medicare-negotiated-drug-prices-2027", "Compare all 15 Medicare negotiated drug prices for 2027")]},
+  "/articles/from-the-bedside-medicare-prescription-cost": {links:[article("medicare-negotiated-drug-prices-2027", "Check the 2027 negotiated drug prices")]},
   "/articles/diagnosis-explained": {
     heading: "Find a guide for a diagnosis your care team discussed",
     links: [heart, diagnosis("copd", "COPD, explained"), ...ADDITIONAL_DIAGNOSIS_GUIDES.map(g => ({ href: g.route, label: g.diagnosis }))],

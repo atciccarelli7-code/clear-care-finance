@@ -148,7 +148,7 @@ export const resolveContentGovernance = (
       indexable: true,
       adEligible: articleReview.disposition === "ad-eligible",
       sensitiveContext: articleReview.disposition === "ad-free-sensitive",
-      interactiveContext: false,
+      interactiveContext: route === "/articles/medicare-negotiated-drug-prices-2027" || route === "/articles/health-insurance-medical-loss-ratio-profit-margin",
       reviewStatus: "reviewed",
       reason: articleReview.reason,
       lastContentReview: articleReview.reviewedAt,

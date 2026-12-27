@@ -586,3 +586,7 @@ Review: strategy, product, UX, architecture, publishing, source integrity, searc
 ### 2026-12-26 - Soft-404 and search presentation follow-up
 
 - Confirmed exact Google exclusions; preserve intentional duplicate canonical variants. Improve two real soft-404 destinations, refine two article titles and Tylenol snippet, cross-link editorial desks. No canonical URL removals or ad changes. [Evidence and acceptance gates](../work-packets/2026-12-26-indexing-and-snippets.md).
+
+### 2026-12-27 - Healthcare company discovery experiment
+
+- Implemented 2 articles (84 total), 2 embedded tools, latest company data, 15 Medicare drug groups, search metadata and CAF Research attribution; discovery paths through homepage, section and related reading. 201 canonical routes; 35 ad-eligible routes unchanged; no ads, backend or privacy changes. Validation and measurement in [work packet](../work-packets/2026-12-27-healthcare-company-discovery.md). Local build passed; release via normal PR process, no index or approval assumption.

@@ -8,7 +8,10 @@ import { publishedArticles } from "@/lib/article-status";
 
 import { INSURER_EQUITY_ARTICLE } from "./insurerEquityArticle";
 
+import { HEALTHCARE_COMPANY_ARTICLES } from "./healthcareCompanyArticles";
+
 const BASE_ARTICLES = [
+  ...HEALTHCARE_COMPANY_ARTICLES,
   INSURER_EQUITY_ARTICLE,
   ...FOUNDER_CARE_TRANSITIONS_ARTICLES,
   ...FOUNDER_HOSPITAL_ECONOMICS_ARTICLES,

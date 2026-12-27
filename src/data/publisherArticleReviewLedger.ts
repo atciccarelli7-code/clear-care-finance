@@ -58,6 +58,8 @@ const legacy = (slug: string, reason: string): PublisherArticleReview => ({
 });
 
 export const PUBLISHER_ARTICLE_REVIEWS: PublisherArticleReview[] = [
+  sensitive("medicare-negotiated-drug-prices-2027", { reviewedAt: "2026-12-27", nextReviewAt: "2027-03-01" }),
+  { ...editorial("health-insurance-medical-loss-ratio-profit-margin", "Company financial explanation with embedded educational model; deliberately ad-free."), reviewedAt: "2026-12-27", nextReviewAt: "2027-03-01", includeArticleReviewMetadata: true },
   { ...editorial("illusion-of-pricing-power-health-insurers", "Independent equity opinion and dated financial analysis; deliberately ad-free."), reviewedAt: "2026-12-18", nextReviewAt: "2027-02-28", includeArticleReviewMetadata: true },
   sensitive("what-medicare-advantage-looks-like-from-hospital-side", { reviewedAt: "2026-09-29", nextReviewAt: "2027-01-15" }),
   sensitive("patient-in-the-bed-and-patient-in-the-chart", { reviewedAt: "2026-09-08", nextReviewAt: "2027-03-08" }),

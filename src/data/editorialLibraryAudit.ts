@@ -19,6 +19,8 @@ export const EDITORIAL_LIBRARY_CLASSIFICATIONS: Record<EditorialClassification, 
     "why-just-send-them-to-rehab-is-not-simple",
   ],
   KEEP: [
+    "medicare-negotiated-drug-prices-2027",
+    "health-insurance-medical-loss-ratio-profit-margin",
     "illusion-of-pricing-power-health-insurers",
     "what-medicare-advantage-looks-like-from-hospital-side",
     "what-employer-benefit-changes-should-i-compare",

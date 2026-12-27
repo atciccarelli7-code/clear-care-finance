@@ -32,6 +32,8 @@ export const sections = [
 ] as const;
 
 const business = new Set([
+  "medicare-negotiated-drug-prices-2027",
+  "health-insurance-medical-loss-ratio-profit-margin",
   "what-nonprofit-hospital-actually-means",
   "why-hospitals-care-about-length-of-stay",
   "patient-in-the-bed-and-patient-in-the-chart",
